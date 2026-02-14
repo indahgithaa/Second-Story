@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/text_styles.dart';
 import '../../components/custom_primary_button.dart';
@@ -20,10 +19,10 @@ class OnboardingScreen extends StatelessWidget {
               const SizedBox(height: 40),
               Expanded(
                 child: Center(
-                  child: SvgPicture.asset(
-                    'assets/images/reading-girl.svg',
-                    width: MediaQuery.of(context).size.width * 0.8,
-                  ),
+                      child: Image.asset(
+                        'assets/images/reading-girl.png',
+                        width: MediaQuery.of(context).size.width * 0.8,
+                      ),
                 ),
               ),
               Column(
@@ -40,7 +39,7 @@ class OnboardingScreen extends StatelessWidget {
                     style: TextStyles.white16Regular.copyWith(height: 1.5),
                   ),
                   const SizedBox(height: 32),
-                  CustomButtonPrimary(text: 'Daftar', onPressed: () {}),
+                  CustomButtonPrimary(text: 'Daftar', backgroundColor: AppColors.colorSecondary, onPressed: () {}),
                   const SizedBox(height: 16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
