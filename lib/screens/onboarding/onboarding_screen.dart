@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/text_styles.dart';
-import '../../components/custom_primary_button.dart';
+import '../../components/button/custom_primary_button.dart';
+import '../../routes/app_routes.dart';
 
 class OnboardingScreen extends StatelessWidget {
   const OnboardingScreen({super.key});
@@ -39,7 +41,13 @@ class OnboardingScreen extends StatelessWidget {
                     style: TextStyles.white16Regular.copyWith(height: 1.5),
                   ),
                   const SizedBox(height: 32),
-                  CustomButtonPrimary(text: 'Daftar', backgroundColor: AppColors.colorSecondary, onPressed: () {}),
+                  CustomButtonPrimary(
+                    text: 'Daftar',
+                    backgroundColor: AppColors.colorSecondary,
+                    onPressed: () {
+                      Get.toNamed(AppRoutes.signup);
+                    },
+                  ),
                   const SizedBox(height: 16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -49,8 +57,10 @@ class OnboardingScreen extends StatelessWidget {
                         style: TextStyles.white14Regular,
                       ),
                       GestureDetector(
-                        onTap: () {},
-                        child: Text('Sign in', style: TextStyles.white14Bold),
+                        onTap: () {
+                          Get.toNamed(AppRoutes.login);
+                        },
+                        child: Text('Masuk', style: TextStyles.white14Bold),
                       ),
                     ],
                   ),
