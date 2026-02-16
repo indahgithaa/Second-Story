@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:second_story/routes/app_routes.dart';
 
 import '../../controllers/profile/profile_controller.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/app_sizes.dart';
 import '../../styles/text_styles.dart';
-import '../../utils/formatter_util.dart';
+// import '../../utils/formatter_util.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -48,11 +49,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Column(
         children: [
           _buildHeader(user),
-          SizedBox(height: AppSpacing.s),
+          const SizedBox(height: AppSpacing.s),
           _buildBalanceSection(),
-          SizedBox(height: AppSpacing.s),
+          const SizedBox(height: AppSpacing.s),
           _buildActivitySection(),
-          SizedBox(height: AppSpacing.s),
+          const SizedBox(height: AppSpacing.s),
           _buildHelpSection(),
           const SizedBox(height: AppSpacing.xxl),
         ],
@@ -158,40 +159,69 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   color: AppColors.colorGrey,
                                 ),
                         ),
-                        Positioned(
-                          bottom: 0,
-                          right: 0,
-                          child: GestureDetector(
-                            onTap: () => profileController.navigateToEditProfile(),
-                            child: Container(
-                              padding: const EdgeInsets.all(6),
-                              decoration: const BoxDecoration(
-                                color: AppColors.colorSecondary,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.edit,
-                                size: 16,
-                                color: AppColors.colorWhite,
-                              ),
-                            ),
-                          ),
-                        ),
+                        // Positioned(
+                        //   bottom: 0,
+                        //   right: 0,
+                        //   child: GestureDetector(
+                        //     onTap: () => profileController.navigateToEditProfile(),
+                        //     child: Container(
+                        //       padding: const EdgeInsets.all(6),
+                        //       decoration: const BoxDecoration(
+                        //         color: AppColors.colorSecondary,
+                        //         shape: BoxShape.circle,
+                        //       ),
+                        //       child: const Icon(
+                        //         Icons.edit,
+                        //         size: 16,
+                        //         color: AppColors.colorWhite,
+                        //       ),
+                        //     ),
+                        //   ),
+                        // ),
                       ],
                     ),
                     const SizedBox(width: AppSpacing.m),
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
                         children: [
-                          Text(
-                            user.fullname,
-                            style: TextStyles.white16Bold,
+                          ElevatedButton(
+                            onPressed: () => Get.toNamed(AppRoutes.login),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.transparent,
+                              elevation: 0,
+                              side: BorderSide(color: AppColors.colorWhite),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(AppRadius.medium),
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.m,
+                                vertical: AppSpacing.s,
+                              ),
+                            ),
+                            child: Text(
+                              'Masuk',
+                              style: TextStyles.white14Regular,
+                            ),
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            user.email,
-                            style: TextStyles.white14Regular,
+                          const SizedBox(width: AppSpacing.s),
+                          ElevatedButton(
+                            onPressed: () => Get.toNamed(AppRoutes.signup),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.colorWhite,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(AppRadius.medium),
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.m,
+                                vertical: AppSpacing.s,
+                              ),
+                            ),
+                            child: Text(
+                              'Daftar',
+                              style: TextStyles.primary14Regular,
+                            ),
                           ),
                         ],
                       ),
@@ -241,13 +271,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             style: TextStyles.dark14Regular,
                           ),
                           const SizedBox(height: 4),
-                          Obx(() {
-                            final balance = profileController.userBalance.value;
-                            return Text(
-                              FormatterUtil.formatPrice(balance),
+                          Text(
+                              'Masuk untuk melihat saldo',
                               style: TextStyles.coolGrey12Regular,
-                            );
-                          }),
+                          ),
+                          // Obx(() {
+                          // final balance = profileController.userBalance.value;
+                          //   return Text(
+                          //     'Masuk untuk melihat saldo',
+                          // FormatterUtil.formatPrice(balance),
+                          //     style: TextStyles.coolGrey12Regular,
+                          //   );
+                          // }),
                         ],
                       ),
                     ),
@@ -419,5 +454,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
       ],
     );
+  }
+
+  @override
+  void dispose() {
+    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.dark,
+    ));
+    super.dispose();
   }
 }

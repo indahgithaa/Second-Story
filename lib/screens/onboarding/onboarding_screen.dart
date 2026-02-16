@@ -42,29 +42,13 @@ class OnboardingScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 32),
                   CustomButtonPrimary(
-                    text: 'Daftar',
+                    text: 'Mulai Sekarang',
                     backgroundColor: AppColors.colorSecondary,
                     onPressed: () {
-                      Get.toNamed(AppRoutes.signup);
+                      Get.toNamed(AppRoutes.main);
                     },
                   ),
-                  const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        'Sudah punya akun? ',
-                        style: TextStyles.white14Regular,
-                      ),
-                      GestureDetector(
-                        onTap: () {
-                          Get.toNamed(AppRoutes.login);
-                        },
-                        child: Text('Masuk', style: TextStyles.white14Bold),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 48),
                 ],
               ),
             ],

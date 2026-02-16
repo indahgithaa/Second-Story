@@ -14,6 +14,7 @@ class ProfileController extends GetxController {
   RxBool isLoadingUser = false.obs;
   RxBool isLoadingBalance = false.obs;
   RxBool isLoadingCounts = false.obs;
+  RxBool isAuthenticated = false.obs;
 
   @override
   void onInit() {
@@ -101,5 +102,10 @@ class ProfileController extends GetxController {
 
   void navigateToSellBooks() {
     print('Navigate to sell books');
+  }
+
+  void navigateToAuth() {
+    print('Navigate to authentication screen');
+    // Add navigation logic here
   }
 }
