@@ -1,0 +1,129 @@
+class BookModel {
+  final String id;
+  final String sellerId;
+  final String title;
+  final String author;
+  final String? description;
+  final double price;
+  final String conditionLevel;
+  final String? genre;
+  final String status;
+  final bool isActive;
+  final int viewsCount;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  
+  final String? coverImageUrl;
+  final SellerInfo? sellerInfo;
+
+  BookModel({
+    required this.id,
+    required this.sellerId,
+    required this.title,
+    required this.author,
+    this.description,
+    required this.price,
+    required this.conditionLevel,
+    this.genre,
+    this.status = 'Available',
+    this.isActive = true,
+    this.viewsCount = 0,
+    required this.createdAt,
+    required this.updatedAt,
+    this.coverImageUrl,
+    this.sellerInfo,
+  });
+
+  factory BookModel.fromJson(Map<String, dynamic> json) {
+    return BookModel(
+      id: json['id'] as String,
+      sellerId: json['seller_id'] as String,
+      title: json['title'] as String,
+      author: json['author'] as String,
+      description: json['description'] as String?,
+      price: (json['price'] as num).toDouble(),
+      conditionLevel: json['condition_level'] as String,
+      genre: json['genre'] as String?,
+      status: json['status'] as String? ?? 'Available',
+      isActive: json['is_active'] as bool? ?? true,
+      viewsCount: json['views_count'] as int? ?? 0,
+      createdAt: DateTime.parse(json['created_at'] as String),
+      updatedAt: DateTime.parse(json['updated_at'] as String),
+      coverImageUrl: json['cover_image_url'] as String?,
+      sellerInfo: json['seller_info'] != null
+          ? SellerInfo.fromJson(json['seller_info'] as Map<String, dynamic>)
+          : null,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'seller_id': sellerId,
+      'title': title,
+      'author': author,
+      'description': description,
+      'price': price,
+      'condition_level': conditionLevel,
+      'genre': genre,
+      'status': status,
+      'is_active': isActive,
+      'views_count': viewsCount,
+      'created_at': createdAt.toIso8601String(),
+      'updated_at': updatedAt.toIso8601String(),
+      'cover_image_url': coverImageUrl,
+      'seller_info': sellerInfo?.toJson(),
+    };
+  }
+
+  String get conditionLabel {
+    switch (conditionLevel) {
+      case 'A':
+        return 'Like New';
+      case 'B':
+        return 'Very Good';
+      case 'C':
+        return 'Good';
+      case 'D':
+        return 'Needs Attention';
+      default:
+        return conditionLevel;
+    }
+  }
+}
+
+class SellerInfo {
+  final String id;
+  final String fullname;
+  final String? location;
+  final double trustScore;
+  final int totalTransactions;
+
+  SellerInfo({
+    required this.id,
+    required this.fullname,
+    this.location,
+    this.trustScore = 0.0,
+    this.totalTransactions = 0,
+  });
+
+  factory SellerInfo.fromJson(Map<String, dynamic> json) {
+    return SellerInfo(
+      id: json['id'] as String,
+      fullname: json['fullname'] as String,
+      location: json['location'] as String?,
+      trustScore: (json['trust_score'] as num?)?.toDouble() ?? 0.0,
+      totalTransactions: json['total_transactions'] as int? ?? 0,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'fullname': fullname,
+      'location': location,
+      'trust_score': trustScore,
+      'total_transactions': totalTransactions,
+    };
+  }
+}

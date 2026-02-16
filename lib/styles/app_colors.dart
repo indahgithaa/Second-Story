@@ -7,4 +7,11 @@ class AppColors {
   static const colorGrey = Color(0xFF545454);
   static const colorDark = Color(0xFF2A2A2A);
   static const colorLightGrey = Color(0xFFE1E1E1);
+  
+  static const colorConditionA = Color(0xFF4CAF50); 
+  static const colorConditionB = Color(0xFF2196F3); 
+  static const colorConditionC = Color(0xFFFFC107);
+  static const colorConditionD = Color(0xFFFF5722);  
+
+  static const colorStar = Color(0xFFFFC107);
 }

@@ -1,0 +1,56 @@
+import 'package:flutter/material.dart';
+
+import '../../styles/app_colors.dart';
+import '../../styles/app_sizes.dart';
+import '../../styles/text_styles.dart';
+
+class CustomSearchBar extends StatelessWidget {
+  final String hintText;
+  final TextEditingController? controller;
+  final VoidCallback? onTap;
+  final Function(String)? onChanged;
+  final Function(String)? onSubmitted;
+  final bool enabled;
+
+  const CustomSearchBar({
+    super.key,
+    this.hintText = 'Cari judul atau penulis...',
+    this.controller,
+    this.onTap,
+    this.onChanged,
+    this.onSubmitted,
+    this.enabled = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 40,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: AppColors.colorWhite,
+        borderRadius: BorderRadius.circular(AppRadius.large),
+      ),
+      child: TextField(
+        controller: controller,
+        enabled: enabled,
+        onTap: onTap,
+        onChanged: onChanged,
+        onSubmitted: onSubmitted,
+        style: TextStyles.grey16Medium,
+        decoration: InputDecoration(
+          hintText: hintText,
+          hintStyle: TextStyles.lightGrey16Medium,
+          prefixIcon: const Icon(
+            Icons.search,
+            color: AppColors.colorPrimary,
+            size: 24,
+          ),
+          border: InputBorder.none,
+          contentPadding: const EdgeInsets.symmetric(vertical: 10), // Adjusted padding
+        ),
+        textAlignVertical: TextAlignVertical.center,
+      ),
+    );
+  }
+}
