@@ -1,7 +1,7 @@
 class BookConditionModel {
   final String id;
   final String bookId;
-  final String coverCondition; // excellent, good, fair, poor
+  final String coverCondition;
   final String pagesCondition;
   final String bindingCondition;
   final bool hasDamage;

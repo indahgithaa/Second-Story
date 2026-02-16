@@ -3,12 +3,13 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:second_story/routes/app_routes.dart';
 
+import '../../components/badge/condition_badge.dart';
+import '../../components/badge/seller_badge.dart';
 import '../../components/input/custom_search_bar.dart';
 import '../../controllers/product/product_detail_controller.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/app_sizes.dart';
 import '../../styles/text_styles.dart';
-import '../../utils/book_util.dart';
 import '../../utils/formatter_util.dart';
 
 class BookDetailScreen extends StatelessWidget {
@@ -187,8 +188,6 @@ class BookDetailScreen extends StatelessWidget {
   }
 
   Widget _buildPriceTitleCondition(book) {
-    final conditionColor = BookUtil.getConditionColor(book.conditionLevel);
-    
     return Container(
       color: Colors.white,
       padding: const EdgeInsets.all(AppSpacing.m),
@@ -207,31 +206,20 @@ class BookDetailScreen extends StatelessWidget {
           const SizedBox(height: AppSpacing.m),
           Row(
             children: [
-                Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.s,
-              vertical: 4,
-            ),
-            decoration: BoxDecoration(
-              color: conditionColor.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: conditionColor),
-            ),
-            child: Text(
-              book.conditionLabel,
-              style: TextStyle(
-                fontSize: FontSize.s10,
-                color: conditionColor,
-                fontWeight: FontWeight.bold,
-                fontFamily: 'Plus Jakarta Sans',
+              ConditionBadge(
+                conditionLevel: book.conditionLevel,
+                label: book.conditionLabel,
+                showBorder: true,
               ),
-            ),
-          ),
-            const SizedBox(width: AppSpacing.s),
-           Text(
-              book.title,
-              style: TextStyles.dark16Semibold,
-            ),
+              const SizedBox(width: AppSpacing.s),
+              Expanded(
+                child: Text(
+                  book.title,
+                  style: TextStyles.dark16Semibold,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ],
           )
         ],
@@ -271,38 +259,11 @@ class BookDetailScreen extends StatelessWidget {
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    if (seller.isTrustedSeller) ...[
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF4CAF50).withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.verified,
-                              size: 10,
-                              color: Color(0xFF4CAF50),
-                            ),
-                            const SizedBox(width: 2),
-                            Text(
-                              seller.verificationLabel,
-                              style: const TextStyle(
-                                fontSize: 8,
-                                color: Color(0xFF4CAF50),
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.s),
-                    ],
+                    SellerBadge(
+                      verificationLevel: seller.sellerVerificationLevel,
+                      label: seller.verificationLabel,
+                    ),
+                    const SizedBox(width: AppSpacing.s),
                     const Icon(
                       Icons.star,
                       size: 14,

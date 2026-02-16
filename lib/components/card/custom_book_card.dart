@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../badge/condition_badge.dart';
 import '../../services/book/model/book_model.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/app_sizes.dart';
 import '../../styles/text_styles.dart';
-import '../../utils/book_util.dart';
 import '../../utils/formatter_util.dart';
 
 class CustomBookCard extends StatelessWidget {
@@ -59,22 +59,9 @@ class CustomBookCard extends StatelessWidget {
                     Positioned(
                       top: 8,
                       left: 8,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: BookUtil.getConditionColor(book.conditionLevel),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          book.conditionLabel,
-                          style: TextStyles.white14Regular.copyWith(
-                            fontSize: FontSize.s10,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+                      child: ConditionBadge(
+                        conditionLevel: book.conditionLevel,
+                        label: book.conditionLabel,
                       ),
                     ),
                   ],
