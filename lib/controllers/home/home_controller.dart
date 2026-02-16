@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../di/application_module.dart';
 import '../../services/home/home_repository.dart';
-import '../../services/home/model/book_model.dart';
+import '../../services/book/model/book_model.dart';
 import '../../services/home/model/carousel_model.dart';
 
 class HomeController extends GetxController {

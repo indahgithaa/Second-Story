@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../services/home/model/book_model.dart';
+import '../../services/book/model/book_model.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/app_sizes.dart';
 import '../../styles/text_styles.dart';

@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
 import '../lib/model/error_response.dart';
+import '../book/model/book_model.dart';
 import 'home_data_source.dart';
-import 'model/book_model.dart';
 import 'model/carousel_model.dart';
 
 class HomeRepository {
