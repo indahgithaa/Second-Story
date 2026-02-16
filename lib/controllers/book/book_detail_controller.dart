@@ -3,7 +3,7 @@ import '../../di/application_module.dart';
 import '../../services/book/book_repository.dart';
 import '../../services/book/model/book_model.dart';
 
-class ProductDetailController extends GetxController {
+class BookDetailController extends GetxController {
   final BookRepository _bookRepository = locator<BookRepository>();
   
   final RxBool isLoading = true.obs;

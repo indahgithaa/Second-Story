@@ -6,7 +6,7 @@ import 'package:second_story/screens/auth/signup_screen.dart';
 import 'package:second_story/screens/main_screen.dart';
 import 'package:second_story/screens/search/search_screen.dart';
 import 'package:second_story/screens/search/search_result_screen.dart';
-import 'package:second_story/screens/home/book_detail_screen.dart';
+import 'package:second_story/screens/book_detail/book_detail_screen.dart';
 
 class AppRoutes {
   static const String splash = "/";

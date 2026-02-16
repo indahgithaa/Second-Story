@@ -6,7 +6,7 @@ import 'package:second_story/routes/app_routes.dart';
 import '../../components/badge/condition_badge.dart';
 import '../../components/badge/seller_badge.dart';
 import '../../components/input/custom_search_bar.dart';
-import '../../controllers/product/product_detail_controller.dart';
+import '../../controllers/book/book_detail_controller.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/app_sizes.dart';
 import '../../styles/text_styles.dart';
@@ -17,7 +17,7 @@ class BookDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.put(ProductDetailController());
+    final controller = Get.put(BookDetailController());
     
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -71,7 +71,7 @@ class BookDetailScreen extends StatelessWidget {
                           _buildSectionDivider(),
                           _buildNotes(book),
                         ],
-                        const SizedBox(height: 100), // Space for bottom bar
+                        const SizedBox(height: 100),
                       ],
                     ),
                   ),
@@ -85,7 +85,7 @@ class BookDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildAppBar(ProductDetailController controller) {
+  Widget _buildAppBar(BookDetailController controller) {
     return SliverAppBar(
       backgroundColor: Colors.white,
       elevation: 0,
@@ -127,7 +127,7 @@ class BookDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildImageCarousel(ProductDetailController controller, book) {
+  Widget _buildImageCarousel(BookDetailController controller, book) {
     final images = book.images ?? [];
     final displayImages = images.isNotEmpty 
       ? images 
@@ -209,7 +209,6 @@ class BookDetailScreen extends StatelessWidget {
               ConditionBadge(
                 conditionLevel: book.conditionLevel,
                 label: book.conditionLabel,
-                showBorder: true,
               ),
               const SizedBox(width: AppSpacing.s),
               Expanded(
@@ -227,7 +226,7 @@ class BookDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSellerInfo(ProductDetailController controller, book) {
+  Widget _buildSellerInfo(BookDetailController controller, book) {
     final seller = book.sellerInfo;
     if (seller == null) return const SizedBox();
 
@@ -383,7 +382,7 @@ class BookDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildBottomBar(ProductDetailController controller, book) {
+  Widget _buildBottomBar(BookDetailController controller, book) {
     return Positioned(
       bottom: 0,
       left: 0,
@@ -439,7 +438,6 @@ class BookDetailScreen extends StatelessWidget {
               ),
             )),
             const SizedBox(width: AppSpacing.s),
-            // Buy now button
             Expanded(
               child: ElevatedButton(
                 onPressed: controller.buyNow,
