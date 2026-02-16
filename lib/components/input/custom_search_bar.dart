@@ -30,6 +30,10 @@ class CustomSearchBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.colorWhite,
         borderRadius: BorderRadius.circular(AppRadius.large),
+        border: Border.all(
+          color: AppColors.colorPrimary,
+          width: 1,
+        ),
       ),
       child: TextField(
         controller: controller,
@@ -44,7 +48,7 @@ class CustomSearchBar extends StatelessWidget {
           prefixIcon: const Icon(
             Icons.search,
             color: AppColors.colorPrimary,
-            size: 24,
+            size: 20,
           ),
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(vertical: 10),

@@ -6,6 +6,7 @@ import 'package:second_story/screens/auth/signup_screen.dart';
 import 'package:second_story/screens/main_screen.dart';
 import 'package:second_story/screens/search/search_screen.dart';
 import 'package:second_story/screens/search/search_result_screen.dart';
+import 'package:second_story/screens/home/book_detail_screen.dart';
 
 class AppRoutes {
   static const String splash = "/";
@@ -15,6 +16,7 @@ class AppRoutes {
   static const String main = "/main";
   static const String search = "/search";
   static const String searchResult = "/search-result";
+  static const String bookDetail = "/book-detail";
 
   static final routes = [
     GetPage(name: AppRoutes.splash, page: () => const SplashScreen()),
@@ -24,5 +26,6 @@ class AppRoutes {
     GetPage(name: AppRoutes.main, page: () => const MainScreen()),
     GetPage(name: AppRoutes.search, page: () => const SearchScreen()),
     GetPage(name: AppRoutes.searchResult, page: () => const SearchResultScreen()),
+    GetPage(name: AppRoutes.bookDetail, page: () => const BookDetailScreen()),
   ];
 }

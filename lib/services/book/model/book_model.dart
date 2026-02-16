@@ -1,3 +1,6 @@
+import 'book_image_model.dart';
+import 'book_condition_model.dart';
+
 class BookModel {
   final String id;
   final String sellerId;
@@ -15,6 +18,9 @@ class BookModel {
   
   final String? coverImageUrl;
   final SellerInfo? sellerInfo;
+  final List<BookImageModel>? images;
+  final BookConditionModel? conditionDetail;
+  final String? notes;
 
   BookModel({
     required this.id,
@@ -32,6 +38,9 @@ class BookModel {
     required this.updatedAt,
     this.coverImageUrl,
     this.sellerInfo,
+    this.images,
+    this.conditionDetail,
+    this.notes,
   });
 
   factory BookModel.fromJson(Map<String, dynamic> json) {
@@ -53,6 +62,15 @@ class BookModel {
       sellerInfo: json['seller_info'] != null
           ? SellerInfo.fromJson(json['seller_info'] as Map<String, dynamic>)
           : null,
+      images: json['images'] != null
+          ? (json['images'] as List)
+              .map((img) => BookImageModel.fromJson(img as Map<String, dynamic>))
+              .toList()
+          : null,
+      conditionDetail: json['condition_detail'] != null
+          ? BookConditionModel.fromJson(json['condition_detail'] as Map<String, dynamic>)
+          : null,
+      notes: json['notes'] as String?,
     );
   }
 
@@ -73,6 +91,9 @@ class BookModel {
       'updated_at': updatedAt.toIso8601String(),
       'cover_image_url': coverImageUrl,
       'seller_info': sellerInfo?.toJson(),
+      'images': images?.map((img) => img.toJson()).toList(),
+      'condition_detail': conditionDetail?.toJson(),
+      'notes': notes,
     };
   }
 
@@ -98,6 +119,7 @@ class SellerInfo {
   final String? location;
   final double trustScore;
   final int totalTransactions;
+  final int sellerVerificationLevel;
 
   SellerInfo({
     required this.id,
@@ -105,6 +127,7 @@ class SellerInfo {
     this.location,
     this.trustScore = 0.0,
     this.totalTransactions = 0,
+    this.sellerVerificationLevel = 0,
   });
 
   factory SellerInfo.fromJson(Map<String, dynamic> json) {
@@ -114,6 +137,7 @@ class SellerInfo {
       location: json['location'] as String?,
       trustScore: (json['trust_score'] as num?)?.toDouble() ?? 0.0,
       totalTransactions: json['total_transactions'] as int? ?? 0,
+      sellerVerificationLevel: json['seller_verification_level'] as int? ?? 0,
     );
   }
 
@@ -124,6 +148,21 @@ class SellerInfo {
       'location': location,
       'trust_score': trustScore,
       'total_transactions': totalTransactions,
+      'seller_verification_level': sellerVerificationLevel,
     };
   }
+
+  String get verificationLabel {
+    switch (sellerVerificationLevel) {
+      case 2:
+        return 'Trusted Seller';
+      case 1:
+        return 'Verified';
+      default:
+        return 'Unverified';
+    }
+  }
+
+  bool get isTrustedSeller => sellerVerificationLevel == 2;
+  bool get isVerified => sellerVerificationLevel >= 1;
 }

@@ -4,6 +4,7 @@ import '../../di/application_module.dart';
 import '../../services/home/home_repository.dart';
 import '../../services/book/model/book_model.dart';
 import '../../services/home/model/carousel_model.dart';
+import '../../routes/app_routes.dart';
 
 class HomeController extends GetxController {
   final HomeRepository homeRepository = locator();
@@ -86,6 +87,6 @@ class HomeController extends GetxController {
   }
 
   void onBookTapped(BookModel book) {
-    print('Book tapped: ${book.title}');
+    Get.toNamed(AppRoutes.bookDetail, arguments: book.id);
   }
 }

@@ -6,9 +6,21 @@ import '../../services/book/model/book_model.dart';
 class ProductDetailController extends GetxController {
   final BookRepository _bookRepository = locator<BookRepository>();
   
-  final isLoading = true.obs;
-  final errorMessage = ''.obs;
-  Rx<BookModel?> book = Rx<BookModel?>(null);
+  final RxBool isLoading = true.obs;
+  final RxBool isAddingToWishlist = false.obs;
+  final RxBool isInWishlist = false.obs;
+  final RxString errorMessage = ''.obs;
+  final Rx<BookModel?> book = Rx<BookModel?>(null);
+  final RxInt currentImageIndex = 0.obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    final String? bookId = Get.arguments as String?;
+    if (bookId != null) {
+      loadBookDetail(bookId);
+    }
+  }
 
   Future<void> loadBookDetail(String bookId) async {
     isLoading.value = true;
@@ -24,7 +36,53 @@ class ProductDetailController extends GetxController {
       (bookData) {
         book.value = bookData;
         isLoading.value = false;
+        checkWishlistStatus(bookId);
       },
     );
+  }
+
+  Future<void> checkWishlistStatus(String bookId) async {
+    await Future.delayed(const Duration(milliseconds: 300));
+    isInWishlist.value = false; // dummy
+  }
+
+  Future<void> toggleWishlist() async {
+    if (book.value == null) return;
+    
+    isAddingToWishlist.value = true;
+    
+    await Future.delayed(const Duration(milliseconds: 500));
+    
+    isInWishlist.value = !isInWishlist.value;
+    isAddingToWishlist.value = false;
+  }
+
+  void onImageChanged(int index) {
+    currentImageIndex.value = index;
+  }
+
+  void navigateToSellerProfile() {
+    if (book.value?.sellerInfo != null) {
+      print('Navigate to seller profile: ${book.value!.sellerInfo!.id}');
+    }
+  }
+
+  void openChat() {
+    if (book.value == null) return;
+    
+    print('Open chat with seller: ${book.value!.sellerId}');
+  }
+
+  void buyNow() {
+    if (book.value == null) return;
+    
+    print('Buy now: ${book.value!.id}');
+
+  }
+
+  void shareBook() {
+    if (book.value == null) return;
+    
+    print('Share book: ${book.value!.id}');
   }
 }

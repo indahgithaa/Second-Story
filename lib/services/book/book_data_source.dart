@@ -1,6 +1,8 @@
 import 'package:dartz/dartz.dart';
 import '../lib/model/error_response.dart';
 import 'model/book_model.dart';
+import 'model/book_image_model.dart';
+import 'model/book_condition_model.dart';
 
 class BookDataSource {
   // dummy data buku
@@ -15,8 +17,8 @@ class BookDataSource {
           id: '1',
           sellerId: 'seller1',
           title: 'Ikhlas Penuh Luka',
-          author: 'Dwi Cahaya',
-          description: 'Sebuah novel tentang perjalanan hidup dan perjuangan seseorang.',
+          author: 'Boy Candra',
+          description: null,
           price: 20000,
           conditionLevel: 'A',
           genre: 'Fantasy',
@@ -30,16 +32,54 @@ class BookDataSource {
             id: 'seller1',
             fullname: 'Ayu Maharani',
             location: 'Kota Malang, Jawa Timur',
-            trustScore: 4.8,
+            trustScore: 4.9,
             totalTransactions: 45,
+            sellerVerificationLevel: 2, // Trusted Seller
           ),
+          images: [
+            BookImageModel(
+              id: 'img1_1',
+              bookId: '1',
+              imageUrl: 'https://via.placeholder.com/600x800/FFB6C1/000000?text=Ikhlas+Penuh+Luka+Cover',
+              imageType: 'front_cover',
+              orderPosition: 0,
+              createdAt: now.subtract(const Duration(days: 10)),
+            ),
+            BookImageModel(
+              id: 'img1_2',
+              bookId: '1',
+              imageUrl: 'https://via.placeholder.com/600x800/FFD6E1/000000?text=Back+Cover',
+              imageType: 'back_cover',
+              orderPosition: 1,
+              createdAt: now.subtract(const Duration(days: 10)),
+            ),
+            BookImageModel(
+              id: 'img1_3',
+              bookId: '1',
+              imageUrl: 'https://via.placeholder.com/600x800/FFE6F1/000000?text=Inside+Pages',
+              imageType: 'inside_pages',
+              orderPosition: 2,
+              createdAt: now.subtract(const Duration(days: 10)),
+            ),
+          ],
+          conditionDetail: BookConditionModel(
+            id: 'cond_1',
+            bookId: '1',
+            coverCondition: 'excellent',
+            pagesCondition: 'excellent',
+            bindingCondition: 'good',
+            hasDamage: false,
+            damageDescription: null,
+            createdAt: now.subtract(const Duration(days: 10)),
+          ),
+          notes: 'Novel kondisi baru, dibeli 1 bulan yang lalu\nBonus sampul plastik\nDisertai dengan pembatas buku eksklusif',
         ),
         BookModel(
           id: '2',
           sellerId: 'seller2',
           title: 'Petualangan Si Kancil',
           author: 'Bambang Susilo',
-          description: 'Cerita klasik anak-anak yang menghibur.',
+          description: null,
           price: 15000,
           conditionLevel: 'B',
           genre: 'Fantasy',
@@ -55,7 +95,37 @@ class BookDataSource {
             location: 'Jakarta Selatan',
             trustScore: 4.5,
             totalTransactions: 32,
+            sellerVerificationLevel: 1, // Verified
           ),
+          images: [
+            BookImageModel(
+              id: 'img2_1',
+              bookId: '2',
+              imageUrl: 'https://via.placeholder.com/600x800/98D8C8/000000?text=Petualangan+Kancil',
+              imageType: 'front_cover',
+              orderPosition: 0,
+              createdAt: now.subtract(const Duration(days: 5)),
+            ),
+            BookImageModel(
+              id: 'img2_2',
+              bookId: '2',
+              imageUrl: 'https://via.placeholder.com/600x800/B8E8D8/000000?text=Back',
+              imageType: 'back_cover',
+              orderPosition: 1,
+              createdAt: now.subtract(const Duration(days: 5)),
+            ),
+          ],
+          conditionDetail: BookConditionModel(
+            id: 'cond_2',
+            bookId: '2',
+            coverCondition: 'good',
+            pagesCondition: 'good',
+            bindingCondition: 'good',
+            hasDamage: false,
+            damageDescription: null,
+            createdAt: now.subtract(const Duration(days: 5)),
+          ),
+          notes: 'Buku bekas pakai, masih layak baca\nHalaman lengkap tidak ada yang sobek',
         ),
         BookModel(
           id: '3',
