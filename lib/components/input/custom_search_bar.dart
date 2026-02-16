@@ -24,7 +24,7 @@ class CustomSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    Widget textField = Container(
       height: 40,
       width: double.infinity,
       decoration: BoxDecoration(
@@ -34,7 +34,7 @@ class CustomSearchBar extends StatelessWidget {
       child: TextField(
         controller: controller,
         enabled: enabled,
-        onTap: onTap,
+        onTap: enabled ? onTap : null,
         onChanged: onChanged,
         onSubmitted: onSubmitted,
         style: TextStyles.grey16Medium,
@@ -47,10 +47,20 @@ class CustomSearchBar extends StatelessWidget {
             size: 24,
           ),
           border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(vertical: 10), // Adjusted padding
+          contentPadding: const EdgeInsets.symmetric(vertical: 10),
         ),
         textAlignVertical: TextAlignVertical.center,
       ),
     );
+
+    // If disabled but has onTap, wrap with GestureDetector
+    if (!enabled && onTap != null) {
+      return GestureDetector(
+        onTap: onTap,
+        child: textField,
+      );
+    }
+
+    return textField;
   }
 }

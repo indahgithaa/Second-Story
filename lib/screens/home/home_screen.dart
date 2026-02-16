@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import '../../components/card/custom_book_card.dart';
 import '../../components/input/custom_search_bar.dart';
 import '../../controllers/home/home_controller.dart';
+import '../../routes/app_routes.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/app_sizes.dart';
 import '../../styles/text_styles.dart';
@@ -65,8 +66,10 @@ class _HomeScreenState extends State<HomeScreen> {
                           Expanded(
                             child: CustomSearchBar(
                               hintText: 'Cari judul atau penulis...',
-                              onTap: () {},
-                              enabled: true,
+                              onTap: () {
+                                Get.toNamed(AppRoutes.search);
+                              },
+                              enabled: false,
                             ),
                           ),
                           SizedBox(width: AppSpacing.s),
