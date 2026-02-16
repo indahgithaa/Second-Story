@@ -7,6 +7,7 @@ import '../../components/button/custom_social_auth_button.dart';
 import '../../resources/constants/app_constants.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/text_styles.dart';
+import '../onboarding/onboarding_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -158,6 +159,15 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                   const SizedBox(height: 24),
+                  ElevatedButton(
+                    onPressed: () {
+                      Get.to(() => const OnboardingScreen());
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.colorPrimary,
+                    ),
+                    child: const Text('Masuk / Daftar'),
+                  ),
                 ],
               ),
             ),

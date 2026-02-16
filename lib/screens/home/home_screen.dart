@@ -27,7 +27,7 @@ class _HomeScreenState extends State<HomeScreen> {
         statusBarIconBrightness: Brightness.light,
       ),
       child: Scaffold(
-        backgroundColor: AppColors.colorWhite,
+        backgroundColor: AppColors.colorBackground,
         body: SafeArea(
           child: Obx(() => _buildBody()),
         ),
@@ -104,71 +104,75 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
 
         SliverToBoxAdapter(
-          child: Padding(
+          child: Container(
             padding: const EdgeInsets.all(AppSpacing.m),
             child: _buildCarousel(),
           ),
         ),
 
         SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.m,
-              vertical: AppSpacing.s,
-            ),
-            child: Text(
-              'Rekomendasi Untukmu',
-              style: TextStyles.dark16Semibold.copyWith(
-                fontSize: FontSize.s20,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ),
-
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.m,
-              vertical: AppSpacing.s,
-            ),
-            child: _buildGenreTabs(),
-          ),
-        ),
-
-        homeController.isLoadingBooks.value
-            ? const SliverToBoxAdapter(
-                child: Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(AppSpacing.xl),
-                    child: CircularProgressIndicator(
-                      color: AppColors.colorPrimary,
+          child: Container(
+            color: AppColors.colorWhite,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.m,
+                    AppSpacing.m,
+                    AppSpacing.m,
+                    AppSpacing.s,
+                  ),
+                  child: Text(
+                    'Rekomendasi Untukmu',
+                    style: TextStyles.dark16Semibold.copyWith(
+                      fontSize: FontSize.s20,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
-              )
-            : SliverPadding(
-                padding: const EdgeInsets.all(AppSpacing.m),
-                sliver: SliverGrid(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    childAspectRatio: 0.65,
-                    crossAxisSpacing: AppSpacing.m,
-                    mainAxisSpacing: AppSpacing.m,
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.m,
+                    vertical: AppSpacing.s,
                   ),
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      return CustomBookCard(
-                        book: homeController.bookList[index],
-                        onTap: () => homeController.onBookTapped(
-                          homeController.bookList[index],
-                        ),
-                      );
-                    },
-                    childCount: homeController.bookList.length,
-                  ),
+                  child: _buildGenreTabs(),
                 ),
-              ),
+                homeController.isLoadingBooks.value
+                    ? const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(AppSpacing.xl),
+                          child: CircularProgressIndicator(
+                            color: AppColors.colorPrimary,
+                          ),
+                        ),
+                      )
+                    : Padding(
+                        padding: const EdgeInsets.all(AppSpacing.m),
+                        child: GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            childAspectRatio: 0.65,
+                            crossAxisSpacing: AppSpacing.m,
+                            mainAxisSpacing: AppSpacing.m,
+                          ),
+                          itemCount: homeController.bookList.length,
+                          itemBuilder: (context, index) {
+                            return CustomBookCard(
+                              book: homeController.bookList[index],
+                              onTap: () => homeController.onBookTapped(
+                                homeController.bookList[index],
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }

@@ -1,0 +1,105 @@
+import 'package:get/get.dart';
+import '../../di/application_module.dart';
+import '../../services/profile/profile_repository.dart';
+import '../../services/profile/model/user_model.dart';
+
+class ProfileController extends GetxController {
+  final ProfileRepository profileRepository = locator();
+
+  Rx<UserModel?> currentUser = Rx<UserModel?>(null);
+  RxDouble userBalance = 0.0.obs;
+  RxInt favoriteCount = 0.obs;
+  RxInt reviewsCount = 0.obs;
+  
+  RxBool isLoadingUser = false.obs;
+  RxBool isLoadingBalance = false.obs;
+  RxBool isLoadingCounts = false.obs;
+
+  @override
+  void onInit() {
+    loadProfileData();
+    super.onInit();
+  }
+
+  void loadProfileData() {
+    loadCurrentUser();
+    loadUserBalance();
+    loadCounts();
+  }
+
+  Future<void> loadCurrentUser() async {
+    isLoadingUser.value = true;
+    final result = await profileRepository.getCurrentUser();
+    result.fold(
+      (failure) {
+        print('Error loading user: ${failure.message}');
+        isLoadingUser.value = false;
+      },
+      (user) {
+        currentUser.value = user;
+        isLoadingUser.value = false;
+      },
+    );
+  }
+
+  Future<void> loadUserBalance() async {
+    isLoadingBalance.value = true;
+    final result = await profileRepository.getUserBalance();
+    result.fold(
+      (failure) {
+        print('Error loading balance: ${failure.message}');
+        isLoadingBalance.value = false;
+      },
+      (balance) {
+        userBalance.value = balance;
+        isLoadingBalance.value = false;
+      },
+    );
+  }
+
+  Future<void> loadCounts() async {
+    isLoadingCounts.value = true;
+    
+    final favoriteResult = await profileRepository.getFavoriteCount();
+    favoriteResult.fold(
+      (failure) => print('Error loading favorite count: ${failure.message}'),
+      (count) => favoriteCount.value = count,
+    );
+    
+    final reviewsResult = await profileRepository.getReviewsCount();
+    reviewsResult.fold(
+      (failure) => print('Error loading reviews count: ${failure.message}'),
+      (count) => reviewsCount.value = count,
+    );
+    
+    isLoadingCounts.value = false;
+  }
+
+  void navigateToFavorites() {
+    print('Navigate to favorites');
+  }
+
+  void navigateToReviews() {
+    print('Navigate to reviews');
+  }
+
+  void navigateToBalanceDetail() {
+    print('Navigate to balance detail');
+  }
+
+  void navigateToGuide() {
+    print('Navigate to guide');
+  }
+
+  void navigateToContactUs() {
+    print('Navigate to contact us');
+  }
+
+  void navigateToEditProfile() {
+    print('Navigate to edit profile');
+  }
+
+  void navigateToSellBooks() {
+    print('Navigate to sell books');
+  }
+}

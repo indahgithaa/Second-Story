@@ -29,7 +29,7 @@ class TextStyles {
   static TextStyle white16Bold = TextStyle(
     fontSize: FontSize.s16,
     color: AppColors.colorWhite,
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.bold,
     fontFamily: 'Plus Jakarta Sans',
   );
 
@@ -97,6 +97,14 @@ class TextStyles {
     fontFamily: 'Plus Jakarta Sans',
   );
 
+  //secondary
+  static TextStyle secondary16SemiBold = TextStyle(
+    fontSize: FontSize.s16,
+    color: AppColors.colorSecondary,
+    fontWeight: FontWeight.w600,
+    fontFamily: 'Plus Jakarta Sans',
+  );
+
   //grey
   static TextStyle grey16Regular = TextStyle(
     fontSize: FontSize.s16,
@@ -127,6 +135,13 @@ class TextStyles {
   );
 
   //dark
+  static TextStyle dark14Regular = TextStyle(
+    fontSize: FontSize.s14,
+    color: AppColors.colorDark,
+    fontWeight: FontWeight.w400,
+    fontFamily: 'Plus Jakarta Sans',
+  );
+
   static TextStyle dark16Regular = TextStyle(
     fontSize: FontSize.s16,
     color: AppColors.colorDark,
@@ -141,6 +156,20 @@ class TextStyles {
     fontFamily: 'Plus Jakarta Sans',
   );
 
+    static TextStyle dark12Medium = TextStyle(
+    fontSize: FontSize.s12,
+    color: AppColors.colorDark,
+    fontWeight: FontWeight.w500,
+    fontFamily: 'Plus Jakarta Sans',
+  );
+
+  static TextStyle dark14Medium = TextStyle(
+    fontSize: FontSize.s14,
+    color: AppColors.colorDark,
+    fontWeight: FontWeight.w500,
+    fontFamily: 'Plus Jakarta Sans',
+  );
+
   //light grey
   static TextStyle lightGrey16Medium = TextStyle(
     fontSize: FontSize.s16,
@@ -149,4 +178,11 @@ class TextStyles {
     fontFamily: 'Plus Jakarta Sans',
   );
 
+  //cool grey
+  static TextStyle coolGrey12Regular = TextStyle(
+    fontSize: FontSize.s12,
+    color: AppColors.colorCoolGrey,
+    fontWeight: FontWeight.w400,
+    fontFamily: 'Plus Jakarta Sans',
+  );
 }

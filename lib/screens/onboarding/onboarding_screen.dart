@@ -22,7 +22,7 @@ class OnboardingScreen extends StatelessWidget {
               Expanded(
                 child: Center(
                       child: Image.asset(
-                        'assets/images/reading-girl.png',
+                        'assets/images/reading_girl.png',
                         width: MediaQuery.of(context).size.width * 0.8,
                       ),
                 ),

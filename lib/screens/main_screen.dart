@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:second_story/screens/profile/profile_screen.dart';
 
 import '../components/navbar/custom_bottom_navbar.dart';
 import 'home/home_screen.dart';
@@ -38,7 +39,7 @@ class _MainScreenState extends State<MainScreen> {
       case 2:
         return _buildPlaceholderScreen('Chat', Icons.chat_bubble_outline);
       case 3:
-        return _buildPlaceholderScreen('Saya', Icons.person_outline);
+        return const ProfileScreen();
       default:
         setState(() {
           currentIndex = 0;
