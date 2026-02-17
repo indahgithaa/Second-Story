@@ -41,6 +41,7 @@ class SellerProductController extends GetxController {
       products.value = _getMockProducts();
       
       filterProducts();
+      update(); // Trigger GetBuilder rebuild
     } catch (e) {
       errorMessage.value = 'Gagal memuat produk: ${e.toString()}';
     } finally {
@@ -76,6 +77,7 @@ class SellerProductController extends GetxController {
   void filterByStatus(ProductStatus? status) {
     selectedStatus.value = status;
     filterProducts();
+    update(); // Trigger GetBuilder rebuild
   }
 
   void searchProducts(String query) {
@@ -116,6 +118,11 @@ class SellerProductController extends GetxController {
   void editProduct(String productId) {
     // TODO: Navigate to edit product page
     Get.toNamed('/seller/edit-product', arguments: productId);
+  }
+
+  void addProduct() {
+    // TODO: Navigate to add product page
+    Get.toNamed('/seller/add-product', arguments: storeId);
   }
 
   void promoteProduct(String productId) {

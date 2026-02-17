@@ -132,91 +132,98 @@ class SellerProductsScreen extends StatelessWidget {
             child: _buildFilterTabs(controller),
           ),
         ),
-        body: Obx(() {
-          if (controller.isLoading.value) {
-            return const Center(child: CircularProgressIndicator());
-          }
+        body: Column(
+          children: [
+            Expanded(
+              child: Obx(() {
+                if (controller.isLoading.value) {
+                  return const Center(child: CircularProgressIndicator());
+                }
 
-          if (controller.errorMessage.value.isNotEmpty) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.l),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(
-                      Icons.error_outline,
-                      size: 64,
-                      color: AppColors.colorGrey,
-                    ),
-                    const SizedBox(height: AppSpacing.m),
-                    Text(
-                      controller.errorMessage.value,
-                      style: TextStyles.dark16Regular,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: AppSpacing.m),
-                    ElevatedButton(
-                      onPressed: () => controller.loadProducts(),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.colorPrimary,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.l,
-                          vertical: AppSpacing.m,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.medium),
-                        ),
+                if (controller.errorMessage.value.isNotEmpty) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.l),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.error_outline,
+                            size: 64,
+                            color: AppColors.colorGrey,
+                          ),
+                          const SizedBox(height: AppSpacing.m),
+                          Text(
+                            controller.errorMessage.value,
+                            style: TextStyles.dark16Regular,
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: AppSpacing.m),
+                          ElevatedButton(
+                            onPressed: () => controller.loadProducts(),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.colorPrimary,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.l,
+                                vertical: AppSpacing.m,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(AppRadius.medium),
+                              ),
+                            ),
+                            child: Text('Coba Lagi', style: TextStyles.white14SemiBold),
+                          ),
+                        ],
                       ),
-                      child: Text('Coba Lagi', style: TextStyles.white14SemiBold),
                     ),
-                  ],
-                ),
-              ),
-            );
-          }
+                  );
+                }
 
-          if (controller.filteredProducts.isEmpty) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.l),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(
-                      Icons.inventory_2_outlined,
-                      size: 64,
-                      color: AppColors.colorGrey,
+                if (controller.filteredProducts.isEmpty) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.l),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.inventory_2_outlined,
+                            size: 64,
+                            color: AppColors.colorGrey,
+                          ),
+                          const SizedBox(height: AppSpacing.m),
+                          Text(
+                            'Belum ada produk',
+                            style: TextStyles.dark18Semibold,
+                          ),
+                          const SizedBox(height: AppSpacing.s),
+                          Text(
+                            'Produk yang kamu tambahkan akan muncul di sini',
+                            style: TextStyles.grey14Regular,
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: AppSpacing.m),
-                    Text(
-                      'Belum ada produk',
-                      style: TextStyles.dark18Semibold,
-                    ),
-                    const SizedBox(height: AppSpacing.s),
-                    Text(
-                      'Produk yang kamu tambahkan akan muncul di sini',
-                      style: TextStyles.grey14Regular,
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }
+                  );
+                }
 
-          return RefreshIndicator(
-            onRefresh: () => controller.refreshProducts(),
-            child: ListView.builder(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
-              itemCount: controller.filteredProducts.length,
-              itemBuilder: (context, index) {
-                final product = controller.filteredProducts[index];
-                return _buildProductCard(product, controller);
-              },
+                return RefreshIndicator(
+                  onRefresh: () => controller.refreshProducts(),
+                  child: ListView.builder(
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
+                    itemCount: controller.filteredProducts.length,
+                    itemBuilder: (context, index) {
+                      final product = controller.filteredProducts[index];
+                      return _buildProductCard(product, controller);
+                    },
+                  ),
+                );
+              }),
             ),
-          );
-        }),
+            _buildAddButton(controller),
+          ],
+        ),
       ),
     );
   }
@@ -232,75 +239,77 @@ class SellerProductsScreen extends StatelessWidget {
           ),
         ),
       ),
-      child: Obx(() {
-        final filters = [
-          {
-            'status': ProductStatus.active,
-            'label': 'Aktif',
-            'count': controller.getStatusCount(ProductStatus.active)
-          },
-          {
-            'status': ProductStatus.reserved,
-            'label': 'Reserved',
-            'count': controller.getStatusCount(ProductStatus.reserved)
-          },
-          {
-            'status': ProductStatus.underReview,
-            'label': 'Sedang Diperiksa',
-            'count': controller.getStatusCount(ProductStatus.underReview)
-          },
-        ];
+      child: GetBuilder<SellerProductController>(
+        builder: (ctrl) {
+          final filters = [
+            {
+              'status': ProductStatus.active,
+              'label': 'Aktif',
+              'count': ctrl.getStatusCount(ProductStatus.active)
+            },
+            {
+              'status': ProductStatus.reserved,
+              'label': 'Reserved',
+              'count': ctrl.getStatusCount(ProductStatus.reserved)
+            },
+            {
+              'status': ProductStatus.underReview,
+              'label': 'Sedang Diperiksa',
+              'count': ctrl.getStatusCount(ProductStatus.underReview)
+            },
+          ];
 
-        return ListView.builder(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s),
-          itemCount: filters.length,
-          itemBuilder: (context, index) {
-            final filter = filters[index];
-            final status = filter['status'] as ProductStatus?;
-            final label = filter['label'] as String;
-            final count = filter['count'] as int;
-            
-            final isSelected = controller.selectedStatus.value == status;
-            
-            return InkWell(
-              onTap: () => controller.filterByStatus(status),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(
-                      color: isSelected
-                          ? AppColors.colorPrimary
-                          : Colors.transparent,
-                      width: 2,
+          return ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s),
+            itemCount: filters.length,
+            separatorBuilder: (context, index) => const SizedBox(width: 0),
+            itemBuilder: (context, index) {
+              final filter = filters[index];
+              final status = filter['status'] as ProductStatus;
+              final label = filter['label'] as String;
+              final count = filter['count'] as int;
+              final isSelected = ctrl.selectedStatus.value == status;
+              
+              return InkWell(
+                onTap: () => ctrl.filterByStatus(status),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(
+                        color: isSelected
+                            ? AppColors.colorPrimary
+                            : Colors.transparent,
+                        width: 2,
+                      ),
+                    ),
+                  ),
+                  child: RichText(
+                    text: TextSpan(
+                      children: [
+                        TextSpan(
+                          text: label,
+                          style: isSelected
+                              ? TextStyles.primary14Semibold
+                              : TextStyles.grey14Regular,
+                        ),
+                        TextSpan(
+                          text: ' ($count)',
+                          style: isSelected
+                              ? TextStyles.primary12Regular.copyWith(fontSize: 11)
+                              : TextStyles.grey12Regular.copyWith(fontSize: 11),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-                child: RichText(
-                  text: TextSpan(
-                    children: [
-                      TextSpan(
-                        text: label,
-                        style: isSelected
-                            ? TextStyles.primary14Semibold
-                            : TextStyles.grey14Regular,
-                      ),
-                      TextSpan(
-                        text: ' ($count)',
-                        style: isSelected
-                            ? TextStyles.primary12Regular.copyWith(fontSize: 11)
-                            : TextStyles.grey12Regular.copyWith(fontSize: 11),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          },
-        );
-      }),
+              );
+            },
+          );
+        },
+      ),
     );
   }
 
@@ -418,16 +427,17 @@ class SellerProductsScreen extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.s),
               Expanded(
-                child: ElevatedButton(
+                child: OutlinedButton(
                   onPressed: () => controller.editProduct(product.id),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.colorPrimary,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.colorGrey,
+                    side: const BorderSide(color: AppColors.colorLightGrey),
                     padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppRadius.medium),
                     ),
                   ),
-                  child: Text('Ubah', style: TextStyles.white14SemiBold),
+                  child: Text('Ubah', style: TextStyles.grey14Regular),
                 ),
               ),
               const SizedBox(width: AppSpacing.s),
@@ -620,6 +630,41 @@ class SellerProductsScreen extends StatelessWidget {
                 ],
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAddButton(SellerProductController controller) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 8,
+            offset: const Offset(0, -2),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.m),
+          child: ElevatedButton(
+            onPressed: () => controller.addProduct(),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.colorPrimary,
+              minimumSize: const Size(double.infinity, 48),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.medium),
+              ),
+            ),
+            child: Text(
+              '+ Tambah Produk',
+              style: TextStyles.white14SemiBold,
+            ),
           ),
         ),
       ),
