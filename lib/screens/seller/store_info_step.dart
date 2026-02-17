@@ -174,6 +174,10 @@ class StoreInfoStep extends StatelessWidget {
       hintStyle: TextStyles.lightGrey14Regular,
       suffixText: suffix,
       suffixStyle: TextStyles.grey12Regular,
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.m,
+        vertical: AppSpacing.s,
+      ),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppRadius.medium),
         borderSide: const BorderSide(color: AppColors.colorLightGrey),

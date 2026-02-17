@@ -67,19 +67,28 @@ class SellerDashboardScreen extends StatelessWidget {
           children: [
             // Top Bar
             Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 IconButton(
-                  icon: const Icon(Icons.settings, color: AppColors.colorWhite),
-                  onPressed: controller.navigateToSettings,
+                  icon: const Icon(Icons.arrow_back, color: AppColors.colorWhite),
+                  onPressed: () => Get.back(),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.notifications, color: AppColors.colorWhite),
-                  onPressed: controller.navigateToNotifications,
-                ),
-                IconButton(
-                  icon: const Icon(Icons.chat, color: AppColors.colorWhite),
-                  onPressed: controller.navigateToChat,
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.settings, color: AppColors.colorWhite),
+                      onPressed: controller.navigateToSettings,
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.notifications, color: AppColors.colorWhite),
+                      onPressed: controller.navigateToNotifications,
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.chat, color: AppColors.colorWhite),
+                      onPressed: controller.navigateToChat,
+                    ),
+                  ],
                 ),
               ],
             ),

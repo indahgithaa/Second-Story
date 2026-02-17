@@ -24,7 +24,27 @@ class ShippingSettingsController extends GetxController {
     if (Get.arguments != null && Get.arguments is String) {
       storeId = Get.arguments as String;
       loadShippingSettings();
+    } else {
+      // For onboarding, just load available services
+      loadAvailableServicesOnly();
     }
+  }
+
+  Future<void> loadAvailableServicesOnly() async {
+    isLoading.value = true;
+
+    final servicesResult = await sellerRepository.getAvailableShippingServices();
+    
+    servicesResult.fold(
+      (failure) {
+        errorMessage.value = 'Gagal memuat layanan pengiriman: ${failure.message}';
+        isLoading.value = false;
+      },
+      (services) {
+        availableServices.assignAll(services);
+        isLoading.value = false;
+      },
+    );
   }
 
   Future<void> loadShippingSettings() async {
