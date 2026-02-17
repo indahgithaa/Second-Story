@@ -256,6 +256,13 @@ class TextStyles {
     fontFamily: 'Plus Jakarta Sans',
   );
 
+  static TextStyle dark24Bold = TextStyle(
+    fontSize: FontSize.s24,
+    color: AppColors.colorDark,
+    fontWeight: FontWeight.w700,
+    fontFamily: 'Plus Jakarta Sans',
+  );
+
   static TextStyle dark10Regular = TextStyle(
     fontSize: FontSize.s10,
     color: AppColors.colorDark,

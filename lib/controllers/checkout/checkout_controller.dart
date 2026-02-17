@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import '../../di/application_module.dart';
+import '../../screens/success/success_screen.dart';
 import '../../services/checkout/checkout_repository.dart';
 import '../../services/checkout/model/shipping_address_model.dart';
 import '../../services/checkout/model/shipping_option_model.dart';
@@ -314,13 +315,17 @@ class CheckoutController extends GetxController {
         );
       },
       (orderId) {
-        Get.snackbar(
-          'Berhasil',
-          'Pesanan berhasil dibuat',
-          snackPosition: SnackPosition.BOTTOM,
-        );
-        
-        Get.back();
+        // Navigate to success screen
+        Get.off(() => SuccessScreen(
+              title: 'Pesanan Berhasil',
+              description:
+                  'Pesanan bukumu telah berhasil dibuat. Sambil menunggu, yuk cari buku favorit lainnya!',
+              buttonText: 'Kembali ke Beranda',
+              onButtonPressed: () {
+                // Navigate to home and remove all previous routes
+                Get.offAllNamed('/main');
+              },
+            ));
       },
     );
   }

@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import '../../screens/success/success_screen.dart';
 import 'seller_verification_controller.dart';
 import 'store_info_controller.dart';
 import 'add_product_controller.dart';
@@ -76,12 +77,22 @@ class SellerOnboardingController extends GetxController {
   Future<void> completeOnboarding() async {
     isCompleted.value = true;
     
-    // Pass store ID instead of user ID for direct store access
-    if (storeId != null) {
-      Get.offAllNamed('/seller/dashboard', arguments: {'userId': userId, 'storeId': storeId});
-    } else {
-      Get.offAllNamed('/seller/dashboard', arguments: userId);
-    }
+    // Show success screen first
+    Get.off(() => SuccessScreen(
+          title: 'Buku Berhasil Ditambahkan',
+          description:
+              'Buku pertamamu telah berhasil ditambahkan! Mulai kelola tokomu sekarang.',
+          buttonText: 'Ke Toko Saya',
+          onButtonPressed: () {
+            // Pass store ID instead of user ID for direct store access
+            if (storeId != null) {
+              Get.offAllNamed('/seller/dashboard',
+                  arguments: {'userId': userId, 'storeId': storeId});
+            } else {
+              Get.offAllNamed('/seller/dashboard', arguments: userId);
+            }
+          },
+        ));
   }
 
   void cancelOnboarding() {
