@@ -19,6 +19,10 @@ class CheckoutRepository {
     return await _dataSource.getUserAddresses();
   }
 
+  Future<Either<ErrorResponse, List<ShippingAddressModel>>> getShippingAddresses() async {
+    return await _dataSource.getUserAddresses();
+  }
+
   Future<Either<ErrorResponse, List<ShippingOptionModel>>> getShippingOptions(String sellerId) async {
     return await _dataSource.getShippingOptions(sellerId);
   }

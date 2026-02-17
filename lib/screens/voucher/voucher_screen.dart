@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import '../../controllers/voucher/voucher_controller.dart';
 import '../../controllers/checkout/checkout_controller.dart';
 import '../../services/checkout/model/voucher_model.dart';
 import '../../styles/app_colors.dart';
@@ -13,7 +14,8 @@ class VoucherScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<CheckoutController>();
+    final voucherController = Get.put(VoucherController());
+    final checkoutController = Get.find<CheckoutController>();
     final voucherCodeController = TextEditingController();
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -33,75 +35,98 @@ class VoucherScreen extends StatelessWidget {
           title: Text('Voucher', style: TextStyles.dark18Semibold),
           centerTitle: false,
         ),
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.m),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Masukkan Kode Voucher',
-                style: TextStyles.dark14Semibold,
-              ),
-              const SizedBox(height: AppSpacing.s),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: voucherCodeController,
-                      decoration: InputDecoration(
-                        hintText: 'Masukkan kode voucher',
-                        hintStyle: TextStyles.grey14Regular,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.medium),
-                          borderSide: const BorderSide(color: AppColors.colorLightGrey),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.medium),
-                          borderSide: const BorderSide(color: AppColors.colorLightGrey),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.medium),
-                          borderSide: const BorderSide(color: AppColors.colorPrimary, width: 2),
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.m,
-                          vertical: AppSpacing.s,
-                        ),
-                      ),
-                      textCapitalization: TextCapitalization.characters,
-                      style: TextStyles.dark14Regular,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.s),
-                  ElevatedButton(
-                    onPressed: () {
-                      controller.applyVoucherCode(voucherCodeController.text);
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.colorPrimary,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.l,
-                        vertical: AppSpacing.m,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.medium),
-                      ),
-                    ),
-                    child: Text('Pakai', style: TextStyles.white14Bold),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.l),
-              Text(
-                'Voucher Tersedia',
-                style: TextStyles.dark14Semibold,
-              ),
-              const SizedBox(height: AppSpacing.m),
+        body: Obx(() {
+          if (voucherController.isLoading.value) {
+            return const Center(child: CircularProgressIndicator());
+          }
 
-              Obx(() {
-                if (controller.availableVouchers.isEmpty) {
-                  return Center(
+          if (voucherController.errorMessage.value.isNotEmpty) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.l),
+                child: Text(
+                  voucherController.errorMessage.value,
+                  style: TextStyles.dark16Regular,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            );
+          }
+
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.m),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Masukkan Kode Voucher',
+                  style: TextStyles.dark14Semibold,
+                ),
+                const SizedBox(height: AppSpacing.s),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: voucherCodeController,
+                        decoration: InputDecoration(
+                          hintText: 'Masukkan kode voucher',
+                          hintStyle: TextStyles.grey14Regular,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(AppRadius.medium),
+                            borderSide: const BorderSide(color: AppColors.colorLightGrey),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(AppRadius.medium),
+                            borderSide: const BorderSide(color: AppColors.colorLightGrey),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(AppRadius.medium),
+                            borderSide: const BorderSide(color: AppColors.colorPrimary, width: 2),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.m,
+                            vertical: AppSpacing.s,
+                          ),
+                        ),
+                        textCapitalization: TextCapitalization.characters,
+                        style: TextStyles.dark14Regular,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.s),
+                    ElevatedButton(
+                      onPressed: () {
+                        if (voucherCodeController.text.isNotEmpty) {
+                          voucherController.validateVoucherCode(voucherCodeController.text).then((voucher) {
+                            if (voucher != null) {
+                              checkoutController.applyVoucher(voucher);
+                            }
+                          });
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.colorPrimary,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.l,
+                          vertical: AppSpacing.m,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.medium),
+                        ),
+                      ),
+                      child: Text('Pakai', style: TextStyles.white14Bold),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.l),
+                Text(
+                  'Voucher Tersedia',
+                  style: TextStyles.dark14Semibold,
+                ),
+                const SizedBox(height: AppSpacing.m),
+
+                if (voucherController.vouchers.isEmpty)
+                  Center(
                     child: Padding(
                       padding: const EdgeInsets.all(AppSpacing.l),
                       child: Text(
@@ -109,31 +134,36 @@ class VoucherScreen extends StatelessWidget {
                         style: TextStyles.grey14Regular,
                       ),
                     ),
-                  );
-                }
-
-                return Column(
-                  children: controller.availableVouchers
-                      .map((voucher) => _buildVoucherCard(voucher, controller))
-                      .toList(),
-                );
-              }),
-            ],
-          ),
-        ),
+                  )
+                else
+                  Column(
+                    children: voucherController.vouchers
+                        .map((voucher) => _buildVoucherCard(
+                              voucher,
+                              checkoutController,
+                            ))
+                        .toList(),
+                  ),
+              ],
+            ),
+          );
+        }),
       ),
     );
   }
 
-  Widget _buildVoucherCard(VoucherModel voucher, CheckoutController controller) {
+  Widget _buildVoucherCard(
+    VoucherModel voucher,
+    CheckoutController checkoutController,
+  ) {
     return Obx(() {
-      final selectedVoucher = controller.appliedVoucher.value;
+      final selectedVoucher = checkoutController.appliedVoucher.value;
       final isSelected = selectedVoucher?.code == voucher.code;
       
       return InkWell(
         onTap: voucher.isValid
             ? () {
-                controller.applyVoucher(voucher);
+                checkoutController.applyVoucher(voucher);
                 Get.back();
               }
             : null,
@@ -212,7 +242,7 @@ class VoucherScreen extends StatelessWidget {
                 groupValue: selectedVoucher?.code,
                 onChanged: voucher.isValid
                     ? (value) {
-                        controller.applyVoucher(voucher);
+                        checkoutController.applyVoucher(voucher);
                         Get.back();
                       }
                     : null,

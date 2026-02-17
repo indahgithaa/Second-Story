@@ -1,0 +1,336 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:get/get.dart';
+import '../../controllers/seller/seller_dashboard_controller.dart';
+import '../../styles/app_colors.dart';
+import '../../styles/app_sizes.dart';
+import '../../styles/text_styles.dart';
+
+class SellerDashboardScreen extends StatelessWidget {
+  const SellerDashboardScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = Get.put(SellerDashboardController());
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: AppColors.colorPrimary,
+        statusBarIconBrightness: Brightness.light,
+      ),
+      child: Scaffold(
+        backgroundColor: AppColors.colorBackground,
+        body: SafeArea(
+          child: Obx(() => _buildBody(controller)),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBody(SellerDashboardController controller) {
+    if (controller.isLoadingStore.value) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    final store = controller.store.value;
+    if (store == null) {
+      return const Center(child: Text('Toko tidak ditemukan'));
+    }
+
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          _buildHeader(controller, store),
+          const SizedBox(height: AppSpacing.m),
+          if (controller.needsVerification)
+            _buildVerificationBanner(controller),
+          const SizedBox(height: AppSpacing.m),
+          _buildMenuSection(controller),
+          const SizedBox(height: AppSpacing.xxl),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHeader(SellerDashboardController controller, store) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: AppColors.colorPrimary,
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(AppRadius.xl),
+          bottomRight: Radius.circular(AppRadius.xl),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.m),
+        child: Column(
+          children: [
+            // Top Bar
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.settings, color: AppColors.colorWhite),
+                  onPressed: controller.navigateToSettings,
+                ),
+                IconButton(
+                  icon: const Icon(Icons.notifications, color: AppColors.colorWhite),
+                  onPressed: controller.navigateToNotifications,
+                ),
+                IconButton(
+                  icon: const Icon(Icons.chat, color: AppColors.colorWhite),
+                  onPressed: controller.navigateToChat,
+                ),
+              ],
+            ),
+
+            // Store Info Card
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.m),
+              decoration: BoxDecoration(
+                color: AppColors.colorWhite,
+                borderRadius: BorderRadius.circular(AppRadius.large),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      // Store Avatar
+                      Container(
+                        width: 60,
+                        height: 60,
+                        decoration: BoxDecoration(
+                          color: AppColors.colorLightGrey,
+                          shape: BoxShape.circle,
+                        ),
+                        child: store.storeImageUrl != null
+                            ? ClipOval(
+                                child: Image.network(
+                                  store.storeImageUrl!,
+                                  fit: BoxFit.cover,
+                                ),
+                              )
+                            : const Icon(
+                                Icons.store,
+                                size: 30,
+                                color: AppColors.colorGrey,
+                              ),
+                      ),
+                      const SizedBox(width: AppSpacing.m),
+
+                      // Store Details
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              store.storeName,
+                              style: TextStyles.dark16SemiBold,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: AppSpacing.xs),
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.s,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: _getBadgeColor(store.badgeLevel),
+                                    borderRadius: BorderRadius.circular(AppRadius.small),
+                                  ),
+                                  child: Text(
+                                    store.badgeLabel,
+                                    style: TextStyles.white10Regular,
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpacing.s),
+                                const Icon(Icons.star, size: 14, color: AppColors.colorStar),
+                                Text(' ${store.rating}', style: TextStyles.dark12Regular),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: AppSpacing.m),
+
+                  // Store URL
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          store.storeUrl,
+                          style: TextStyles.primary12Regular,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.copy, size: 16, color: AppColors.colorPrimary),
+                        onPressed: controller.copyStoreUrl,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: AppSpacing.s),
+
+                  // Visit Store Button
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      onPressed: controller.visitStore,
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: AppColors.colorPrimary),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.medium),
+                        ),
+                      ),
+                      child: Text('Kunjungi Toko', style: TextStyles.primary14SemiBold),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildVerificationBanner(SellerDashboardController controller) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
+      padding: const EdgeInsets.all(AppSpacing.m),
+      decoration: BoxDecoration(
+        color: AppColors.colorWhite,
+        borderRadius: BorderRadius.circular(AppRadius.large),
+        border: Border.all(color: Colors.orange.shade200),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.s),
+            decoration: BoxDecoration(
+              color: Colors.orange.shade50,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(Icons.verified_user, color: Colors.orange.shade700, size: 24),
+          ),
+          const SizedBox(width: AppSpacing.m),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Verifikasi Akun',
+                  style: TextStyles.dark14Semibold,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  controller.verificationMessage,
+                  style: TextStyles.grey12Regular,
+                ),
+              ],
+            ),
+          ),
+          Icon(Icons.chevron_right, color: Colors.orange.shade700),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMenuSection(SellerDashboardController controller) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
+      padding: const EdgeInsets.all(AppSpacing.m),
+      decoration: BoxDecoration(
+        color: AppColors.colorWhite,
+        borderRadius: BorderRadius.circular(AppRadius.large),
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _buildMenuItem(
+                Icons.inventory,
+                'Produk',
+                AppColors.colorPrimary,
+                controller.navigateToProducts,
+              ),
+              _buildMenuItem(
+                Icons.receipt_long,
+                'Pesanan',
+                Colors.orange,
+                controller.navigateToOrders,
+              ),
+              _buildMenuItem(
+                Icons.account_balance_wallet,
+                'Keuangan',
+                Colors.green,
+                controller.navigateToFinance,
+              ),
+              _buildMenuItem(
+                Icons.bar_chart,
+                'Performa Toko',
+                Colors.purple,
+                controller.navigateToPerformance,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMenuItem(IconData icon, String label, Color color, VoidCallback onTap) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppRadius.medium),
+      child: Column(
+        children: [
+          Container(
+            width: 60,
+            height: 60,
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(AppRadius.large),
+            ),
+            child: Icon(icon, color: color, size: 30),
+          ),
+          const SizedBox(height: AppSpacing.s),
+          Text(
+            label,
+            style: TextStyles.dark12Regular,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Color _getBadgeColor(String badgeLevel) {
+    switch (badgeLevel) {
+      case 'verified':
+        return Colors.blue;
+      case 'trusted':
+        return Colors.green;
+      default:
+        return AppColors.colorGrey;
+    }
+  }
+}

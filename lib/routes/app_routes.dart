@@ -9,6 +9,11 @@ import 'package:second_story/screens/search/search_result_screen.dart';
 import 'package:second_story/screens/book_detail/book_detail_screen.dart';
 import 'package:second_story/screens/checkout/checkout_screen.dart';
 import 'package:second_story/screens/checkout/shipping_options_screen.dart';
+import 'package:second_story/screens/seller/seller_onboarding_screen.dart';
+import 'package:second_story/screens/seller/seller_dashboard_screen.dart';
+import 'package:second_story/screens/seller/shipping_settings_screen.dart';
+import 'package:second_story/screens/seller/seller_address_selection_screen.dart';
+import 'package:second_story/screens/seller/seller_shipping_selection_screen.dart';
 
 class AppRoutes {
   static const String splash = "/";
@@ -21,6 +26,13 @@ class AppRoutes {
   static const String bookDetail = "/book-detail";
   static const String checkout = "/checkout";
   static const String shippingOptions = "/shipping-options";
+  
+  // Seller routes
+  static const String sellerOnboarding = "/seller/onboarding";
+  static const String sellerDashboard = "/seller/dashboard";
+  static const String shippingSettings = "/seller/shipping-settings";
+  static const String sellerAddressSelection = "/seller/address-selection";
+  static const String sellerShippingSelection = "/seller/shipping-selection";
 
   static final routes = [
     GetPage(name: AppRoutes.splash, page: () => const SplashScreen()),
@@ -33,5 +45,10 @@ class AppRoutes {
     GetPage(name: AppRoutes.bookDetail, page: () => const BookDetailScreen()),
     GetPage(name: AppRoutes.checkout, page: () => const CheckoutScreen()),
     GetPage(name: AppRoutes.shippingOptions, page: () => const ShippingOptionsScreen()),
+    GetPage(name: AppRoutes.sellerOnboarding, page: () => const SellerOnboardingScreen()),
+    GetPage(name: AppRoutes.sellerDashboard, page: () => const SellerDashboardScreen()),
+    GetPage(name: AppRoutes.shippingSettings, page: () => const ShippingSettingsScreen()),
+    GetPage(name: AppRoutes.sellerAddressSelection, page: () => const SellerAddressSelectionScreen()),
+    GetPage(name: AppRoutes.sellerShippingSelection, page: () => const SellerShippingSelectionScreen()),
   ];
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import '../../controllers/payment_method/payment_method_controller.dart';
 import '../../controllers/checkout/checkout_controller.dart';
 import '../../services/checkout/model/payment_method_model.dart';
 import '../../styles/app_colors.dart';
@@ -8,19 +9,13 @@ import '../../styles/app_sizes.dart';
 import '../../styles/text_styles.dart';
 import '../../utils/formatter_util.dart';
 
-class PaymentMethodScreen extends StatefulWidget {
+class PaymentMethodScreen extends StatelessWidget {
   const PaymentMethodScreen({super.key});
 
   @override
-  State<PaymentMethodScreen> createState() => _PaymentMethodScreenState();
-}
-
-class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
-  bool _isTransferBankExpanded = false;
-
-  @override
   Widget build(BuildContext context) {
-    final controller = Get.find<CheckoutController>();
+    final paymentController = Get.put(PaymentMethodController());
+    final checkoutController = Get.find<CheckoutController>();
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -40,8 +35,8 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
           centerTitle: false,
         ),
         body: Obx(() {
-          final selectedMethod = controller.selectedPaymentMethod.value;
-          final allMethods = controller.paymentMethods;
+          final selectedMethod = checkoutController.selectedPaymentMethod.value;
+          final allMethods = checkoutController.paymentMethods;
           
           PaymentMethodModel? saldo;
           PaymentMethodModel? qris;
@@ -61,35 +56,36 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
               children: [
                 if (saldo != null)
                   _buildPaymentMethodCard(
-                    controller: controller,
+                    controller: checkoutController,
                     method: saldo,
                     icon: _buildPaymentIcon('Saldo'),
                     isSelected: selectedMethod?.id == saldo.id,
                   ),
                 if (saldo != null) const SizedBox(height: AppSpacing.m),
                 
-                // QRIS
                 if (qris != null)
                   _buildPaymentMethodCard(
-                    controller: controller,
+                    controller: checkoutController,
                     method: qris,
                     icon: _buildPaymentIcon('QRIS'),
                     isSelected: selectedMethod?.id == qris.id,
                   ),
                 if (qris != null) const SizedBox(height: AppSpacing.m),
                 
-                // COD
                 if (cod != null)
                   _buildPaymentMethodCard(
-                    controller: controller,
+                    controller: checkoutController,
                     method: cod,
                     icon: _buildPaymentIcon('COD'),
                     isSelected: selectedMethod?.id == cod.id,
                   ),
                 if (cod != null) const SizedBox(height: AppSpacing.m),
                 
-                // Transfer Bank (Expandable)
-                _buildTransferBankSection(controller, selectedMethod),
+                _buildTransferBankSection(
+                  paymentController,
+                  checkoutController,
+                  selectedMethod,
+                ),
               ],
             ),
           );
@@ -165,77 +161,81 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
     );
   }
 
-  Widget _buildTransferBankSection(CheckoutController controller, PaymentMethodModel? selectedMethod) {
+  Widget _buildTransferBankSection(
+    PaymentMethodController paymentController,
+    CheckoutController checkoutController,
+    PaymentMethodModel? selectedMethod,
+  ) {
     final isBankSelected = selectedMethod?.type.toLowerCase() == 'bank_transfer';
     
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        InkWell(
-          onTap: () {
-            setState(() {
-              _isTransferBankExpanded = !_isTransferBankExpanded;
-            });
-          },
-          child: Container(
-            padding: const EdgeInsets.all(AppSpacing.m),
-            decoration: BoxDecoration(
-              border: Border.all(
-                color: isBankSelected ? AppColors.colorPrimary : AppColors.colorLightGrey,
-                width: isBankSelected ? 2 : 1,
+    return Obx(() {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            onTap: paymentController.toggleTransferBank,
+            child: Container(
+              padding: const EdgeInsets.all(AppSpacing.m),
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: isBankSelected ? AppColors.colorPrimary : AppColors.colorLightGrey,
+                  width: isBankSelected ? 2 : 1,
+                ),
+                borderRadius: BorderRadius.circular(AppRadius.medium),
               ),
-              borderRadius: BorderRadius.circular(AppRadius.medium),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.colorPrimary.withOpacity(0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.account_balance,
+                      color: AppColors.colorPrimary,
+                      size: 24,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.m),
+                  Expanded(
+                    child: Text(
+                      'Transfer Bank',
+                      style: TextStyles.dark14Semibold,
+                    ),
+                  ),
+                  Icon(
+                    paymentController.isTransferBankExpanded.value
+                        ? Icons.keyboard_arrow_up
+                        : Icons.keyboard_arrow_down,
+                    color: AppColors.colorGrey,
+                  ),
+                ],
+              ),
             ),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: AppColors.colorPrimary.withOpacity(0.1),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.account_balance,
-                    color: AppColors.colorPrimary,
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.m),
-                Expanded(
-                  child: Text(
-                    'Transfer Bank',
-                    style: TextStyles.dark14Semibold,
-                  ),
-                ),
-                Icon(
-                  _isTransferBankExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                  color: AppColors.colorGrey,
-                ),
-              ],
+          ),
+          if (paymentController.isTransferBankExpanded.value) ...[
+            const SizedBox(height: AppSpacing.s),
+            _buildBankOption(
+              controller: checkoutController,
+              bankName: 'BNI',
+              bankCode: 'bni',
+              icon: _buildPaymentIcon('BNI'),
+              isSelected: selectedMethod?.name.toLowerCase() == 'bni',
             ),
-          ),
-        ),
-        if (_isTransferBankExpanded) ...[
-          const SizedBox(height: AppSpacing.s),
-          _buildBankOption(
-            controller: controller,
-            bankName: 'BNI',
-            bankCode: 'bni',
-            icon: _buildPaymentIcon('BNI'),
-            isSelected: selectedMethod?.name.toLowerCase() == 'bni',
-          ),
-          const SizedBox(height: AppSpacing.s),
-          _buildBankOption(
-            controller: controller,
-            bankName: 'BCA',
-            bankCode: 'bca',
-            icon: _buildPaymentIcon('BCA'),
-            isSelected: selectedMethod?.name.toLowerCase() == 'bca',
-          ),
+            const SizedBox(height: AppSpacing.s),
+            _buildBankOption(
+              controller: checkoutController,
+              bankName: 'BCA',
+              bankCode: 'bca',
+              icon: _buildPaymentIcon('BCA'),
+              isSelected: selectedMethod?.name.toLowerCase() == 'bca',
+            ),
+          ],
         ],
-      ],
-    );
+      );
+    });
   }
 
   Widget _buildBankOption({

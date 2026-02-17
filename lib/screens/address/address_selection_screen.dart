@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import '../../controllers/address/address_controller.dart';
 import '../../controllers/checkout/checkout_controller.dart';
-import '../../services/checkout/model/shipping_address_model.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/app_sizes.dart';
 import '../../styles/text_styles.dart';
@@ -12,7 +12,8 @@ class AddressSelectionScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<CheckoutController>();
+    final addressController = Get.put(AddressController());
+    final checkoutController = Get.find<CheckoutController>();
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -31,40 +32,62 @@ class AddressSelectionScreen extends StatelessWidget {
           title: Text('Pilih Alamat', style: TextStyles.dark18Semibold),
           centerTitle: false,
         ),
-        body: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      color: AppColors.colorBackground,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.m,
-                        vertical: AppSpacing.s,
-                      ),
-                      child: Text(
-                        'Alamat',
-                        style: TextStyles.grey12Regular,
-                      ),
-                    ),
-                    _buildAddressList(controller),
-                  ],
+        body: Obx(() {
+          if (addressController.isLoading.value) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (addressController.errorMessage.value.isNotEmpty) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.l),
+                child: Text(
+                  addressController.errorMessage.value,
+                  style: TextStyles.dark16Regular,
+                  textAlign: TextAlign.center,
                 ),
               ),
-            ),
-            _buildAddButton(),
-          ],
-        ),
+            );
+          }
+
+          return Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        color: AppColors.colorBackground,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.m,
+                          vertical: AppSpacing.s,
+                        ),
+                        child: Text(
+                          'Alamat',
+                          style: TextStyles.grey12Regular,
+                        ),
+                      ),
+                      _buildAddressList(addressController, checkoutController),
+                    ],
+                  ),
+                ),
+              ),
+              _buildAddButton(addressController),
+            ],
+          );
+        }),
       ),
     );
   }
 
-  Widget _buildAddressList(CheckoutController controller) {
+  Widget _buildAddressList(
+    AddressController addressController,
+    CheckoutController checkoutController,
+  ) {
     return Obx(() {
-      final addresses = _getMockAddresses();
-      final selectedAddress = controller.shippingAddress.value;
+      final addresses = addressController.addresses;
+      final selectedAddress = checkoutController.shippingAddress.value;
 
       return Column(
         children: addresses.map((address) {
@@ -73,7 +96,7 @@ class AddressSelectionScreen extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: 1),
             child: InkWell(
               onTap: () {
-                controller.selectShippingAddress(address);
+                checkoutController.selectShippingAddress(address);
                 Get.back();
               },
               child: Padding(
@@ -87,7 +110,7 @@ class AddressSelectionScreen extends StatelessWidget {
                         value: address.id,
                         groupValue: selectedAddress?.id,
                         onChanged: (value) {
-                          controller.selectShippingAddress(address);
+                          checkoutController.selectShippingAddress(address);
                           Get.back();
                         },
                         activeColor: AppColors.colorPrimary,
@@ -146,9 +169,7 @@ class AddressSelectionScreen extends StatelessWidget {
                     ),
                     const SizedBox(width: AppSpacing.s),
                     InkWell(
-                      onTap: () {
-                        _showEditDialog(address);
-                      },
+                      onTap: () => addressController.editAddress(address),
                       child: Padding(
                         padding: const EdgeInsets.all(AppSpacing.xs),
                         child: Text(
@@ -167,7 +188,7 @@ class AddressSelectionScreen extends StatelessWidget {
     });
   }
 
-  Widget _buildAddButton() {
+  Widget _buildAddButton(AddressController controller) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.m),
       decoration: BoxDecoration(
@@ -182,9 +203,7 @@ class AddressSelectionScreen extends StatelessWidget {
       ),
       child: SafeArea(
         child: ElevatedButton(
-          onPressed: () {
-            _showAddDialog();
-          },
+          onPressed: controller.addAddress,
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.colorPrimary,
             foregroundColor: Colors.white,
@@ -198,52 +217,5 @@ class AddressSelectionScreen extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  void _showEditDialog(ShippingAddressModel address) {
-    Get.snackbar(
-      'Edit Alamat',
-      'Fitur edit alamat akan segera hadir',
-      snackPosition: SnackPosition.BOTTOM,
-    );
-  }
-
-  void _showAddDialog() {
-    Get.snackbar(
-      'Tambah Alamat',
-      'Fitur tambah alamat akan segera hadir',
-      snackPosition: SnackPosition.BOTTOM,
-    );
-  }
-
-  List<ShippingAddressModel> _getMockAddresses() {
-    return [
-      ShippingAddressModel(
-        id: '1',
-        userId: 'user1',
-        recipientName: 'Indah Githa',
-        phoneNumber: '(+62) 878-6353-3982',
-        address: 'BIGIO.ID, Jalan Soekarno Hatta Indah IV No. 6, Tulusrejo (Pagar Hitam)',
-        city: 'KOTA MALANG',
-        province: 'JAWA TIMUR',
-        postalCode: '65141',
-        isDefault: true,
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
-      ),
-      ShippingAddressModel(
-        id: '2',
-        userId: 'user1',
-        recipientName: 'Indah Githa',
-        phoneNumber: '(+62) 878-6353-3982',
-        address: 'Gedung F Filkom Universitas Brawijaya, Jalan Veteran No. 8, Ketawanggede',
-        city: 'KOTA MALANG',
-        province: 'JAWA TIMUR',
-        postalCode: '65145',
-        isDefault: false,
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
-      ),
-    ];
   }
 }

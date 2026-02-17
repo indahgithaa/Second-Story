@@ -2,9 +2,11 @@ import 'package:get_it/get_it.dart';
 import '../services/home/home_repository.dart';
 import '../services/profile/profile_repository.dart';
 import '../services/checkout/checkout_repository.dart';
+import '../services/seller/seller_repository.dart';
 
 void initRepositoriesModule(GetIt locator) {
   locator.registerLazySingleton<HomeRepository>(() => HomeRepository(locator()));
   locator.registerLazySingleton<ProfileRepository>(() => ProfileRepository(locator()));
   locator.registerLazySingleton<CheckoutRepository>(() => CheckoutRepository(locator()));
+  locator.registerLazySingleton<SellerRepository>(() => SellerRepository(locator()));
 }
