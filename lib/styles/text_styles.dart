@@ -62,6 +62,34 @@ class TextStyles {
     fontFamily: 'Plus Jakarta Sans',
   );
 
+   static TextStyle primary12Semibold = TextStyle(
+    fontSize: FontSize.s12,
+    color: AppColors.colorPrimary,
+    fontWeight: FontWeight.w600,
+    fontFamily: 'Plus Jakarta Sans',
+  );
+
+  static TextStyle primary14Semibold = TextStyle(
+    fontSize: FontSize.s14,
+    color: AppColors.colorPrimary,
+    fontWeight: FontWeight.w600,
+    fontFamily: 'Plus Jakarta Sans',
+  );
+
+  static TextStyle primary18Semibold = TextStyle(
+    fontSize: FontSize.s18,
+    color: AppColors.colorPrimary,
+    fontWeight: FontWeight.w600,
+    fontFamily: 'Plus Jakarta Sans',
+  );
+
+  static TextStyle primary20Semibold = TextStyle(
+    fontSize: FontSize.s20,
+    color: AppColors.colorPrimary,
+    fontWeight: FontWeight.w600,
+    fontFamily: 'Plus Jakarta Sans',
+  );
+
   static TextStyle primary16Semibold = TextStyle(
     fontSize: FontSize.s16,
     color: AppColors.colorPrimary,
@@ -138,6 +166,13 @@ class TextStyles {
     fontSize: FontSize.s16,
     color: AppColors.colorGrey,
     fontWeight: FontWeight.w500,
+    fontFamily: 'Plus Jakarta Sans',
+  );
+
+  static TextStyle grey10Regular = TextStyle(
+    fontSize: FontSize.s10,
+    color: AppColors.colorGrey,
+    fontWeight: FontWeight.w400,
     fontFamily: 'Plus Jakarta Sans',
   );
 
@@ -221,40 +256,5 @@ class TextStyles {
     fontFamily: 'Plus Jakarta Sans',
   );
 
-  // Additional primary styles
-  static TextStyle primary12Semibold = TextStyle(
-    fontSize: FontSize.s12,
-    color: AppColors.colorPrimary,
-    fontWeight: FontWeight.w600,
-    fontFamily: 'Plus Jakarta Sans',
-  );
-
-  static TextStyle primary14Semibold = TextStyle(
-    fontSize: FontSize.s14,
-    color: AppColors.colorPrimary,
-    fontWeight: FontWeight.w600,
-    fontFamily: 'Plus Jakarta Sans',
-  );
-
-  static TextStyle primary18Semibold = TextStyle(
-    fontSize: FontSize.s18,
-    color: AppColors.colorPrimary,
-    fontWeight: FontWeight.w600,
-    fontFamily: 'Plus Jakarta Sans',
-  );
-
-  static TextStyle primary20Semibold = TextStyle(
-    fontSize: FontSize.s20,
-    color: AppColors.colorPrimary,
-    fontWeight: FontWeight.w600,
-    fontFamily: 'Plus Jakarta Sans',
-  );
-
-  // Additional grey styles
-  static TextStyle grey10Regular = TextStyle(
-    fontSize: FontSize.s10,
-    color: AppColors.colorGrey,
-    fontWeight: FontWeight.w400,
-    fontFamily: 'Plus Jakarta Sans',
-  );
+  
 }

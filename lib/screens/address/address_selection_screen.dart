@@ -147,7 +147,6 @@ class AddressSelectionScreen extends StatelessWidget {
                     const SizedBox(width: AppSpacing.s),
                     InkWell(
                       onTap: () {
-                        // Navigate to edit address
                         _showEditDialog(address);
                       },
                       child: Padding(
@@ -184,7 +183,6 @@ class AddressSelectionScreen extends StatelessWidget {
       child: SafeArea(
         child: ElevatedButton(
           onPressed: () {
-            // Navigate to add address screen
             _showAddDialog();
           },
           style: ElevatedButton.styleFrom(
@@ -218,7 +216,6 @@ class AddressSelectionScreen extends StatelessWidget {
     );
   }
 
-  // Mock data - replace with actual data
   List<ShippingAddressModel> _getMockAddresses() {
     return [
       ShippingAddressModel(

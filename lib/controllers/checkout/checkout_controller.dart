@@ -15,25 +15,20 @@ class CheckoutController extends GetxController {
   final RxBool isLoading = true.obs;
   final RxString errorMessage = ''.obs;
 
-  // Checkout data
   final Rx<CheckoutItemModel?> checkoutItem = Rx<CheckoutItemModel?>(null);
   final Rx<ShippingAddressModel?> shippingAddress = Rx<ShippingAddressModel?>(null);
   final Rx<ShippingOptionModel?> selectedShipping = Rx<ShippingOptionModel?>(null);
   final Rx<PaymentMethodModel?> selectedPaymentMethod = Rx<PaymentMethodModel?>(null);
   final Rx<VoucherModel?> appliedVoucher = Rx<VoucherModel?>(null);
 
-  // Lists
   final RxList<ShippingOptionModel> availableShippingOptions = <ShippingOptionModel>[].obs;
   final RxList<PaymentMethodModel> paymentMethods = <PaymentMethodModel>[].obs;
   final RxList<VoucherModel> availableVouchers = <VoucherModel>[].obs;
 
-  // Message for seller
   final RxString messageForSeller = ''.obs;
 
-  // Loading states
   final RxBool isCreatingOrder = false.obs;
 
-  // Payment calculation
   final RxDouble subtotalOrder = 0.0.obs;
   final RxDouble subtotalShipping = 0.0.obs;
   final RxDouble serviceFee = 0.0.obs;
@@ -44,11 +39,9 @@ class CheckoutController extends GetxController {
   void onInit() {
     super.onInit();
     
-    // Get book from arguments
     final BookModel? book = Get.arguments as BookModel?;
     
     if (book != null) {
-      // Create checkout item
       checkoutItem.value = CheckoutItemModel(
         id: 'checkout_${DateTime.now().millisecondsSinceEpoch}',
         book: book,
@@ -68,14 +61,12 @@ class CheckoutController extends GetxController {
     errorMessage.value = '';
 
     try {
-      // Load address
       final addressResult = await _checkoutRepository.getDefaultAddress();
       addressResult.fold(
         (error) => errorMessage.value = error.message,
         (address) => shippingAddress.value = address,
       );
 
-      // Load shipping options
       if (checkoutItem.value != null) {
         final shippingResult = await _checkoutRepository.getShippingOptions(
           checkoutItem.value!.book.sellerId,
@@ -84,7 +75,6 @@ class CheckoutController extends GetxController {
           (error) {},
           (options) {
             availableShippingOptions.value = options;
-            // Select first option as default
             if (options.isNotEmpty) {
               selectedShipping.value = options.first;
             }
@@ -92,14 +82,12 @@ class CheckoutController extends GetxController {
         );
       }
 
-      // Load payment methods
       final paymentResult = await _checkoutRepository.getPaymentMethods();
       paymentResult.fold(
         (error) {},
         (methods) {
           paymentMethods.value = methods;
           
-          // Ensure QRIS exists
           final hasQris = methods.any((m) => m.name.toLowerCase() == 'qris');
           if (!hasQris) {
             paymentMethods.add(PaymentMethodModel(
@@ -111,7 +99,6 @@ class CheckoutController extends GetxController {
             ));
           }
           
-          // Ensure COD exists
           final hasCod = methods.any((m) => m.name.toLowerCase() == 'cod');
           if (!hasCod) {
             paymentMethods.add(PaymentMethodModel(
@@ -123,14 +110,12 @@ class CheckoutController extends GetxController {
             ));
           }
           
-          // Select first payment method as default
           if (paymentMethods.isNotEmpty) {
             selectedPaymentMethod.value = paymentMethods.first;
           }
         },
       );
 
-      // Load available vouchers
       final voucherResult = await _checkoutRepository.getAvailableVouchers();
       voucherResult.fold(
         (error) {},
@@ -151,7 +136,6 @@ class CheckoutController extends GetxController {
     subtotalShipping.value = selectedShipping.value?.price ?? 0.0;
     serviceFee.value = PaymentCalculationUtil.calculateServiceFee(subtotalOrder.value);
 
-    // Calculate discount
     if (appliedVoucher.value != null) {
       final voucher = appliedVoucher.value!;
       if (voucher.discountType == 'shipping') {
@@ -222,7 +206,6 @@ class CheckoutController extends GetxController {
         );
       },
       (voucher) {
-        // Check minimum purchase
         if (subtotalOrder.value < voucher.minPurchase) {
           Get.snackbar(
             'Error',
@@ -234,7 +217,7 @@ class CheckoutController extends GetxController {
 
         appliedVoucher.value = voucher;
         calculatePayment();
-        Get.back(); // Close bottom sheet
+        Get.back();
         Get.snackbar(
           'Berhasil',
           'Voucher berhasil diterapkan',
@@ -245,7 +228,6 @@ class CheckoutController extends GetxController {
   }
 
   void applyVoucher(VoucherModel voucher) {
-    // Check minimum purchase
     if (subtotalOrder.value < voucher.minPurchase) {
       Get.snackbar(
         'Error',
@@ -257,7 +239,7 @@ class CheckoutController extends GetxController {
 
     appliedVoucher.value = voucher;
     calculatePayment();
-    Get.back(); // Close bottom sheet
+    Get.back();
     Get.snackbar(
       'Berhasil',
       'Voucher berhasil diterapkan',
@@ -285,7 +267,6 @@ class CheckoutController extends GetxController {
       return;
     }
 
-    // Check if payment method is Saldo and balance is insufficient
     if (selectedPaymentMethod.value!.name == 'Saldo') {
       final balance = selectedPaymentMethod.value!.balance ?? 0.0;
       if (balance < totalPayment.value) {
@@ -339,7 +320,6 @@ class CheckoutController extends GetxController {
           snackPosition: SnackPosition.BOTTOM,
         );
         
-        // Navigate back or to order detail
         Get.back();
       },
     );
@@ -362,7 +342,6 @@ class CheckoutController extends GetxController {
   }
 
   void navigateToPaymentMethods() {
-    // Navigate to payment methods selection
-    // For now, handled in bottom sheet
+
   }
 }

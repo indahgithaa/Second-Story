@@ -2,7 +2,7 @@ class BookImageModel {
   final String id;
   final String bookId;
   final String imageUrl;
-  final String imageType; // front_cover, back_cover, inside_pages, damage
+  final String imageType;
   final int orderPosition;
   final DateTime createdAt;
 

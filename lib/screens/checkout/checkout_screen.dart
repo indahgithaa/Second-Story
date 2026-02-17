@@ -345,13 +345,10 @@ class CheckoutScreen extends StatelessWidget {
     return Obx(() {
       final paymentMethod = controller.selectedPaymentMethod.value;
       
-      // Determine which methods to show - always show 3 methods
       List<dynamic> displayedMethods = [];
       
-      // Get all available methods
       final allMethods = controller.paymentMethods;
       
-      // Find Saldo, QRIS, COD
       PaymentMethodModel? saldo;
       PaymentMethodModel? qris;
       PaymentMethodModel? cod;
@@ -363,13 +360,11 @@ class CheckoutScreen extends StatelessWidget {
         else if (name == 'cod') cod = method;
       }
       
-      // If bank transfer is selected, show it first, then QRIS and COD
       if (paymentMethod?.type.toLowerCase() == 'bank_transfer') {
         displayedMethods.add(paymentMethod);
         if (qris != null) displayedMethods.add(qris);
         if (cod != null) displayedMethods.add(cod);
       } else {
-        // Show Saldo, QRIS, and COD by default
         if (saldo != null) displayedMethods.add(saldo);
         if (qris != null) displayedMethods.add(qris);
         if (cod != null) displayedMethods.add(cod);

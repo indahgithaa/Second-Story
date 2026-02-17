@@ -25,7 +25,7 @@ class ProfileDataSource {
         createdAt: now.subtract(const Duration(days: 365)),
         updatedAt: now,
         balance: 30000,
-        profileImageUrl: null, // Using default avatar
+        profileImageUrl: null,
       );
       
       return Right(user);

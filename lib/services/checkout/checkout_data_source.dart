@@ -6,7 +6,6 @@ import 'model/payment_method_model.dart';
 import 'model/voucher_model.dart';
 
 class CheckoutDataSource {
-  // Get user's default shipping address
   Future<Either<ErrorResponse, ShippingAddressModel>> getDefaultAddress() async {
     try {
       await Future.delayed(const Duration(milliseconds: 500));
@@ -33,7 +32,6 @@ class CheckoutDataSource {
     }
   }
 
-  // Get all user addresses
   Future<Either<ErrorResponse, List<ShippingAddressModel>>> getUserAddresses() async {
     try {
       await Future.delayed(const Duration(milliseconds: 500));
@@ -75,7 +73,6 @@ class CheckoutDataSource {
     }
   }
 
-  // Get available shipping options for a seller
   Future<Either<ErrorResponse, List<ShippingOptionModel>>> getShippingOptions(String sellerId) async {
     try {
       await Future.delayed(const Duration(milliseconds: 600));
@@ -173,7 +170,6 @@ class CheckoutDataSource {
     }
   }
 
-  // Get available payment methods
   Future<Either<ErrorResponse, List<PaymentMethodModel>>> getPaymentMethods() async {
     try {
       await Future.delayed(const Duration(milliseconds: 500));
@@ -241,7 +237,6 @@ class CheckoutDataSource {
     }
   }
 
-  // Get available vouchers
   Future<Either<ErrorResponse, List<VoucherModel>>> getAvailableVouchers() async {
     try {
       await Future.delayed(const Duration(milliseconds: 500));
@@ -302,7 +297,6 @@ class CheckoutDataSource {
     }
   }
 
-  // Validate voucher code
   Future<Either<ErrorResponse, VoucherModel>> validateVoucherCode(String code) async {
     try {
       await Future.delayed(const Duration(milliseconds: 800));
@@ -329,7 +323,6 @@ class CheckoutDataSource {
     }
   }
 
-  // Create order
   Future<Either<ErrorResponse, String>> createOrder({
     required String addressId,
     required String shippingOptionId,
@@ -339,7 +332,6 @@ class CheckoutDataSource {
     try {
       await Future.delayed(const Duration(milliseconds: 1000));
 
-      // Simulate order creation
       final orderId = 'order_${DateTime.now().millisecondsSinceEpoch}';
 
       return Right(orderId);

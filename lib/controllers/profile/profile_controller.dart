@@ -106,6 +106,5 @@ class ProfileController extends GetxController {
 
   void navigateToAuth() {
     print('Navigate to authentication screen');
-    // Add navigation logic here
   }
 }

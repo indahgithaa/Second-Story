@@ -38,7 +38,6 @@ class VoucherScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Voucher code input
               Text(
                 'Masukkan Kode Voucher',
                 style: TextStyles.dark14Semibold,
