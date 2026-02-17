@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import '../../di/application_module.dart';
+import '../../routes/app_routes.dart';
 import '../../services/profile/profile_repository.dart';
 import '../../services/profile/model/user_model.dart';
 import '../../services/seller/seller_repository.dart';
@@ -124,10 +125,10 @@ class ProfileController extends GetxController {
 
     if (hasStore.value) {
 
-      Get.toNamed('/seller/dashboard', arguments: currentUser.value!.id);
+      Get.toNamed(AppRoutes.sellerDashboard, arguments: currentUser.value!.id);
     } else {
 
-      Get.toNamed('/seller/onboarding', arguments: currentUser.value!.id);
+      Get.toNamed(AppRoutes.sellerOnboarding, arguments: currentUser.value!.id);
     }
   }
 

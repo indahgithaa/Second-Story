@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import '../../di/application_module.dart';
+import '../../routes/app_routes.dart';
 import '../../services/book/book_repository.dart';
 import '../../services/book/model/book_model.dart';
 
@@ -76,7 +77,7 @@ class BookDetailController extends GetxController {
   void buyNow() {
     if (book.value == null) return;
 
-    Get.toNamed('/checkout', arguments: book.value);
+    Get.toNamed(AppRoutes.checkout, arguments: book.value);
   }
 
   void shareBook() {

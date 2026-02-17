@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import '../../di/application_module.dart';
+import '../../routes/app_routes.dart';
 import '../../services/seller/product/seller_product_repository.dart';
 import '../../services/seller/model/seller_product_model.dart';
 
@@ -132,12 +133,12 @@ class SellerProductController extends GetxController {
 
   void editProduct(String productId) {
 
-    Get.toNamed('/seller/edit-product', arguments: productId);
+    Get.toNamed(AppRoutes.sellerEditProduct, arguments: productId);
   }
 
   void addProduct() {
 
-    Get.toNamed('/seller/add-product', arguments: storeId);
+    Get.toNamed(AppRoutes.sellerAddProduct, arguments: storeId);
   }
 
   void promoteProduct(String productId) {

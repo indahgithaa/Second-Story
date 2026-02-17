@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import '../../di/application_module.dart';
+import '../../routes/app_routes.dart';
 import '../../services/seller/seller_repository.dart';
 import '../../services/seller/model/store_model.dart';
 import '../../services/seller/model/add_product_model.dart';
@@ -129,46 +130,46 @@ class SellerDashboardController extends GetxController {
 
   void navigateToProducts() {
     if (store.value?.id != null) {
-      Get.toNamed('/seller/products', arguments: store.value!.id);
+      Get.toNamed(AppRoutes.sellerProducts, arguments: store.value!.id);
     }
   }
 
   void navigateToOrders() {
     if (store.value?.id != null) {
-      Get.toNamed('/seller/orders', arguments: store.value!.id);
+      Get.toNamed(AppRoutes.sellerOrders, arguments: store.value!.id);
     }
   }
 
   void navigateToFinance() {
     if (store.value?.id != null) {
-      Get.toNamed('/seller/finance', arguments: store.value!.id);
+      Get.toNamed(AppRoutes.sellerFinance, arguments: store.value!.id);
     }
   }
 
   void navigateToPerformance() {
     if (store.value?.id != null) {
-      Get.toNamed('/seller/performance', arguments: store.value!.id);
+      Get.toNamed(AppRoutes.sellerPerformance, arguments: store.value!.id);
     }
   }
 
   void navigateToSettings() {
     if (store.value?.id != null) {
-      Get.toNamed('/seller/settings', arguments: store.value!.id);
+      Get.toNamed(AppRoutes.sellerSettings, arguments: store.value!.id);
     }
   }
 
   void navigateToNotifications() {
-    Get.toNamed('/seller/notifications');
+    Get.toNamed(AppRoutes.sellerNotifications);
   }
 
   void navigateToChat() {
-    Get.toNamed('/seller/chat');
+    Get.toNamed(AppRoutes.sellerChat);
   }
 
   void visitStore() {
     if (store.value != null) {
 
-      Get.toNamed('/store/${store.value!.id}');
+      Get.toNamed('${AppRoutes.storeDetail}/${store.value!.id}');
     }
   }
 
@@ -204,37 +205,37 @@ class SellerDashboardController extends GetxController {
   }
 
   void navigateToVerification() {
-    Get.toNamed('/seller/verify-contact');
+    Get.toNamed(AppRoutes.sellerVerifyContact);
   }
 
 
   void navigateToOrderHistory() {
     if (store.value?.id != null) {
-      Get.toNamed('/seller/orders', arguments: {'storeId': store.value!.id, 'tab': 'history'});
+      Get.toNamed(AppRoutes.sellerOrders, arguments: {'storeId': store.value!.id, 'tab': 'history'});
     }
   }
 
   void navigateToNeedsConfirmation() {
     if (store.value?.id != null) {
-      Get.toNamed('/seller/orders', arguments: {'storeId': store.value!.id, 'status': 'needs_confirmation'});
+      Get.toNamed(AppRoutes.sellerOrders, arguments: {'storeId': store.value!.id, 'status': 'needs_confirmation'});
     }
   }
 
   void navigateToNeedsShipment() {
     if (store.value?.id != null) {
-      Get.toNamed('/seller/orders', arguments: {'storeId': store.value!.id, 'status': 'needs_shipment'});
+      Get.toNamed(AppRoutes.sellerOrders, arguments: {'storeId': store.value!.id, 'status': 'needs_shipment'});
     }
   }
 
   void navigateToCancelled() {
     if (store.value?.id != null) {
-      Get.toNamed('/seller/orders', arguments: {'storeId': store.value!.id, 'status': 'cancelled'});
+      Get.toNamed(AppRoutes.sellerOrders, arguments: {'storeId': store.value!.id, 'status': 'cancelled'});
     }
   }
 
   void navigateToNeedsReviewReply() {
     if (store.value?.id != null) {
-      Get.toNamed('/seller/reviews', arguments: {'storeId': store.value!.id, 'needsReply': true});
+      Get.toNamed(AppRoutes.sellerReviews, arguments: {'storeId': store.value!.id, 'needsReply': true});
     }
   }
 }

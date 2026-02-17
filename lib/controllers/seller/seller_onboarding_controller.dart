@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import '../../routes/app_routes.dart';
 import '../../screens/success/success_screen.dart';
 import 'seller_verification_controller.dart';
 import 'store_info_controller.dart';
@@ -86,10 +87,10 @@ class SellerOnboardingController extends GetxController {
           onButtonPressed: () {
 
             if (storeId != null) {
-              Get.offAllNamed('/seller/dashboard',
+              Get.offAllNamed(AppRoutes.sellerDashboard,
                   arguments: {'userId': userId, 'storeId': storeId});
             } else {
-              Get.offAllNamed('/seller/dashboard', arguments: userId);
+              Get.offAllNamed(AppRoutes.sellerDashboard, arguments: userId);
             }
           },
         ));

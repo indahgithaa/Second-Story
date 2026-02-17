@@ -17,6 +17,9 @@ import 'package:second_story/screens/seller/seller_products_screen.dart';
 import 'package:second_story/screens/seller/shipping_settings_screen.dart';
 import 'package:second_story/screens/seller/seller_address_selection_screen.dart';
 import 'package:second_story/screens/seller/seller_shipping_selection_screen.dart';
+import 'package:second_story/screens/address/address_selection_screen.dart';
+import 'package:second_story/screens/payment_method/payment_method_screen.dart';
+import 'package:second_story/screens/voucher/voucher_screen.dart';
 
 class AppRoutes {
   static const String splash = "/";
@@ -30,7 +33,10 @@ class AppRoutes {
   static const String checkout = "/checkout";
   static const String shippingOptions = "/shipping-options";
   static const String orders = "/orders";
-
+  static const String addressSelection = "/address-selection";
+  static const String paymentMethod = "/payment-method";
+  static const String voucher = "/voucher";
+  static const String addressAdd = "/address/add";
 
   static const String sellerOnboarding = "/seller/onboarding";
   static const String sellerDashboard = "/seller/dashboard";
@@ -39,6 +45,18 @@ class AppRoutes {
   static const String shippingSettings = "/seller/shipping-settings";
   static const String sellerAddressSelection = "/seller/address-selection";
   static const String sellerShippingSelection = "/seller/shipping-selection";
+  static const String sellerFinance = "/seller/finance";
+  static const String sellerPerformance = "/seller/performance";
+  static const String sellerSettings = "/seller/settings";
+  static const String sellerNotifications = "/seller/notifications";
+  static const String sellerChat = "/seller/chat";
+  static const String sellerVerifyContact = "/seller/verify-contact";
+  static const String sellerReviews = "/seller/reviews";
+  static const String sellerEditProduct = "/seller/edit-product";
+  static const String sellerAddProduct = "/seller/add-product";
+  static const String sellerArrangeShipping = "/seller/arrange-shipping";
+  static const String sellerOrderDetail = "/seller/order-detail";
+  static const String storeDetail = "/store";
 
   static final routes = [
     GetPage(name: AppRoutes.splash, page: () => const SplashScreen()),
@@ -52,6 +70,9 @@ class AppRoutes {
     GetPage(name: AppRoutes.checkout, page: () => const CheckoutScreen()),
     GetPage(name: AppRoutes.shippingOptions, page: () => const ShippingOptionsScreen()),
     GetPage(name: AppRoutes.orders, page: () => const OrdersScreen()),
+    GetPage(name: AppRoutes.addressSelection, page: () => const AddressSelectionScreen()),
+    GetPage(name: AppRoutes.paymentMethod, page: () => const PaymentMethodScreen()),
+    GetPage(name: AppRoutes.voucher, page: () => const VoucherScreen()),
     GetPage(name: AppRoutes.sellerOnboarding, page: () => const SellerOnboardingScreen()),
     GetPage(name: AppRoutes.sellerDashboard, page: () => const SellerDashboardScreen()),
     GetPage(name: AppRoutes.sellerOrders, page: () => const SellerOrdersScreen()),

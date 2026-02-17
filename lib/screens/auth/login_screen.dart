@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:second_story/routes/app_routes.dart';
 import '../../components/input/custom_text_field.dart';
 import '../../components/input/custom_password_field.dart';
 import '../../components/button/custom_primary_button.dart';
@@ -153,7 +154,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           GestureDetector(
                             onTap: () {
-                              Get.offNamed('/signup');
+                              Get.offNamed(AppRoutes.signup);
                             },
                             child: Text(
                               'Daftar',

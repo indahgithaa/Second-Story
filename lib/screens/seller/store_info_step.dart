@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:second_story/routes/app_routes.dart';
 import '../../controllers/seller/store_info_controller.dart';
-import '../../screens/seller/seller_address_selection_screen.dart';
-import '../../screens/seller/seller_shipping_selection_screen.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/app_sizes.dart';
 import '../../styles/text_styles.dart';
@@ -194,14 +193,14 @@ class StoreInfoStep extends StatelessWidget {
   }
 
   void _showAddressSelection(StoreInfoController controller) {
-    Get.to(() => const SellerAddressSelectionScreen())?.then((_) {
+    Get.toNamed(AppRoutes.sellerAddressSelection)?.then((_) {
 
       controller.loadAddresses();
     });
   }
 
   void _showShippingServicesSelection(StoreInfoController controller) {
-    Get.to(() => const SellerShippingSelectionScreen())?.then((_) {
+    Get.toNamed(AppRoutes.sellerShippingSelection)?.then((_) {
 
     });
   }

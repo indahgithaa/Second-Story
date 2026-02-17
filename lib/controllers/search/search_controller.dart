@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../services/book/model/book_model.dart';
 import '../../di/application_module.dart';
+import '../../routes/app_routes.dart';
+import '../../services/book/model/book_model.dart';
 import '../../services/home/home_repository.dart';
 
 class SearchController extends GetxController {
@@ -78,7 +79,7 @@ class SearchController extends GetxController {
     searchQuery.value = query;
     addToSearchHistory(query);
 
-    Get.toNamed('/search-result', arguments: {'query': query});
+    Get.toNamed(AppRoutes.searchResult, arguments: {'query': query});
   }
 
   Future<void> loadSearchResults(String query) async {

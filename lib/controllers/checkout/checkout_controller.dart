@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import '../../di/application_module.dart';
+import '../../routes/app_routes.dart';
 import '../../screens/success/success_screen.dart';
 import '../../services/checkout/checkout_repository.dart';
 import '../../services/checkout/model/shipping_address_model.dart';
@@ -179,7 +180,7 @@ class CheckoutController extends GetxController {
   }
 
   void navigateToAddressSelection() {
-    Get.toNamed('/address-selection');
+    Get.toNamed(AppRoutes.addressSelection);
   }
 
   void updateMessageForSeller(String message) {
@@ -323,7 +324,7 @@ class CheckoutController extends GetxController {
               buttonText: 'Kembali ke Beranda',
               onButtonPressed: () {
 
-                Get.offAllNamed('/main');
+                Get.offAllNamed(AppRoutes.main);
               },
             ));
       },

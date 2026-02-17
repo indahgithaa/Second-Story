@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import '../../di/application_module.dart';
+import '../../routes/app_routes.dart';
 import '../../services/seller/order/seller_order_repository.dart';
 import '../../services/order/model/order_model.dart';
 
@@ -142,11 +143,11 @@ class SellerOrderController extends GetxController {
 
   void arrangeShipping(String orderId) {
 
-    Get.toNamed('/seller/arrange-shipping', arguments: orderId);
+    Get.toNamed(AppRoutes.sellerArrangeShipping, arguments: orderId);
   }
 
   void checkDetails(String orderId) {
 
-    Get.toNamed('/seller/order-detail', arguments: orderId);
+    Get.toNamed(AppRoutes.sellerOrderDetail, arguments: orderId);
   }
 }

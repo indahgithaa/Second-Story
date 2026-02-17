@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:second_story/routes/app_routes.dart';
 import '../../controllers/seller/store_info_controller.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/app_sizes.dart';
@@ -202,7 +203,7 @@ class SellerAddressSelectionScreen extends StatelessWidget {
         child: OutlinedButton.icon(
           onPressed: () {
 
-            Get.toNamed('/address/add');
+            Get.toNamed(AppRoutes.addressAdd);
           },
           icon: const Icon(Icons.add, color: AppColors.colorPrimary),
           label: Text(

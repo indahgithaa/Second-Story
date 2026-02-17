@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import '../../di/application_module.dart';
+import '../../routes/app_routes.dart';
 import '../../services/seller/seller_repository.dart';
 import '../../services/checkout/checkout_repository.dart';
 import '../../services/checkout/model/shipping_address_model.dart';
@@ -156,7 +157,7 @@ class StoreInfoController extends GetxController {
   void navigateToAddAddress() {
 
 
-    Get.toNamed('/address/add');
+    Get.toNamed(AppRoutes.addressAdd);
   }
 
   void clearForm() {

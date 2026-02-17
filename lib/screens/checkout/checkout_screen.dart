@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:second_story/routes/app_routes.dart';
 import '../../components/badge/seller_badge.dart';
 import '../../controllers/checkout/checkout_controller.dart';
 import '../../services/checkout/model/payment_method_model.dart';
@@ -8,9 +9,6 @@ import '../../styles/app_colors.dart';
 import '../../styles/app_sizes.dart';
 import '../../styles/text_styles.dart';
 import '../../utils/formatter_util.dart';
-import '../voucher/voucher_screen.dart';
-import '../payment_method/payment_method_screen.dart';
-import '../address/address_selection_screen.dart';
 
 class CheckoutScreen extends StatelessWidget {
   const CheckoutScreen({super.key});
@@ -90,7 +88,7 @@ class CheckoutScreen extends StatelessWidget {
       final address = controller.shippingAddress.value;
 
       return InkWell(
-        onTap: () => Get.to(() => const AddressSelectionScreen()),
+        onTap: () => Get.toNamed(AppRoutes.addressSelection),
         child: Container(
           color: AppColors.colorWhite,
           padding: const EdgeInsets.all(AppSpacing.m),
@@ -384,7 +382,7 @@ class CheckoutScreen extends StatelessWidget {
                   style: TextStyles.dark14Semibold,
                 ),
                 InkWell(
-                  onTap: () => Get.to(() => const PaymentMethodScreen()),
+                  onTap: () => Get.toNamed(AppRoutes.paymentMethod),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -535,7 +533,7 @@ class CheckoutScreen extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.m),
         child: InkWell(
           onTap: () {
-            Get.to(() => const VoucherScreen());
+            Get.toNamed(AppRoutes.voucher);
           },
           child: Row(
             children: [
