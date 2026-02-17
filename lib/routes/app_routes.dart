@@ -13,6 +13,7 @@ import 'package:second_story/screens/order/orders_screen.dart';
 import 'package:second_story/screens/seller/seller_onboarding_screen.dart';
 import 'package:second_story/screens/seller/seller_dashboard_screen.dart';
 import 'package:second_story/screens/seller/seller_orders_screen.dart';
+import 'package:second_story/screens/seller/seller_products_screen.dart';
 import 'package:second_story/screens/seller/shipping_settings_screen.dart';
 import 'package:second_story/screens/seller/seller_address_selection_screen.dart';
 import 'package:second_story/screens/seller/seller_shipping_selection_screen.dart';
@@ -34,6 +35,7 @@ class AppRoutes {
   static const String sellerOnboarding = "/seller/onboarding";
   static const String sellerDashboard = "/seller/dashboard";
   static const String sellerOrders = "/seller/orders";
+  static const String sellerProducts = "/seller/products";
   static const String shippingSettings = "/seller/shipping-settings";
   static const String sellerAddressSelection = "/seller/address-selection";
   static const String sellerShippingSelection = "/seller/shipping-selection";
@@ -53,6 +55,7 @@ class AppRoutes {
     GetPage(name: AppRoutes.sellerOnboarding, page: () => const SellerOnboardingScreen()),
     GetPage(name: AppRoutes.sellerDashboard, page: () => const SellerDashboardScreen()),
     GetPage(name: AppRoutes.sellerOrders, page: () => const SellerOrdersScreen()),
+    GetPage(name: AppRoutes.sellerProducts, page: () => const SellerProductsScreen()),
     GetPage(name: AppRoutes.shippingSettings, page: () => const ShippingSettingsScreen()),
     GetPage(name: AppRoutes.sellerAddressSelection, page: () => const SellerAddressSelectionScreen()),
     GetPage(name: AppRoutes.sellerShippingSelection, page: () => const SellerShippingSelectionScreen()),

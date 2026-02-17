@@ -109,7 +109,7 @@ class SellerOrdersScreen extends StatelessWidget {
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
                       ),
-                      const SizedBox(width: AppSpacing.m),
+                      const SizedBox(width: AppSpacing.s),
                       IconButton(
                         icon: const Icon(
                           Icons.more_vert,
