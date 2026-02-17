@@ -99,6 +99,17 @@ class StoreModel {
         return 'Unverified Seller';
     }
   }
+  
+  int get badgeLevelAsInt {
+    switch (badgeLevel) {
+      case 'trusted':
+        return 2;
+      case 'verified':
+        return 1;
+      default:
+        return 0;
+    }
+  }
 
   StoreModel copyWith({
     String? id,

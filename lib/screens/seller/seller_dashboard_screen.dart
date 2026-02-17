@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import '../../components/badge/seller_badge.dart';
 import '../../controllers/seller/seller_dashboard_controller.dart';
+import '../../screens/main_screen.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/app_sizes.dart';
 import '../../styles/text_styles.dart';
@@ -71,7 +73,10 @@ class SellerDashboardScreen extends StatelessWidget {
               children: [
                 IconButton(
                   icon: const Icon(Icons.arrow_back, color: AppColors.colorWhite),
-                  onPressed: () => Get.back(),
+                  onPressed: () {
+                    // Navigate to MainScreen with profile tab (index 3)
+                    Get.offAll(() => const MainScreen(initialIndex: 3));
+                  },
                 ),
                 Row(
                   mainAxisSize: MainAxisSize.min,
@@ -148,23 +153,16 @@ class SellerDashboardScreen extends StatelessWidget {
                             const SizedBox(height: AppSpacing.xs),
                             Row(
                               children: [
-                                Container(
+                                SellerBadge(
+                                  verificationLevel: store.badgeLevelAsInt,
+                                  fontSize: 10,
+                                  iconSize: 12,
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: AppSpacing.s,
                                     vertical: 2,
                                   ),
-                                  decoration: BoxDecoration(
-                                    color: _getBadgeColor(store.badgeLevel),
-                                    borderRadius: BorderRadius.circular(AppRadius.small),
-                                  ),
-                                  child: Text(
-                                    store.badgeLabel,
-                                    style: TextStyles.white10Regular,
-                                  ),
                                 ),
                                 const SizedBox(width: AppSpacing.s),
-                                const Icon(Icons.star, size: 14, color: AppColors.colorStar),
-                                Text(' ${store.rating}', style: TextStyles.dark12Regular),
                               ],
                             ),
                           ],
@@ -173,7 +171,7 @@ class SellerDashboardScreen extends StatelessWidget {
                     ],
                   ),
 
-                  const SizedBox(height: AppSpacing.m),
+                  const SizedBox(height: AppSpacing.xs),
 
                   // Store URL
                   Row(
@@ -332,14 +330,4 @@ class SellerDashboardScreen extends StatelessWidget {
     );
   }
 
-  Color _getBadgeColor(String badgeLevel) {
-    switch (badgeLevel) {
-      case 'verified':
-        return Colors.blue;
-      case 'trusted':
-        return Colors.green;
-      default:
-        return AppColors.colorGrey;
-    }
-  }
 }
