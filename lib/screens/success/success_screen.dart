@@ -40,31 +40,25 @@ class SuccessScreen extends StatelessWidget {
             ),
           ),
           child: SafeArea(
-            child: SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: MediaQuery.of(context).size.height - MediaQuery.of(context).padding.top - MediaQuery.of(context).padding.bottom,
-                ),
-                child: Column(
-                  children: [
-
-                    Padding(
-                      padding: const EdgeInsets.all(AppSpacing.m),
-                      child: Align(
-                        alignment: Alignment.topLeft,
-                        child: IconButton(
-                          icon: const Icon(
-                            Icons.arrow_back,
-                            color: AppColors.colorWhite,
-                          ),
-                          onPressed: () => Get.back(),
-                        ),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(AppSpacing.m),
+                  child: Align(
+                    alignment: Alignment.topLeft,
+                    child: IconButton(
+                      icon: const Icon(
+                        Icons.arrow_back,
+                        color: AppColors.colorWhite,
                       ),
+                      onPressed: () => Get.back(),
                     ),
+                  ),
+                ),
 
-                    const SizedBox(height: AppSpacing.xxl),
-
-                    Container(
+                Expanded(
+                  child: Center(
+                    child: Container(
                       width: 200,
                       height: 200,
                       decoration: BoxDecoration(
@@ -87,10 +81,10 @@ class SuccessScreen extends StatelessWidget {
                         ),
                       ),
                     ),
+                  ),
+                ),
 
-                    const SizedBox(height: AppSpacing.xxl),
-
-                    Container(
+                Container(
                   width: double.infinity,
                   decoration: const BoxDecoration(
                     color: AppColors.colorWhite,
@@ -107,17 +101,13 @@ class SuccessScreen extends StatelessWidget {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const SizedBox(height: AppSpacing.l),
-
-
                         Text(
                           title,
                           style: TextStyles.dark24Bold,
                           textAlign: TextAlign.center,
                         ),
 
-                        const SizedBox(height: AppSpacing.l),
-
+                        const SizedBox(height: AppSpacing.m),
 
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
@@ -128,15 +118,12 @@ class SuccessScreen extends StatelessWidget {
                           ),
                         ),
 
-                        const SizedBox(height: AppSpacing.xxl),
-
+                        const SizedBox(height: AppSpacing.xl),
 
                         CustomButtonPrimary(
                           text: buttonText,
                           onPressed: onButtonPressed,
                         ),
-
-                        const SizedBox(height: AppSpacing.l),
                       ],
                     ),
                   ),
