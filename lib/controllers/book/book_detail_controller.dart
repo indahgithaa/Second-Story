@@ -76,8 +76,7 @@ class BookDetailController extends GetxController {
   void buyNow() {
     if (book.value == null) return;
     
-    print('Buy now: ${book.value!.id}');
-
+    Get.toNamed('/checkout', arguments: book.value);
   }
 
   void shareBook() {
