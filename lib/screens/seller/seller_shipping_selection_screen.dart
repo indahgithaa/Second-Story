@@ -17,7 +17,7 @@ class SellerShippingSelectionScreen extends StatelessWidget {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
+        statusBarColor: AppColors.colorTransparent,
         statusBarIconBrightness: Brightness.dark,
       ),
       child: Scaffold(
@@ -45,23 +45,23 @@ class SellerShippingSelectionScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Info Banner
+
                       Container(
                         padding: const EdgeInsets.all(AppSpacing.m),
                         decoration: BoxDecoration(
-                          color: Colors.orange.shade50,
+                          color: AppColors.colorOrangeShade50,
                           borderRadius: BorderRadius.circular(AppRadius.medium),
-                          border: Border.all(color: Colors.orange.shade200),
+                          border: Border.all(color: AppColors.colorOrangeShade200),
                         ),
                         child: Row(
                           children: [
-                            Icon(Icons.info_outline, color: Colors.orange.shade700),
+                            Icon(Icons.info_outline, color: AppColors.colorOrangeShade700),
                             const SizedBox(width: AppSpacing.s),
                             Expanded(
                               child: Text(
                                 'Pilih jasa pengiriman yang ingin kamu aktifkan untuk toko.',
                                 style: TextStyles.dark12Regular.copyWith(
-                                  color: Colors.orange.shade900,
+                                  color: AppColors.colorOrangeShade900,
                                 ),
                               ),
                             ),
@@ -71,7 +71,7 @@ class SellerShippingSelectionScreen extends StatelessWidget {
 
                       const SizedBox(height: AppSpacing.l),
 
-                      // Regular Services Header
+
                       Text('Reguler (Cashless)', style: TextStyles.dark14Semibold),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
@@ -79,12 +79,12 @@ class SellerShippingSelectionScreen extends StatelessWidget {
                         style: TextStyles.grey12Regular,
                       ),
                       const SizedBox(height: AppSpacing.m),
-                      
-                      // Regular Services List
-                      ...shippingController.regularServices.map((service) => 
+
+
+                      ...shippingController.regularServices.map((service) =>
                         _buildServiceItem(storeController, service)),
 
-                      // Cargo Services Section
+
                       if (shippingController.cargoServices.isNotEmpty) ...[
                         const SizedBox(height: AppSpacing.l),
                         Text('Hemat Kargo', style: TextStyles.dark14Semibold),
@@ -94,7 +94,7 @@ class SellerShippingSelectionScreen extends StatelessWidget {
                           style: TextStyles.grey12Regular,
                         ),
                         const SizedBox(height: AppSpacing.m),
-                        ...shippingController.cargoServices.map((service) => 
+                        ...shippingController.cargoServices.map((service) =>
                           _buildServiceItem(storeController, service)),
                       ],
                     ],
@@ -132,12 +132,12 @@ class SellerShippingSelectionScreen extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Checkbox
+
                 Container(
                   width: 24,
                   height: 24,
                   decoration: BoxDecoration(
-                    color: isSelected ? AppColors.colorPrimary : Colors.transparent,
+                    color: isSelected ? AppColors.colorPrimary : AppColors.colorTransparent,
                     border: Border.all(
                       color: isSelected ? AppColors.colorPrimary : AppColors.colorGrey,
                       width: 2,
@@ -148,13 +148,13 @@ class SellerShippingSelectionScreen extends StatelessWidget {
                       ? const Icon(
                           Icons.check,
                           size: 16,
-                          color: Colors.white,
+                          color: AppColors.colorWhite,
                         )
                       : null,
                 ),
                 const SizedBox(width: AppSpacing.m),
-                
-                // Service info
+
+
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -181,13 +181,13 @@ class SellerShippingSelectionScreen extends StatelessWidget {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.red.shade50,
+                                color: AppColors.colorRedShade50,
                                 borderRadius: BorderRadius.circular(AppRadius.small),
                               ),
                               child: Text(
                                 'COD',
                                 style: TextStyles.dark10Regular.copyWith(
-                                  color: Colors.red,
+                                  color: AppColors.colorRed,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -217,10 +217,10 @@ class SellerShippingSelectionScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.m),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.colorWhite,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: AppColors.colorBlack.withOpacity(0.05),
             blurRadius: 10,
             offset: const Offset(0, -2),
           ),
@@ -228,7 +228,7 @@ class SellerShippingSelectionScreen extends StatelessWidget {
       ),
       child: Obx(() {
         final hasSelection = controller.selectedShippingServices.isNotEmpty;
-        
+
         return SizedBox(
           width: double.infinity,
           child: ElevatedButton(
@@ -237,7 +237,7 @@ class SellerShippingSelectionScreen extends StatelessWidget {
                 : null,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.colorPrimary,
-              foregroundColor: Colors.white,
+              foregroundColor: AppColors.colorWhite,
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppRadius.medium),

@@ -27,7 +27,7 @@ class CustomBookCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.large),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.08),
+              color: AppColors.colorBlack.withOpacity(0.08),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),

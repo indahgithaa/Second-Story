@@ -7,17 +7,17 @@ import '../../services/seller/model/add_product_model.dart';
 class SellerDashboardController extends GetxController {
   final SellerRepository sellerRepository = locator();
 
-  // Data
+
   Rx<StoreModel?> store = Rx<StoreModel?>(null);
   RxList<AddProductModel> products = <AddProductModel>[].obs;
 
-  // Order Status Counts
+
   RxInt needsConfirmationCount = 0.obs;
   RxInt needsShipmentCount = 0.obs;
   RxInt cancelledCount = 0.obs;
   RxInt needsReviewReplyCount = 0.obs;
 
-  // UI States
+
   RxBool isLoadingStore = false.obs;
   RxBool isLoadingProducts = false.obs;
   RxString errorMessage = ''.obs;
@@ -50,8 +50,8 @@ class SellerDashboardController extends GetxController {
     if (userId == null && storeId == null) return;
 
     isLoadingStore.value = true;
-    
-    // If we have storeId directly, use it
+
+
     if (storeId != null) {
       final result = await sellerRepository.getStore(storeId!);
       result.fold(
@@ -62,8 +62,8 @@ class SellerDashboardController extends GetxController {
         (storeData) {
           store.value = storeData;
           isLoadingStore.value = false;
-          
-          // Load products after store is loaded
+
+
           if (storeData.id != null) {
             loadProducts();
           }
@@ -71,11 +71,11 @@ class SellerDashboardController extends GetxController {
       );
       return;
     }
-    
-    // Otherwise use userId to find store
+
+
     if (userId != null) {
       final result = await sellerRepository.getStoreByUserId(userId!);
-      
+
       result.fold(
         (failure) {
           errorMessage.value = 'Gagal memuat data toko: ${failure.message}';
@@ -85,8 +85,8 @@ class SellerDashboardController extends GetxController {
           if (storeData != null) {
             store.value = storeData;
             isLoadingStore.value = false;
-            
-            // Load products after store is loaded
+
+
             if (storeData.id != null) {
               loadProducts();
             }
@@ -103,9 +103,9 @@ class SellerDashboardController extends GetxController {
     if (store.value?.id == null) return;
 
     isLoadingProducts.value = true;
-    
+
     final result = await sellerRepository.getStoreProducts(store.value!.id!);
-    
+
     result.fold(
       (failure) {
         print('Error loading products: ${failure.message}');
@@ -119,8 +119,8 @@ class SellerDashboardController extends GetxController {
   }
 
   Future<void> loadOrderStatusCounts() async {
-    // TODO: Implement actual API calls to fetch order counts
-    // For now, using placeholder values
+
+
     needsConfirmationCount.value = 1;
     needsShipmentCount.value = 0;
     cancelledCount.value = 0;
@@ -167,15 +167,15 @@ class SellerDashboardController extends GetxController {
 
   void visitStore() {
     if (store.value != null) {
-      // Navigate to public store view
+
       Get.toNamed('/store/${store.value!.id}');
     }
   }
 
   void copyStoreUrl() {
     if (store.value != null) {
-      // Copy store URL to clipboard
-      // Implement clipboard functionality
+
+
       Get.snackbar(
         'Link Disalin',
         'Link toko telah disalin ke clipboard',
@@ -185,13 +185,13 @@ class SellerDashboardController extends GetxController {
   }
 
   bool get needsVerification {
-    return store.value != null && 
+    return store.value != null &&
            (!store.value!.emailVerified || !store.value!.phoneVerified);
   }
 
   String get verificationMessage {
     if (store.value == null) return '';
-    
+
     if (!store.value!.emailVerified && !store.value!.phoneVerified) {
       return 'Verifikasi email dan no. HP untuk unlimited quota listing';
     } else if (!store.value!.emailVerified) {
@@ -199,7 +199,7 @@ class SellerDashboardController extends GetxController {
     } else if (!store.value!.phoneVerified) {
       return 'Verifikasi no. HP untuk unlimited quota listing';
     }
-    
+
     return '';
   }
 
@@ -207,7 +207,7 @@ class SellerDashboardController extends GetxController {
     Get.toNamed('/seller/verify-contact');
   }
 
-  // Status Pesanan Navigation Methods
+
   void navigateToOrderHistory() {
     if (store.value?.id != null) {
       Get.toNamed('/seller/orders', arguments: {'storeId': store.value!.id, 'tab': 'history'});

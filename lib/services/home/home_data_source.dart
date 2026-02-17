@@ -8,11 +8,11 @@ class HomeDataSource {
   final BookRepository _bookRepository;
 
   HomeDataSource(this._bookRepository);
-  // dummy data carousel
+
   Future<Either<ErrorResponse, List<CarouselModel>>> getCarousels() async {
     try {
       await Future.delayed(const Duration(milliseconds: 500));
-      
+
       final carousels = [
         CarouselModel(
           id: '1',
@@ -36,7 +36,7 @@ class HomeDataSource {
           isActive: true,
         ),
       ];
-      
+
       return Right(carousels);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));

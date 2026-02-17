@@ -47,6 +47,6 @@ class AddressController extends GetxController {
   }
 
   void editAddress(ShippingAddressModel address) {
- 
+
   }
 }

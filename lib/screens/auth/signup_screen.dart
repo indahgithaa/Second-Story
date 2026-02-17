@@ -36,11 +36,11 @@ class _SignupScreenState extends State<SignupScreen> {
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent, 
-        statusBarIconBrightness: Brightness.dark, 
+        statusBarColor: AppColors.colorTransparent,
+        statusBarIconBrightness: Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.colorWhite,
         body: SafeArea(
           child: SingleChildScrollView(
             child: Padding(

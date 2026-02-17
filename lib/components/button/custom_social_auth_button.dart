@@ -36,7 +36,7 @@ class CustomSecondaryButton extends StatelessWidget {
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
-          backgroundColor: backgroundColor ?? Colors.white,
+          backgroundColor: backgroundColor ?? AppColors.colorWhite,
           side: BorderSide(
             color: borderColor ?? AppColors.colorLightGrey,
             width: 1,

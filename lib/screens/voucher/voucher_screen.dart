@@ -20,13 +20,13 @@ class VoucherScreen extends StatelessWidget {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
+        statusBarColor: AppColors.colorTransparent,
         statusBarIconBrightness: Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.colorWhite,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.colorWhite,
           elevation: 0,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back, color: AppColors.colorPrimary),
@@ -105,7 +105,7 @@ class VoucherScreen extends StatelessWidget {
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.colorPrimary,
-                        foregroundColor: Colors.white,
+                        foregroundColor: AppColors.colorWhite,
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppSpacing.l,
                           vertical: AppSpacing.m,
@@ -159,7 +159,7 @@ class VoucherScreen extends StatelessWidget {
     return Obx(() {
       final selectedVoucher = checkoutController.appliedVoucher.value;
       final isSelected = selectedVoucher?.code == voucher.code;
-      
+
       return InkWell(
         onTap: voucher.isValid
             ? () {

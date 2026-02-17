@@ -7,10 +7,10 @@ final locator = GetIt.instance;
 
 Future<void> init() async {
   initDataSourcesModule(locator);
-  
+
   locator.registerLazySingleton(() => BookRepository(locator()));
-  
+
   initHomeDataSource(locator);
-  
+
   initRepositoriesModule(locator);
 }

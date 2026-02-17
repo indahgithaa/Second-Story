@@ -20,7 +20,7 @@ class CustomBottomNavBar extends StatelessWidget {
         color: AppColors.colorWhite,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: AppColors.colorBlack.withOpacity(0.1),
             blurRadius: 8,
             offset: const Offset(0, -2),
           ),

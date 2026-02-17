@@ -14,14 +14,14 @@ class ShippingOptionsController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    
+
     final args = Get.arguments as Map<String, dynamic>?;
     if (args != null) {
       final sellerId = args['sellerId'] as String?;
       final currentShipping = args['currentShipping'] as ShippingOptionModel?;
-      
+
       selectedShipping.value = currentShipping;
-      
+
       if (sellerId != null) {
         loadShippingOptions(sellerId);
       }

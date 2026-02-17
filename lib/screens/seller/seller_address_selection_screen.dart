@@ -15,13 +15,13 @@ class SellerAddressSelectionScreen extends StatelessWidget {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
+        statusBarColor: AppColors.colorTransparent,
         statusBarIconBrightness: Brightness.dark,
       ),
       child: Scaffold(
         backgroundColor: AppColors.colorBackground,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.colorWhite,
           elevation: 0,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back, color: AppColors.colorPrimary),
@@ -86,7 +86,7 @@ class SellerAddressSelectionScreen extends StatelessWidget {
 
       if (addresses.isEmpty) {
         return Container(
-          color: Colors.white,
+          color: AppColors.colorWhite,
           padding: const EdgeInsets.all(AppSpacing.xl),
           child: Center(
             child: Text(
@@ -100,9 +100,9 @@ class SellerAddressSelectionScreen extends StatelessWidget {
       return Column(
         children: addresses.map((address) {
           final isSelected = selectedAddress?.id == address.id;
-          
+
           return Container(
-            color: Colors.white,
+            color: AppColors.colorWhite,
             margin: const EdgeInsets.only(bottom: 1),
             child: InkWell(
               onTap: () {
@@ -188,10 +188,10 @@ class SellerAddressSelectionScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.m),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.colorWhite,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: AppColors.colorBlack.withOpacity(0.05),
             blurRadius: 10,
             offset: const Offset(0, -2),
           ),
@@ -201,7 +201,7 @@ class SellerAddressSelectionScreen extends StatelessWidget {
         width: double.infinity,
         child: OutlinedButton.icon(
           onPressed: () {
-            // Navigate to add address screen
+
             Get.toNamed('/address/add');
           },
           icon: const Icon(Icons.add, color: AppColors.colorPrimary),

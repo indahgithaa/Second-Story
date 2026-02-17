@@ -17,16 +17,16 @@ class SellerProductsScreen extends StatelessWidget {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.white,
+        statusBarColor: AppColors.colorWhite,
         statusBarIconBrightness: Brightness.dark,
       ),
       child: Scaffold(
         backgroundColor: AppColors.colorBackground,
         appBar: AppBar(
-          backgroundColor: Colors.white,
-          surfaceTintColor: Colors.white,
+          backgroundColor: AppColors.colorWhite,
+          surfaceTintColor: AppColors.colorWhite,
           scrolledUnderElevation: 0,
-          shadowColor: Colors.transparent,
+          shadowColor: AppColors.colorTransparent,
           elevation: 0,
           leading: IconButton(
             icon: const Icon(
@@ -270,7 +270,7 @@ class SellerProductsScreen extends StatelessWidget {
               final label = filter['label'] as String;
               final count = filter['count'] as int;
               final isSelected = ctrl.selectedStatus.value == status;
-              
+
               return InkWell(
                 onTap: () => ctrl.filterByStatus(status),
                 child: Container(
@@ -281,7 +281,7 @@ class SellerProductsScreen extends StatelessWidget {
                       bottom: BorderSide(
                         color: isSelected
                             ? AppColors.colorPrimary
-                            : Colors.transparent,
+                            : AppColors.colorTransparent,
                         width: 2,
                       ),
                     ),
@@ -321,17 +321,17 @@ class SellerProductsScreen extends StatelessWidget {
       ),
       padding: const EdgeInsets.all(AppSpacing.m),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.colorWhite,
         borderRadius: BorderRadius.circular(AppRadius.large),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Product info
+
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Product image
+
               Container(
                 width: 80,
                 height: 80,
@@ -353,10 +353,10 @@ class SellerProductsScreen extends StatelessWidget {
                       )
                     : null,
               ),
-              
+
               const SizedBox(width: AppSpacing.m),
-              
-              // Product details
+
+
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -377,10 +377,10 @@ class SellerProductsScreen extends StatelessWidget {
               ),
             ],
           ),
-          
+
           const SizedBox(height: AppSpacing.m),
-          
-          // Stats row - only show for products not under review
+
+
           if (product.productStatus != ProductStatus.underReview)
             Row(
               children: [
@@ -389,25 +389,25 @@ class SellerProductsScreen extends StatelessWidget {
                 _buildStatItem(Icons.visibility_outlined, 'Dilihat ${product.viewsCount}'),
               ],
             ),
-          
+
           if (product.productStatus != ProductStatus.underReview)
             const SizedBox(height: AppSpacing.m),
-          
-          // Action buttons
+
+
           Row(
             children: [
               Expanded(
                 child: OutlinedButton(
                   onPressed: () => _showDeleteConfirmation(product, controller),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.red,
-                    side: const BorderSide(color: Colors.red),
+                    foregroundColor: AppColors.colorRed,
+                    side: const BorderSide(color: AppColors.colorRed),
                     padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppRadius.medium),
                     ),
                   ),
-                  child: Text('Hapus', style: TextStyles.grey14Regular.copyWith(color: Colors.red)),
+                  child: Text('Hapus', style: TextStyles.grey14Regular.copyWith(color: AppColors.colorRed)),
                 ),
               ),
               const SizedBox(width: AppSpacing.s),
@@ -510,8 +510,8 @@ class SellerProductsScreen extends StatelessWidget {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.delete_outline, color: Colors.red),
-              title: const Text('Hapus Produk', style: TextStyle(color: Colors.red)),
+              leading: const Icon(Icons.delete_outline, color: AppColors.colorRed),
+              title: const Text('Hapus Produk', style: TextStyle(color: AppColors.colorRed)),
               onTap: () {
                 Get.back();
                 _showDeleteConfirmation(product, controller);
@@ -578,7 +578,7 @@ class SellerProductsScreen extends StatelessWidget {
             children: [
               const Icon(
                 Icons.warning_amber_rounded,
-                color: Colors.red,
+                color: AppColors.colorRed,
                 size: 48,
               ),
               const SizedBox(height: AppSpacing.m),
@@ -618,7 +618,7 @@ class SellerProductsScreen extends StatelessWidget {
                         controller.deleteProduct(product.id);
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.red,
+                        backgroundColor: AppColors.colorRed,
                         padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(AppRadius.medium),
@@ -639,10 +639,10 @@ class SellerProductsScreen extends StatelessWidget {
   Widget _buildAddButton(SellerProductController controller) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.colorWhite,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: AppColors.colorBlack.withOpacity(0.1),
             blurRadius: 8,
             offset: const Offset(0, -2),
           ),

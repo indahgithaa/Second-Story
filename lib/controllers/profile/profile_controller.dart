@@ -12,7 +12,7 @@ class ProfileController extends GetxController {
   RxDouble userBalance = 0.0.obs;
   RxInt favoriteCount = 0.obs;
   RxInt reviewsCount = 0.obs;
-  
+
   RxBool isLoadingUser = false.obs;
   RxBool isLoadingBalance = false.obs;
   RxBool isLoadingCounts = false.obs;
@@ -64,19 +64,19 @@ class ProfileController extends GetxController {
 
   Future<void> loadCounts() async {
     isLoadingCounts.value = true;
-    
+
     final favoriteResult = await profileRepository.getFavoriteCount();
     favoriteResult.fold(
       (failure) => print('Error loading favorite count: ${failure.message}'),
       (count) => favoriteCount.value = count,
     );
-    
+
     final reviewsResult = await profileRepository.getReviewsCount();
     reviewsResult.fold(
       (failure) => print('Error loading reviews count: ${failure.message}'),
       (count) => reviewsCount.value = count,
     );
-    
+
     isLoadingCounts.value = false;
   }
 
@@ -106,7 +106,7 @@ class ProfileController extends GetxController {
 
   Future<void> checkIfUserHasStore() async {
     if (currentUser.value == null) return;
-    
+
     final result = await sellerRepository.getStore(currentUser.value!.id);
     result.fold(
       (failure) {
@@ -120,13 +120,13 @@ class ProfileController extends GetxController {
 
   void navigateToSellBooks() {
     if (currentUser.value == null) return;
-    
-    // Check if user already has a store
+
+
     if (hasStore.value) {
-      // Navigate to seller dashboard
+
       Get.toNamed('/seller/dashboard', arguments: currentUser.value!.id);
     } else {
-      // Navigate to seller onboarding
+
       Get.toNamed('/seller/onboarding', arguments: currentUser.value!.id);
     }
   }

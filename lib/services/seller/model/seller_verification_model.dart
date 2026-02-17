@@ -1,12 +1,12 @@
 class SellerVerificationModel {
   final String? id;
   final String userId;
-  final String businessType; // 'perorangan' or 'badan_usaha'
+  final String businessType;
   final String? ktpImageUrl;
   final String fullName;
   final String nik;
   final bool agreedToTerms;
-  final String verificationStatus; // 'pending', 'approved', 'rejected'
+  final String verificationStatus;
   final DateTime? submittedAt;
   final DateTime? verifiedAt;
 

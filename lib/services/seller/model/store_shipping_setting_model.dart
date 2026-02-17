@@ -2,7 +2,7 @@ class ShippingServiceModel {
   final String id;
   final String name;
   final String description;
-  final String type; // 'regular' or 'cargo'
+  final String type;
   final bool isCOD;
   final int estimatedDays;
   final String? iconUrl;
@@ -49,8 +49,8 @@ class StoreShippingSettingModel {
   final bool isEnabled;
   final DateTime createdAt;
   final DateTime updatedAt;
-  
-  // Populated from join
+
+
   final ShippingServiceModel? shippingService;
 
   StoreShippingSettingModel({

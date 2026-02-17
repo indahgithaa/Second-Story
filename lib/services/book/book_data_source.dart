@@ -5,13 +5,13 @@ import 'model/book_image_model.dart';
 import 'model/book_condition_model.dart';
 
 class BookDataSource {
-  // dummy data buku
+
   Future<Either<ErrorResponse, List<BookModel>>> getBooks({String? genre}) async {
     try {
       await Future.delayed(const Duration(milliseconds: 800));
 
       final now = DateTime.now();
-      
+
       final allBooks = [
         BookModel(
           id: '1',
@@ -34,7 +34,7 @@ class BookDataSource {
             location: 'Kota Malang, Jawa Timur',
             trustScore: 4.9,
             totalTransactions: 45,
-            sellerVerificationLevel: 2, // Trusted Seller
+            sellerVerificationLevel: 2,
           ),
           images: [
             BookImageModel(
@@ -95,7 +95,7 @@ class BookDataSource {
             location: 'Jakarta Selatan',
             trustScore: 4.5,
             totalTransactions: 32,
-            sellerVerificationLevel: 1, // Verified
+            sellerVerificationLevel: 1,
           ),
           images: [
             BookImageModel(
@@ -281,7 +281,7 @@ class BookDataSource {
   Future<Either<ErrorResponse, BookModel>> getBookById(String id) async {
     try {
       await Future.delayed(const Duration(milliseconds: 500));
-      
+
       final booksResult = await getBooks();
       return booksResult.fold(
         (error) => Left(error),

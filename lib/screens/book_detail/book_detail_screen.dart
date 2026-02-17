@@ -18,10 +18,10 @@ class BookDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(BookDetailController());
-    
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
+        statusBarColor: AppColors.colorTransparent,
         statusBarIconBrightness: Brightness.dark,
       ),
       child: Scaffold(
@@ -87,7 +87,7 @@ class BookDetailScreen extends StatelessWidget {
 
   Widget _buildAppBar(BookDetailController controller) {
     return SliverAppBar(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.colorWhite,
       elevation: 0,
       pinned: true,
       leadingWidth: 48,
@@ -129,23 +129,23 @@ class BookDetailScreen extends StatelessWidget {
 
   Widget _buildImageCarousel(BookDetailController controller, book) {
     final images = book.images ?? [];
-    final displayImages = images.isNotEmpty 
-      ? images 
+    final displayImages = images.isNotEmpty
+      ? images
       : [{'url': book.coverImageUrl ?? 'https://via.placeholder.com/600x800/E0E0E0/808080?text=No+Image'}];
 
     return Container(
       height: 400,
-      color: Colors.white,
+      color: AppColors.colorWhite,
       child: Stack(
         children: [
           PageView.builder(
             itemCount: displayImages.length,
             onPageChanged: controller.onImageChanged,
             itemBuilder: (context, index) {
-              final imageUrl = displayImages[index] is Map 
-                ? displayImages[index]['url'] 
+              final imageUrl = displayImages[index] is Map
+                ? displayImages[index]['url']
                 : displayImages[index].imageUrl;
-              
+
               return Image.network(
                 imageUrl,
                 fit: BoxFit.contain,
@@ -172,7 +172,7 @@ class BookDetailScreen extends StatelessWidget {
                     vertical: AppSpacing.xs,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.black54,
+                    color: AppColors.colorBlack54,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -189,7 +189,7 @@ class BookDetailScreen extends StatelessWidget {
 
   Widget _buildPriceTitleCondition(book) {
     return Container(
-      color: Colors.white,
+      color: AppColors.colorWhite,
       padding: const EdgeInsets.all(AppSpacing.m),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -231,7 +231,7 @@ class BookDetailScreen extends StatelessWidget {
     if (seller == null) return const SizedBox();
 
     return Container(
-      color: Colors.white,
+      color: AppColors.colorWhite,
       padding: const EdgeInsets.all(AppSpacing.m),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -313,7 +313,7 @@ class BookDetailScreen extends StatelessWidget {
 
   Widget _buildSpecifications(book) {
     return Container(
-      color: Colors.white,
+      color: AppColors.colorWhite,
       padding: const EdgeInsets.all(AppSpacing.m),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -357,7 +357,7 @@ class BookDetailScreen extends StatelessWidget {
 
   Widget _buildNotes(book) {
     return Container(
-      color: Colors.white,
+      color: AppColors.colorWhite,
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.m),
       child: Column(
@@ -390,10 +390,10 @@ class BookDetailScreen extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.m),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.colorWhite,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: AppColors.colorBlack.withOpacity(0.1),
               blurRadius: 10,
               offset: const Offset(0, -2),
             ),
@@ -421,7 +421,7 @@ class BookDetailScreen extends StatelessWidget {
               height: 48,
               decoration: BoxDecoration(
                 border: Border.all(
-                  color: controller.isInWishlist.value ? Colors.red : AppColors.colorPrimary,
+                  color: controller.isInWishlist.value ? AppColors.colorRed : AppColors.colorPrimary,
                 ),
                 borderRadius: BorderRadius.circular(AppRadius.large),
               ),
@@ -430,7 +430,7 @@ class BookDetailScreen extends StatelessWidget {
                   controller.isInWishlist.value ? Icons.favorite : Icons.favorite_border,
                   size: 20,
                 ),
-                color: controller.isInWishlist.value ? Colors.red : AppColors.colorPrimary,
+                color: controller.isInWishlist.value ? AppColors.colorRed : AppColors.colorPrimary,
                 onPressed: controller.isAddingToWishlist.value
                     ? null
                     : controller.toggleWishlist,

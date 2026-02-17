@@ -6,10 +6,10 @@ import '../../services/seller/model/seller_product_model.dart';
 class SellerProductController extends GetxController {
   final SellerProductRepository _repository = locator();
 
-  // Observable variables
+
   final RxList<SellerProductModel> products = <SellerProductModel>[].obs;
   final RxList<SellerProductModel> filteredProducts = <SellerProductModel>[].obs;
-  final Rx<ProductStatus?> selectedStatus = Rx<ProductStatus?>(ProductStatus.active); // Default to "Aktif"
+  final Rx<ProductStatus?> selectedStatus = Rx<ProductStatus?>(ProductStatus.active);
   final RxBool isLoading = false.obs;
   final RxString errorMessage = ''.obs;
   final RxString searchQuery = ''.obs;
@@ -20,15 +20,15 @@ class SellerProductController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    
-    // Get storeId from arguments
+
+
     final args = Get.arguments;
     if (args is String) {
       storeId = args;
     } else if (args is Map) {
       storeId = args['storeId'] as String?;
     }
-    
+
     loadProducts();
   }
 
@@ -45,7 +45,7 @@ class SellerProductController extends GetxController {
       final result = await _repository.getSellerProducts(
         storeId: storeId!,
       );
-      
+
       result.fold(
         (error) {
           errorMessage.value = error.message;
@@ -55,8 +55,8 @@ class SellerProductController extends GetxController {
           filterProducts();
         },
       );
-      
-      update(); // Trigger GetBuilder rebuild
+
+      update();
     } catch (e) {
       errorMessage.value = 'Gagal memuat produk: ${e.toString()}';
     } finally {
@@ -67,19 +67,19 @@ class SellerProductController extends GetxController {
   void filterProducts() {
     var result = products;
 
-    // Filter by status
+
     if (selectedStatus.value != null) {
       result = products.where((product) => product.productStatus == selectedStatus.value).toList().obs;
     }
 
-    // Filter by search query
+
     if (searchQuery.value.isNotEmpty) {
       final query = searchQuery.value.toLowerCase();
       result = result.where((product) {
         final title = product.title.toLowerCase();
         final author = product.author.toLowerCase();
         final productId = product.id.toLowerCase();
-        
+
         return title.contains(query) ||
                author.contains(query) ||
                productId.contains(query);
@@ -92,7 +92,7 @@ class SellerProductController extends GetxController {
   void filterByStatus(ProductStatus? status) {
     selectedStatus.value = status;
     filterProducts();
-    update(); // Trigger GetBuilder rebuild
+    update();
   }
 
   void searchProducts(String query) {
@@ -112,36 +112,36 @@ class SellerProductController extends GetxController {
     await loadProducts();
   }
 
-  // Get count for each status
+
   int getStatusCount(ProductStatus status) {
     return products.where((p) => p.productStatus == status).length;
   }
 
-  // Action handlers
+
   void archiveProduct(String productId) {
-    // TODO: Implement archive product functionality
+
     Get.snackbar('Info', 'Produk $productId diarsipkan');
     loadProducts();
   }
 
   void deleteProduct(String productId) {
-    // TODO: Implement delete product functionality
+
     Get.snackbar('Sukses', 'Produk berhasil dihapus');
     loadProducts();
   }
 
   void editProduct(String productId) {
-    // TODO: Navigate to edit product page
+
     Get.toNamed('/seller/edit-product', arguments: productId);
   }
 
   void addProduct() {
-    // TODO: Navigate to add product page
+
     Get.toNamed('/seller/add-product', arguments: storeId);
   }
 
   void promoteProduct(String productId) {
-    // TODO: Implement promote product functionality
+
     Get.snackbar('Info', 'Fitur iklan untuk produk $productId');
   }
 }

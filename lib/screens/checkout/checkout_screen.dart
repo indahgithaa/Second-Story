@@ -21,13 +21,13 @@ class CheckoutScreen extends StatelessWidget {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
+        statusBarColor: AppColors.colorTransparent,
         statusBarIconBrightness: Brightness.dark,
       ),
       child: Scaffold(
         backgroundColor: AppColors.colorBackground,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.colorWhite,
           elevation: 0,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back, color: AppColors.colorPrimary),
@@ -88,11 +88,11 @@ class CheckoutScreen extends StatelessWidget {
   Widget _buildAddressSection(CheckoutController controller) {
     return Obx(() {
       final address = controller.shippingAddress.value;
-      
+
       return InkWell(
         onTap: () => Get.to(() => const AddressSelectionScreen()),
         child: Container(
-          color: Colors.white,
+          color: AppColors.colorWhite,
           padding: const EdgeInsets.all(AppSpacing.m),
           child: address == null
               ? Row(
@@ -155,7 +155,7 @@ class CheckoutScreen extends StatelessWidget {
       final seller = book.sellerInfo;
 
       return Container(
-        color: Colors.white,
+        color: AppColors.colorWhite,
         padding: const EdgeInsets.all(AppSpacing.m),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -223,9 +223,9 @@ class CheckoutScreen extends StatelessWidget {
   Widget _buildMessageSection(CheckoutController controller) {
     return Obx(() {
       final message = controller.messageForSeller.value;
-      
+
       return Container(
-        color: Colors.white,
+        color: AppColors.colorWhite,
         padding: const EdgeInsets.all(AppSpacing.m),
         child: InkWell(
           onTap: () {
@@ -274,7 +274,7 @@ class CheckoutScreen extends StatelessWidget {
       final shipping = controller.selectedShipping.value;
 
       return Container(
-        color: Colors.white,
+        color: AppColors.colorWhite,
         padding: const EdgeInsets.all(AppSpacing.m),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -307,7 +307,7 @@ class CheckoutScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(AppSpacing.m),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFC1E8FF).withOpacity(0.2),
+                  color: AppColors.colorBlueLight.withOpacity(0.2),
                   borderRadius: BorderRadius.circular(AppRadius.medium),
                 ),
                 child: Column(
@@ -344,22 +344,22 @@ class CheckoutScreen extends StatelessWidget {
   Widget _buildPaymentMethodSection(CheckoutController controller) {
     return Obx(() {
       final paymentMethod = controller.selectedPaymentMethod.value;
-      
+
       List<dynamic> displayedMethods = [];
-      
+
       final allMethods = controller.paymentMethods;
-      
+
       PaymentMethodModel? saldo;
       PaymentMethodModel? qris;
       PaymentMethodModel? cod;
-      
+
       for (var method in allMethods) {
         final name = method.name.toLowerCase();
         if (name == 'saldo') saldo = method;
         else if (name == 'qris') qris = method;
         else if (name == 'cod') cod = method;
       }
-      
+
       if (paymentMethod?.type.toLowerCase() == 'bank_transfer') {
         displayedMethods.add(paymentMethod);
         if (qris != null) displayedMethods.add(qris);
@@ -371,7 +371,7 @@ class CheckoutScreen extends StatelessWidget {
       }
 
       return Container(
-        color: Colors.white,
+        color: AppColors.colorWhite,
         padding: const EdgeInsets.all(AppSpacing.m),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -403,7 +403,7 @@ class CheckoutScreen extends StatelessWidget {
             ...displayedMethods.map((method) {
               final isSelected = paymentMethod?.id == method.id;
               final isBankTransfer = method.type?.toLowerCase() == 'bank_transfer';
-              
+
               return InkWell(
                 onTap: () => controller.selectPaymentMethod(method),
                 child: Container(
@@ -422,7 +422,7 @@ class CheckoutScreen extends StatelessWidget {
                         width: 32,
                         height: 32,
                         decoration: BoxDecoration(
-                          color: isBankTransfer ? AppColors.colorPrimary.withOpacity(0.1) : Colors.white,
+                          color: isBankTransfer ? AppColors.colorPrimary.withOpacity(0.1) : AppColors.colorWhite,
                           borderRadius: isBankTransfer ? null : BorderRadius.circular(AppRadius.small),
                           shape: isBankTransfer ? BoxShape.circle : BoxShape.rectangle,
                         ),
@@ -506,11 +506,11 @@ class CheckoutScreen extends StatelessWidget {
       );
     } else if (methodName.toLowerCase() == 'cod') {
       return Container(
-        color: Colors.orange.withOpacity(0.1),
+        color: AppColors.colorOrange.withOpacity(0.1),
         padding: const EdgeInsets.all(4),
         child: const Icon(
           Icons.local_shipping,
-          color: Colors.orange,
+          color: AppColors.colorOrange,
           size: 20,
         ),
       );
@@ -531,7 +531,7 @@ class CheckoutScreen extends StatelessWidget {
       final voucher = controller.appliedVoucher.value;
 
       return Container(
-        color: Colors.white,
+        color: AppColors.colorWhite,
         padding: const EdgeInsets.all(AppSpacing.m),
         child: InkWell(
           onTap: () {
@@ -584,7 +584,7 @@ class CheckoutScreen extends StatelessWidget {
   Widget _buildPaymentSummarySection(CheckoutController controller) {
     return Obx(() {
       return Container(
-        color: Colors.white,
+        color: AppColors.colorWhite,
         padding: const EdgeInsets.all(AppSpacing.m),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -613,7 +613,7 @@ class CheckoutScreen extends StatelessWidget {
               _buildSummaryRow(
                 'Diskon',
                 '- ${FormatterUtil.formatPrice(controller.discount.value)}',
-                valueColor: Colors.green,
+                valueColor: AppColors.colorGreen,
               ),
             ],
           ],
@@ -643,10 +643,10 @@ class CheckoutScreen extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.m),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.colorWhite,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: AppColors.colorBlack.withOpacity(0.05),
               blurRadius: 10,
               offset: const Offset(0, -2),
             ),
@@ -675,7 +675,7 @@ class CheckoutScreen extends StatelessWidget {
                         : () => controller.createOrder(),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.colorPrimary,
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppColors.colorWhite,
                       padding: const EdgeInsets.symmetric(
                         horizontal: AppSpacing.xl,
                         vertical: AppSpacing.m,
@@ -690,7 +690,7 @@ class CheckoutScreen extends StatelessWidget {
                             height: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                              valueColor: AlwaysStoppedAnimation<Color>(AppColors.colorWhite),
                             ),
                           )
                         : Text('Buat Pesanan', style: TextStyles.white16Bold),
@@ -707,7 +707,7 @@ class CheckoutScreen extends StatelessWidget {
 
     Get.dialog(
       Dialog(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.colorWhite,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.large),
         ),

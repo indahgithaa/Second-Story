@@ -6,16 +6,16 @@ import '../../services/home/home_repository.dart';
 
 class SearchController extends GetxController {
   final HomeRepository homeRepository = locator();
-  
+
   final TextEditingController searchTextController = TextEditingController();
-  
+
   RxList<String> searchHistory = <String>[].obs;
   RxList<BookModel> searchResults = <BookModel>[].obs;
-  
+
   RxBool isSearching = false.obs;
   RxBool isLoadingResults = false.obs;
   RxString searchQuery = ''.obs;
-  
+
   static const int _maxHistoryItems = 5;
 
   @override
@@ -31,7 +31,7 @@ class SearchController extends GetxController {
   }
 
   Future<void> loadSearchHistory() async {
-    // dummy history
+
     searchHistory.assignAll([
       'Bumi Manusia',
       'Laskar Pelangi',
@@ -46,15 +46,15 @@ class SearchController extends GetxController {
 
   void addToSearchHistory(String query) {
     if (query.trim().isEmpty) return;
-    
+
     searchHistory.remove(query);
-    
+
     searchHistory.insert(0, query);
-    
+
     if (searchHistory.length > _maxHistoryItems) {
       searchHistory.removeRange(_maxHistoryItems, searchHistory.length);
     }
-    
+
     saveSearchHistory();
   }
 
@@ -74,10 +74,10 @@ class SearchController extends GetxController {
 
   void performSearch(String query) {
     if (query.trim().isEmpty) return;
-    
+
     searchQuery.value = query;
     addToSearchHistory(query);
-    
+
     Get.toNamed('/search-result', arguments: {'query': query});
   }
 
@@ -86,9 +86,9 @@ class SearchController extends GetxController {
       searchResults.clear();
       return;
     }
-    
+
     isLoadingResults.value = true;
-    
+
     try {
       final result = await homeRepository.getBooks();
       result.fold(
@@ -103,7 +103,7 @@ class SearchController extends GetxController {
             final authorMatch = book.author.toLowerCase().contains(query.toLowerCase());
             return titleMatch || authorMatch;
           }).toList();
-          
+
           searchResults.assignAll(filteredBooks);
           isLoadingResults.value = false;
         },

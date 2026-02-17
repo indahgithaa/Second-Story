@@ -16,13 +16,13 @@ class ShippingOptionsScreen extends StatelessWidget {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
+        statusBarColor: AppColors.colorTransparent,
         statusBarIconBrightness: Brightness.dark,
       ),
       child: Scaffold(
         backgroundColor: AppColors.colorBackground,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.colorWhite,
           elevation: 0,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back, color: AppColors.colorPrimary),
@@ -86,7 +86,7 @@ class ShippingOptionsScreen extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.all(AppSpacing.m),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: AppColors.colorWhite,
                           border: Border.all(
                             color: isSelected ? AppColors.colorPrimary : AppColors.colorLightGrey,
                             width: isSelected ? 2 : 1,
@@ -161,10 +161,10 @@ class ShippingOptionsScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(AppSpacing.m),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.colorWhite,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
+                      color: AppColors.colorBlack.withOpacity(0.05),
                       blurRadius: 10,
                       offset: const Offset(0, -2),
                     ),
@@ -179,7 +179,7 @@ class ShippingOptionsScreen extends StatelessWidget {
                           : null,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.colorPrimary,
-                        foregroundColor: Colors.white,
+                        foregroundColor: AppColors.colorWhite,
                         padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(AppRadius.medium),

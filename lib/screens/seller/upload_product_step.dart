@@ -23,14 +23,14 @@ class UploadProductStep extends StatelessWidget {
           Text('Upload buku pertama ke tokomu', style: TextStyles.grey14Regular),
           const SizedBox(height: AppSpacing.l),
 
-          // Product Images
+
           _buildLabel('Foto Buku', required: true),
           const SizedBox(height: 10),
           Obx(() => _buildImageUpload(controller)),
 
           const SizedBox(height: 10),
 
-          // Title
+
           _buildLabel('Judul Buku', required: true),
           const SizedBox(height: 10),
           TextField(
@@ -42,7 +42,7 @@ class UploadProductStep extends StatelessWidget {
 
           const SizedBox(height: 10),
 
-          // Author
+
           _buildLabel('Penulis', required: true),
           const SizedBox(height: 10),
           TextField(
@@ -52,7 +52,7 @@ class UploadProductStep extends StatelessWidget {
 
           const SizedBox(height: 10),
 
-          // Description
+
           _buildLabel('Deskripsi Buku', required: false),
           const SizedBox(height: 10),
           TextField(
@@ -65,7 +65,7 @@ class UploadProductStep extends StatelessWidget {
 
           const SizedBox(height: 10),
 
-          // Book Type & Genre
+
           Row(
             children: [
               Expanded(
@@ -104,7 +104,7 @@ class UploadProductStep extends StatelessWidget {
 
           const SizedBox(height: 10),
 
-          // Condition & Usage Duration
+
           _buildLabel('Kondisi Buku', required: true),
           const SizedBox(height: 10),
           Obx(() {
@@ -155,7 +155,7 @@ class UploadProductStep extends StatelessWidget {
 
           const SizedBox(height: 10),
 
-          // Price & Weight
+
           _buildLabel('Harga', required: true),
           const SizedBox(height: 10),
           TextField(
@@ -183,12 +183,12 @@ class UploadProductStep extends StatelessWidget {
               return Container(
                 padding: const EdgeInsets.all(AppSpacing.m),
                 decoration: BoxDecoration(
-                  color: Colors.red.shade50,
+                  color: AppColors.colorRedShade50,
                   borderRadius: BorderRadius.circular(AppRadius.medium),
                 ),
                 child: Text(
                   controller.errorMessage.value,
-                  style: TextStyles.dark12Regular.copyWith(color: Colors.red.shade700),
+                  style: TextStyles.dark12Regular.copyWith(color: AppColors.colorRedShade700),
                 ),
               );
             }
@@ -208,7 +208,7 @@ class UploadProductStep extends StatelessWidget {
           if (required)
             TextSpan(
               text: ' *',
-              style: TextStyles.dark14Semibold.copyWith(color: Colors.red),
+              style: TextStyles.dark14Semibold.copyWith(color: AppColors.colorRed),
             ),
         ],
       ),
@@ -249,10 +249,10 @@ class UploadProductStep extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.all(2),
                         decoration: const BoxDecoration(
-                          color: Colors.black54,
+                          color: AppColors.colorBlack54,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.close, color: Colors.white, size: 14),
+                        child: const Icon(Icons.close, color: AppColors.colorWhite, size: 14),
                       ),
                     ),
                   ),

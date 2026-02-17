@@ -6,12 +6,12 @@ import '../../services/seller/model/store_shipping_setting_model.dart';
 class ShippingSettingsController extends GetxController {
   final SellerRepository sellerRepository = locator();
 
-  // Data
+
   RxList<ShippingServiceModel> availableServices = <ShippingServiceModel>[].obs;
   RxList<StoreShippingSettingModel> storeSettings = <StoreShippingSettingModel>[].obs;
   RxMap<String, bool> enabledServices = <String, bool>{}.obs;
 
-  // UI States
+
   RxBool isLoading = false.obs;
   RxBool isSaving = false.obs;
   RxString errorMessage = ''.obs;
@@ -25,7 +25,7 @@ class ShippingSettingsController extends GetxController {
       storeId = Get.arguments as String;
       loadShippingSettings();
     } else {
-      // For onboarding, just load available services
+
       loadAvailableServicesOnly();
     }
   }
@@ -34,7 +34,7 @@ class ShippingSettingsController extends GetxController {
     isLoading.value = true;
 
     final servicesResult = await sellerRepository.getAvailableShippingServices();
-    
+
     servicesResult.fold(
       (failure) {
         errorMessage.value = 'Gagal memuat layanan pengiriman: ${failure.message}';
@@ -52,9 +52,9 @@ class ShippingSettingsController extends GetxController {
 
     isLoading.value = true;
 
-    // Load available services
+
     final servicesResult = await sellerRepository.getAvailableShippingServices();
-    
+
     servicesResult.fold(
       (failure) {
         errorMessage.value = 'Gagal memuat layanan pengiriman: ${failure.message}';
@@ -62,24 +62,24 @@ class ShippingSettingsController extends GetxController {
       },
       (services) async {
         availableServices.assignAll(services);
-        
-        // Load store settings
+
+
         final settingsResult = await sellerRepository.getStoreShippingSettings(storeId!);
-        
+
         settingsResult.fold(
           (failure) {
             print('Error loading settings: ${failure.message}');
           },
           (settings) {
             storeSettings.assignAll(settings);
-            
-            // Initialize enabled services map
+
+
             for (var setting in settings) {
               enabledServices[setting.shippingServiceId] = setting.isEnabled;
             }
           },
         );
-        
+
         isLoading.value = false;
       },
     );
@@ -107,15 +107,15 @@ class ShippingSettingsController extends GetxController {
       },
       (setting) {
         enabledServices[serviceId] = enabled;
-        
-        // Update store settings list
+
+
         final index = storeSettings.indexWhere((s) => s.shippingServiceId == serviceId);
         if (index != -1) {
           storeSettings[index] = setting;
         } else {
           storeSettings.add(setting);
         }
-        
+
         isSaving.value = false;
       },
     );

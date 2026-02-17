@@ -57,7 +57,7 @@ class CustomSearchBar extends StatelessWidget {
       ),
     );
 
-    // If disabled but has onTap, wrap with GestureDetector
+
     if (!enabled && onTap != null) {
       return GestureDetector(
         onTap: onTap,

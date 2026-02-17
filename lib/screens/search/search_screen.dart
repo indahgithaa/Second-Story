@@ -21,7 +21,7 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
+        statusBarColor: AppColors.colorTransparent,
         statusBarIconBrightness: Brightness.dark,
       ),
       child: Scaffold(
@@ -48,7 +48,7 @@ class _SearchScreenState extends State<SearchScreen> {
         color: AppColors.colorWhite,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: AppColors.colorBlack.withOpacity(0.05),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
@@ -136,7 +136,7 @@ class _SearchScreenState extends State<SearchScreen> {
                           },
                           child: const Text(
                             'Hapus',
-                            style: TextStyle(color: Colors.red),
+                            style: TextStyle(color: AppColors.colorRed),
                           ),
                         ),
                       ],

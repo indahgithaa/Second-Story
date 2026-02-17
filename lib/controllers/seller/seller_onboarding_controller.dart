@@ -11,7 +11,7 @@ class SellerOnboardingController extends GetxController {
   final SellerVerificationController verificationController = Get.put(SellerVerificationController());
   final StoreInfoController storeInfoController = Get.put(StoreInfoController());
   final AddProductController addProductController = Get.put(AddProductController());
-  
+
   String? userId;
   String? storeId;
 
@@ -37,21 +37,21 @@ class SellerOnboardingController extends GetxController {
 
     switch (currentStep.value) {
       case 0:
-        // Verify step 1 (Seller Verification)
+
         final success = await verificationController.submitVerification(userId!);
         if (success) {
           currentStep.value = 1;
-          // Check for existing store when moving to step 2
+
           await storeInfoController.checkExistingStore(userId!);
           return true;
         }
         return false;
 
       case 1:
-        // Verify step 2 (Store Info)
+
         final success = await storeInfoController.createStore(userId!);
         if (success) {
-          // Save store ID and pass to product controller
+
           storeId = storeInfoController.createdStoreId;
           addProductController.storeId = storeId;
           currentStep.value = 2;
@@ -60,7 +60,7 @@ class SellerOnboardingController extends GetxController {
         return false;
 
       case 2:
-        // Step 3 is handled by AddProductController directly
+
         return true;
 
       default:
@@ -76,15 +76,15 @@ class SellerOnboardingController extends GetxController {
 
   Future<void> completeOnboarding() async {
     isCompleted.value = true;
-    
-    // Show success screen first
+
+
     Get.off(() => SuccessScreen(
           title: 'Buku Berhasil Ditambahkan',
           description:
               'Buku pertamamu telah berhasil ditambahkan! Mulai kelola tokomu sekarang.',
           buttonText: 'Ke Toko Saya',
           onButtonPressed: () {
-            // Pass store ID instead of user ID for direct store access
+
             if (storeId != null) {
               Get.offAllNamed('/seller/dashboard',
                   arguments: {'userId': userId, 'storeId': storeId});

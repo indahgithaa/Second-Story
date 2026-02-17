@@ -39,10 +39,10 @@ class SellerOnboardingScreen extends StatelessWidget {
       ),
       body: Column(
         children: [
-          // Steps Indicator
+
           Obx(() => _buildStepIndicator(controller.currentStep.value)),
-          
-          // Content
+
+
           Expanded(
             child: Obx(() {
               switch (controller.currentStep.value) {
@@ -58,7 +58,7 @@ class SellerOnboardingScreen extends StatelessWidget {
             }),
           ),
 
-          // Bottom Navigation
+
           Obx(() => _buildBottomNavigation(controller)),
         ],
       ),
@@ -86,7 +86,7 @@ class SellerOnboardingScreen extends StatelessWidget {
   Widget _buildStep(int step, int currentStep, String label) {
     final isCompleted = currentStep > step;
     final isCurrent = currentStep == step;
-    
+
     return Expanded(
       child: Column(
         children: [
@@ -149,14 +149,14 @@ class SellerOnboardingScreen extends StatelessWidget {
 
   Widget _buildBottomNavigation(SellerOnboardingController controller) {
     final isLoading = _isCurrentStepLoading(controller);
-    
+
     return Container(
       padding: const EdgeInsets.all(AppSpacing.m),
       decoration: BoxDecoration(
         color: AppColors.colorWhite,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: AppColors.colorBlack.withOpacity(0.05),
             blurRadius: 10,
             offset: const Offset(0, -2),
           ),
@@ -230,15 +230,15 @@ class SellerOnboardingScreen extends StatelessWidget {
 
   Future<void> _handleNextButton(SellerOnboardingController controller) async {
     if (controller.currentStep.value == 2) {
-      // On last step, submit product and complete onboarding
+
       final addProductController = Get.find<AddProductController>();
       final success = await addProductController.submitProduct();
-      
+
       if (success) {
         await controller.completeOnboarding();
       }
     } else {
-      // Move to next step
+
       await controller.nextStep();
     }
   }

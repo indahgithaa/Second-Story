@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:second_story/di/application_module.dart' as di;
 import 'package:second_story/routes/app_routes.dart';
+import 'package:second_story/styles/app_colors.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,7 +19,7 @@ class MyApp extends StatelessWidget {
       title: 'Second Story',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF7B92FF)),
+        colorScheme: ColorScheme.fromSeed(seedColor: AppColors.colorPrimary),
         useMaterial3: true,
       ),
       initialRoute: AppRoutes.splash,

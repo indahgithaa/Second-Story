@@ -24,7 +24,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        statusBarColor: AppColors.colorPrimary, 
+        statusBarColor: AppColors.colorPrimary,
         statusBarIconBrightness: Brightness.light,
       ),
       child: Scaffold(
@@ -55,7 +55,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     width: 120,
                     height: 120,
                   ),
-                   
+
                 ),
                 Padding(
                   padding: const EdgeInsets.all(AppSpacing.m),
@@ -74,7 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           SizedBox(width: AppSpacing.s),
                           Material(
-                            color: Colors.transparent,
+                            color: AppColors.colorTransparent,
                             child: InkWell(
                               onTap: () {},
                               child: const Icon(
@@ -86,7 +86,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           SizedBox(width: AppSpacing.s),
                           Material(
-                            color: Colors.transparent,
+                            color: AppColors.colorTransparent,
                             child: InkWell(
                               onTap: () {},
                               child: const Icon(
@@ -311,7 +311,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
+      statusBarColor: AppColors.colorTransparent,
       statusBarIconBrightness: Brightness.dark,
     ));
     super.dispose();

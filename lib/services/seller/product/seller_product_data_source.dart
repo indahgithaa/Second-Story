@@ -4,18 +4,18 @@ import '../model/seller_product_model.dart';
 import '../../book/model/book_model.dart';
 
 class SellerProductDataSource {
-  /// Get all products for a specific seller/store
+
   Future<Either<ErrorResponse, List<SellerProductModel>>> getSellerProducts({
     required String storeId,
     ProductStatus? status,
   }) async {
     try {
       await Future.delayed(const Duration(milliseconds: 800));
-      
+
       final now = DateTime.now();
-      
+
       final allProducts = [
-        // Aktif products
+
         SellerProductModel(
           book: BookModel(
             id: 'prod_001',
@@ -38,7 +38,7 @@ class SellerProductDataSource {
           favoriteCount: 0,
           productStatus: ProductStatus.active,
         ),
-        
+
         SellerProductModel(
           book: BookModel(
             id: 'prod_002',
@@ -61,7 +61,7 @@ class SellerProductDataSource {
           favoriteCount: 0,
           productStatus: ProductStatus.active,
         ),
-        
+
         SellerProductModel(
           book: BookModel(
             id: 'prod_003',
@@ -84,7 +84,7 @@ class SellerProductDataSource {
           favoriteCount: 8,
           productStatus: ProductStatus.active,
         ),
-        
+
         SellerProductModel(
           book: BookModel(
             id: 'prod_004',
@@ -107,7 +107,7 @@ class SellerProductDataSource {
           favoriteCount: 3,
           productStatus: ProductStatus.active,
         ),
-        
+
         SellerProductModel(
           book: BookModel(
             id: 'prod_005',
@@ -130,8 +130,8 @@ class SellerProductDataSource {
           favoriteCount: 12,
           productStatus: ProductStatus.active,
         ),
-        
-        // Reserved (stok habis tapi masih ada pembeli yang reserved)
+
+
         SellerProductModel(
           book: BookModel(
             id: 'prod_006',
@@ -154,8 +154,8 @@ class SellerProductDataSource {
           favoriteCount: 18,
           productStatus: ProductStatus.reserved,
         ),
-        
-        // Sedang Diperiksa (under review)
+
+
         SellerProductModel(
           book: BookModel(
             id: 'prod_007',
@@ -179,28 +179,28 @@ class SellerProductDataSource {
           productStatus: ProductStatus.underReview,
         ),
       ];
-      
-      // Filter by status if provided
+
+
       final filteredProducts = status != null
           ? allProducts.where((product) => product.productStatus == status).toList()
           : allProducts;
-      
+
       return Right(filteredProducts);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));
     }
   }
 
-  /// Get a specific product by ID
+
   Future<Either<ErrorResponse, SellerProductModel>> getSellerProductById({
     required String storeId,
     required String productId,
   }) async {
     try {
       await Future.delayed(const Duration(milliseconds: 500));
-      
+
       final productsResult = await getSellerProducts(storeId: storeId);
-      
+
       return productsResult.fold(
         (error) => Left(error),
         (products) {
@@ -220,40 +220,40 @@ class SellerProductDataSource {
     }
   }
 
-  /// Archive a product
+
   Future<Either<ErrorResponse, bool>> archiveProduct({
     required String storeId,
     required String productId,
   }) async {
     try {
       await Future.delayed(const Duration(milliseconds: 800));
-      
-      // TODO: Implement actual archive logic
-      // This would update the product status in the backend
-      
+
+
+
+
       return const Right(true);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));
     }
   }
 
-  /// Delete a product
+
   Future<Either<ErrorResponse, bool>> deleteProduct({
     required String storeId,
     required String productId,
   }) async {
     try {
       await Future.delayed(const Duration(milliseconds: 800));
-      
-      // TODO: Implement actual delete logic
-      
+
+
+
       return const Right(true);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));
     }
   }
 
-  /// Update product stock
+
   Future<Either<ErrorResponse, bool>> updateProductStock({
     required String storeId,
     required String productId,
@@ -261,16 +261,16 @@ class SellerProductDataSource {
   }) async {
     try {
       await Future.delayed(const Duration(milliseconds: 800));
-      
-      // TODO: Implement actual stock update logic
-      
+
+
+
       return const Right(true);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));
     }
   }
 
-  /// Toggle product active status
+
   Future<Either<ErrorResponse, bool>> toggleProductStatus({
     required String storeId,
     required String productId,
@@ -278,9 +278,9 @@ class SellerProductDataSource {
   }) async {
     try {
       await Future.delayed(const Duration(milliseconds: 800));
-      
-      // TODO: Implement actual toggle logic
-      
+
+
+
       return const Right(true);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));

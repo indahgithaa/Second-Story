@@ -20,18 +20,18 @@ class SellerBadge extends StatelessWidget {
 
   Color _getBadgeColor() {
     switch (verificationLevel) {
-      case 2: // Trusted Seller
-        return const Color(0xFF4CAF50);
-      case 1: // Verified
-        return const Color(0xFF2196F3);
-      default: // Unverified
+      case 2:
+        return AppColors.colorGreen;
+      case 1:
+        return AppColors.colorBlue;
+      default:
         return AppColors.colorGrey;
     }
   }
 
   String _getLabel() {
     if (label != null) return label!;
-    
+
     switch (verificationLevel) {
       case 2:
         return 'Trusted Seller';
@@ -56,7 +56,7 @@ class SellerBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final badgeColor = _getBadgeColor();
-    
+
     return Container(
       padding: padding,
       decoration: BoxDecoration(

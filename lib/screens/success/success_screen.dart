@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import '../../components/button/custom_primary_button.dart';
+import '../../styles/app_colors.dart';
 import '../../styles/app_sizes.dart';
 import '../../styles/text_styles.dart';
 
@@ -23,7 +24,7 @@ class SuccessScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
+        statusBarColor: AppColors.colorTransparent,
         statusBarIconBrightness: Brightness.light,
       ),
       child: Scaffold(
@@ -33,15 +34,15 @@ class SuccessScreen extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Color(0xFF9BA9FF),
-                Color(0xFF8599FF),
+                AppColors.colorPrimaryLight,
+                AppColors.colorPrimary,
               ],
             ),
           ),
           child: SafeArea(
             child: Column(
               children: [
-                // Header with back button
+
                 Padding(
                   padding: const EdgeInsets.all(AppSpacing.m),
                   child: Align(
@@ -49,25 +50,25 @@ class SuccessScreen extends StatelessWidget {
                     child: IconButton(
                       icon: const Icon(
                         Icons.arrow_back,
-                        color: Colors.white,
+                        color: AppColors.colorWhite,
                       ),
                       onPressed: () => Get.back(),
                     ),
                   ),
                 ),
-                
-                // Main content
+
+
                 Expanded(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      // Success icon
+
                       Container(
                         width: 200,
                         height: 200,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: const Color(0xFF7FD88F),
+                          color: AppColors.colorGreenLight,
                         ),
                         child: Center(
                           child: Container(
@@ -75,12 +76,12 @@ class SuccessScreen extends StatelessWidget {
                             height: 160,
                             decoration: const BoxDecoration(
                               shape: BoxShape.circle,
-                              color: Color(0xFF4CAF50),
+                              color: AppColors.colorGreen,
                             ),
                             child: const Icon(
                               Icons.check,
                               size: 100,
-                              color: Colors.white,
+                              color: AppColors.colorWhite,
                             ),
                           ),
                         ),
@@ -88,12 +89,12 @@ class SuccessScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                
-                // Bottom sheet
+
+
                 Container(
                   width: double.infinity,
                   decoration: const BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.colorWhite,
                     borderRadius: BorderRadius.only(
                       topLeft: Radius.circular(AppRadius.xl * 2),
                       topRight: Radius.circular(AppRadius.xl * 2),
@@ -108,17 +109,17 @@ class SuccessScreen extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const SizedBox(height: AppSpacing.l),
-                        
-                        // Title
+
+
                         Text(
                           title,
                           style: TextStyles.dark24Bold,
                           textAlign: TextAlign.center,
                         ),
-                        
+
                         const SizedBox(height: AppSpacing.l),
-                        
-                        // Description
+
+
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
                           child: Text(
@@ -127,15 +128,15 @@ class SuccessScreen extends StatelessWidget {
                             textAlign: TextAlign.center,
                           ),
                         ),
-                        
+
                         const SizedBox(height: AppSpacing.xxl),
-                        
-                        // Button
+
+
                         CustomButtonPrimary(
                           text: buttonText,
                           onPressed: onButtonPressed,
                         ),
-                        
+
                         const SizedBox(height: AppSpacing.l),
                       ],
                     ),

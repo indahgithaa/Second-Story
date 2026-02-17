@@ -7,10 +7,10 @@ class AddProductController extends GetxController {
   final SellerRepository sellerRepository = locator();
   final ImagePicker _imagePicker = ImagePicker();
 
-  // Form fields
+
   RxString productName = ''.obs;
-  RxString title = ''.obs; // For book title
-  RxString author = ''.obs; // For book author
+  RxString title = ''.obs;
+  RxString author = ''.obs;
   RxString description = ''.obs;
   RxString priceText = ''.obs;
   RxString stockText = ''.obs;
@@ -18,19 +18,19 @@ class AddProductController extends GetxController {
   RxString weight = ''.obs;
   RxList<XFile> productImages = <XFile>[].obs;
 
-  // Book-specific fields
+
   RxString selectedBookType = ''.obs;
   RxString selectedGenre = ''.obs;
   RxString selectedCondition = ''.obs;
   RxString selectedUsageDuration = ''.obs;
 
-  // Book Type options
+
   final List<String> bookTypes = [
     'Fiksi',
     'Non-Fiksi',
   ];
 
-  // Genre options
+
   final List<String> genres = [
     'Fiction',
     'Non-Fiction',
@@ -49,7 +49,7 @@ class AddProductController extends GetxController {
     'Young Adult',
   ];
 
-  // Condition options with values
+
   final List<Map<String, String>> conditions = [
     {'label': 'Seperti Baru', 'value': 'A'},
     {'label': 'Sangat Baik', 'value': 'B'},
@@ -57,7 +57,7 @@ class AddProductController extends GetxController {
     {'label': 'Perlu Perhatian', 'value': 'D'},
   ];
 
-  // Usage Duration options
+
   final List<Map<String, String>> usageDurations = [
     {'label': '< 1 bulan', 'value': '< 1 month'},
     {'label': '1-3 bulan', 'value': '1-3 months'},
@@ -66,15 +66,15 @@ class AddProductController extends GetxController {
     {'label': '> 1 tahun', 'value': '> 1 year'},
   ];
 
-  // UI States
+
   RxBool isLoading = false.obs;
   RxBool isUploadingImages = false.obs;
   RxString errorMessage = ''.obs;
 
-  // Store ID (can be set from onboarding controller)
+
   String? storeId;
 
-  // Categories
+
   final List<String> categories = [
     'Elektronik',
     'Fashion',
@@ -83,18 +83,18 @@ class AddProductController extends GetxController {
     'Lainnya',
   ];
 
-  // Constants
+
   static const int minImages = 4;
   static const int maxImages = 10;
 
-  // Validation
+
   bool get isFormValid {
-    // For book products, check title and author
+
     final hasValidName = title.value.isNotEmpty || productName.value.isNotEmpty;
     final hasAuthor = author.value.isNotEmpty;
     final hasCondition = selectedCondition.value.isNotEmpty;
     final hasUsageDuration = selectedUsageDuration.value.isNotEmpty;
-    
+
     return hasValidName &&
         hasAuthor &&
         hasCondition &&
@@ -125,7 +125,7 @@ class AddProductController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    // Try to get storeId from arguments if available
+
     if (Get.arguments != null && Get.arguments is String) {
       storeId = Get.arguments as String;
     }
@@ -198,7 +198,7 @@ class AddProductController extends GetxController {
       );
 
       if (images.isNotEmpty) {
-        // Calculate how many images can be added
+
         final availableSlots = maxImages - productImages.length;
         final imagesToAdd = images.take(availableSlots).toList();
 
@@ -252,14 +252,14 @@ class AddProductController extends GetxController {
     }
   }
 
-  // Alias methods for UI compatibility
+
   void addProductImage() => pickMultipleImages();
   void takeProductPhoto() => takeSinglePhoto();
   void removeProductImage(int index) => removeImage(index);
 
   Future<bool> submitProduct([String? providedStoreId]) async {
     final effectiveStoreId = providedStoreId ?? storeId;
-    
+
     if (effectiveStoreId == null) {
       errorMessage.value = 'Store ID tidak ditemukan';
       return false;
@@ -288,7 +288,7 @@ class AddProductController extends GetxController {
     errorMessage.value = '';
 
     try {
-      // Upload all images first
+
       List<String> imageUrls = [];
       isUploadingImages.value = true;
 
@@ -316,14 +316,14 @@ class AddProductController extends GetxController {
 
       isUploadingImages.value = false;
 
-      // Submit product
+
       final productTitle = title.value.isNotEmpty ? title.value : productName.value;
       final result = await sellerRepository.addProduct(
         storeId: effectiveStoreId,
         productName: productTitle,
         description: description.value,
         price: priceValue,
-        stock: 1, // Default stock for books
+        stock: 1,
         category: selectedGenre.value.isNotEmpty ? selectedGenre.value : 'Buku',
         imageUrls: imageUrls,
       );

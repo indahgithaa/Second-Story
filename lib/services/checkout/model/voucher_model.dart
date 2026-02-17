@@ -37,8 +37,8 @@ class VoucherModel {
       description: json['description'] as String,
       discountType: json['discount_type'] as String,
       discountValue: (json['discount_value'] as num).toDouble(),
-      maxDiscount: json['max_discount'] != null 
-          ? (json['max_discount'] as num).toDouble() 
+      maxDiscount: json['max_discount'] != null
+          ? (json['max_discount'] as num).toDouble()
           : null,
       minPurchase: (json['min_purchase'] as num).toDouble(),
       validFrom: DateTime.parse(json['valid_from'] as String),

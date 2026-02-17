@@ -5,18 +5,18 @@ import '../../services/seller/seller_repository.dart';
 class SellerVerificationController extends GetxController {
   final SellerRepository sellerRepository = locator();
 
-  // Form fields
+
   RxString fullName = ''.obs;
   RxString birthDate = ''.obs;
   RxString email = ''.obs;
   RxString phoneNumber = ''.obs;
   RxBool agreedToTerms = false.obs;
 
-  // UI States
+
   RxBool isLoading = false.obs;
   RxString errorMessage = ''.obs;
 
-  // Validation
+
   bool get isFormValid {
     return fullName.value.isNotEmpty &&
         birthDate.value.isNotEmpty &&
@@ -35,7 +35,7 @@ class SellerVerificationController extends GetxController {
   }
 
   void updateBirthDate(DateTime date) {
-    // Format: dd/MM/yyyy
+
     final day = date.day.toString().padLeft(2, '0');
     final month = date.month.toString().padLeft(2, '0');
     final year = date.year.toString();
@@ -82,7 +82,7 @@ class SellerVerificationController extends GetxController {
     errorMessage.value = '';
 
     try {
-      // Submit verification
+
       final result = await sellerRepository.submitVerification(
         userId: userId,
         businessType: 'perorangan',
@@ -100,7 +100,7 @@ class SellerVerificationController extends GetxController {
           return false;
         },
         (verification) {
-          // Reset form on success
+
           Get.snackbar(
             'Berhasil',
             'Data diri berhasil disimpan',

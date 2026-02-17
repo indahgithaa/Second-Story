@@ -8,17 +8,17 @@ class StoreInfoController extends GetxController {
   final SellerRepository sellerRepository = locator();
   final CheckoutRepository checkoutRepository = locator();
 
-  // Form fields
+
   RxString storeName = ''.obs;
   Rx<ShippingAddressModel?> selectedAddress = Rx<ShippingAddressModel?>(null);
   RxList<String> selectedShippingServices = <String>[].obs;
 
-  // Store ID created
+
   String? createdStoreId;
   RxBool hasExistingStore = false.obs;
   String? userId;
 
-  // UI States
+
   RxBool isLoading = false.obs;
   RxString errorMessage = ''.obs;
   RxList<ShippingAddressModel> availableAddresses = <ShippingAddressModel>[].obs;
@@ -33,25 +33,25 @@ class StoreInfoController extends GetxController {
   Future<void> checkExistingStore(String userId) async {
     this.userId = userId;
     final result = await sellerRepository.getStoreByUserId(userId);
-    
+
     result.fold(
       (failure) {
-        // No existing store, which is fine
+
         hasExistingStore.value = false;
       },
       (store) {
         if (store != null) {
           hasExistingStore.value = true;
           createdStoreId = store.id;
-          // Pre-fill form with existing store data
+
           storeName.value = store.storeName;
-          // Note: email and phone are now in step 1
+
         }
       },
     );
   }
 
-  // Validation
+
   bool get isFormValid {
     return storeName.value.isNotEmpty &&
         selectedAddress.value != null &&
@@ -76,9 +76,9 @@ class StoreInfoController extends GetxController {
 
   Future<void> loadAddresses() async {
     isLoadingAddresses.value = true;
-    
+
     final result = await checkoutRepository.getShippingAddresses();
-    
+
     result.fold(
       (failure) {
         print('Error loading addresses: ${failure.message}');
@@ -86,15 +86,15 @@ class StoreInfoController extends GetxController {
       },
       (addresses) {
         availableAddresses.assignAll(addresses);
-        
-        // Auto-select default address only if no address is selected yet
+
+
         if (selectedAddress.value == null) {
           final defaultAddress = addresses.firstWhereOrNull((addr) => addr.isDefault);
           if (defaultAddress != null) {
             selectedAddress.value = defaultAddress;
           }
         }
-        
+
         isLoadingAddresses.value = false;
       },
     );
@@ -154,8 +154,8 @@ class StoreInfoController extends GetxController {
   }
 
   void navigateToAddAddress() {
-    // Navigate to address management screen
-    // This will use the same address screen as checkout
+
+
     Get.toNamed('/address/add');
   }
 

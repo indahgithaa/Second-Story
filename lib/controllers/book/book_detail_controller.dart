@@ -5,7 +5,7 @@ import '../../services/book/model/book_model.dart';
 
 class BookDetailController extends GetxController {
   final BookRepository _bookRepository = locator<BookRepository>();
-  
+
   final RxBool isLoading = true.obs;
   final RxBool isAddingToWishlist = false.obs;
   final RxBool isInWishlist = false.obs;
@@ -25,9 +25,9 @@ class BookDetailController extends GetxController {
   Future<void> loadBookDetail(String bookId) async {
     isLoading.value = true;
     errorMessage.value = '';
-    
+
     final result = await _bookRepository.getBookById(bookId);
-    
+
     result.fold(
       (error) {
         errorMessage.value = error.message;
@@ -43,16 +43,16 @@ class BookDetailController extends GetxController {
 
   Future<void> checkWishlistStatus(String bookId) async {
     await Future.delayed(const Duration(milliseconds: 300));
-    isInWishlist.value = false; // dummy
+    isInWishlist.value = false;
   }
 
   Future<void> toggleWishlist() async {
     if (book.value == null) return;
-    
+
     isAddingToWishlist.value = true;
-    
+
     await Future.delayed(const Duration(milliseconds: 500));
-    
+
     isInWishlist.value = !isInWishlist.value;
     isAddingToWishlist.value = false;
   }
@@ -69,19 +69,19 @@ class BookDetailController extends GetxController {
 
   void openChat() {
     if (book.value == null) return;
-    
+
     print('Open chat with seller: ${book.value!.sellerId}');
   }
 
   void buyNow() {
     if (book.value == null) return;
-    
+
     Get.toNamed('/checkout', arguments: book.value);
   }
 
   void shareBook() {
     if (book.value == null) return;
-    
+
     print('Share book: ${book.value!.id}');
   }
 }

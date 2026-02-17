@@ -1,7 +1,7 @@
 import '../services/checkout/model/voucher_model.dart';
 
 class PaymentCalculationUtil {
-  // Calculate subtotal from items
+
   static double calculateSubtotal(List<Map<String, dynamic>> items) {
     return items.fold(0.0, (sum, item) {
       final price = (item['price'] as num?)?.toDouble() ?? 0.0;
@@ -10,7 +10,7 @@ class PaymentCalculationUtil {
     });
   }
 
-  // Calculate shipping cost
+
   static double calculateShippingCost(double baseShippingCost, {VoucherModel? voucher, double? subtotal}) {
     if (voucher != null && voucher.discountType == 'shipping') {
       if (subtotal != null && subtotal >= voucher.minPurchase) {
@@ -23,10 +23,10 @@ class PaymentCalculationUtil {
     return baseShippingCost;
   }
 
-  // Calculate discount from voucher
+
   static double calculateDiscount(double subtotal, VoucherModel? voucher) {
     if (voucher == null) return 0.0;
-    
+
     if (subtotal < voucher.minPurchase) return 0.0;
 
     double discount = 0.0;
@@ -42,14 +42,14 @@ class PaymentCalculationUtil {
     return discount;
   }
 
-  // Calculate service fee (biaya layanan)
+
   static double calculateServiceFee(double subtotal) {
-    // Usually 1-2% of subtotal or fixed amount
-    // For simplicity, using fixed Rp1.000
+
+
     return 1000.0;
   }
 
-  // Calculate total payment
+
   static double calculateTotal({
     required double subtotal,
     required double shippingCost,
@@ -59,7 +59,7 @@ class PaymentCalculationUtil {
     return subtotal + shippingCost + serviceFee - discount;
   }
 
-  // Comprehensive calculation
+
   static Map<String, double> calculatePaymentBreakdown({
     required List<Map<String, dynamic>> items,
     required double shippingCost,
@@ -67,7 +67,7 @@ class PaymentCalculationUtil {
   }) {
     final subtotal = calculateSubtotal(items);
     final serviceFee = calculateServiceFee(subtotal);
-    
+
     double discount = 0.0;
     double finalShippingCost = shippingCost;
 

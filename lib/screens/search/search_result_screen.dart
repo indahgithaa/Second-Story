@@ -33,7 +33,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
+        statusBarColor: AppColors.colorTransparent,
         statusBarIconBrightness: Brightness.dark,
       ),
       child: Scaffold(
@@ -59,7 +59,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
         color: AppColors.colorWhite,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: AppColors.colorBlack.withOpacity(0.05),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
@@ -94,7 +94,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
           const SizedBox(width: AppSpacing.m),
           InkWell(
             onTap: () {
-               _showSortBottomSheet(); //tapi belum diimplementasi sortingnya
+               _showSortBottomSheet();
             },
             child: const Icon(
               Icons.swap_vert,

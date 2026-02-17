@@ -12,11 +12,11 @@ class HomeController extends GetxController {
   RxList<CarouselModel> carouselList = <CarouselModel>[].obs;
   RxList<BookModel> bookList = <BookModel>[].obs;
   RxList<String> genreList = <String>[].obs;
-  
+
   final Rx<String?> selectedGenre = Rx<String?>(null);
   RxBool isLoadingCarousels = false.obs;
   RxBool isLoadingBooks = false.obs;
-  
+
   final RxInt currentCarouselPage = 0.obs;
   final PageController pageController = PageController();
 

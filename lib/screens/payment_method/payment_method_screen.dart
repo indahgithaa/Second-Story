@@ -19,13 +19,13 @@ class PaymentMethodScreen extends StatelessWidget {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
+        statusBarColor: AppColors.colorTransparent,
         statusBarIconBrightness: Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.colorWhite,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.colorWhite,
           elevation: 0,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back, color: AppColors.colorPrimary),
@@ -37,18 +37,18 @@ class PaymentMethodScreen extends StatelessWidget {
         body: Obx(() {
           final selectedMethod = checkoutController.selectedPaymentMethod.value;
           final allMethods = checkoutController.paymentMethods;
-          
+
           PaymentMethodModel? saldo;
           PaymentMethodModel? qris;
           PaymentMethodModel? cod;
-          
+
           for (var method in allMethods) {
             final name = method.name.toLowerCase();
             if (name == 'saldo') saldo = method;
             else if (name == 'qris') qris = method;
             else if (name == 'cod') cod = method;
           }
-          
+
           return SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpacing.m),
             child: Column(
@@ -62,7 +62,7 @@ class PaymentMethodScreen extends StatelessWidget {
                     isSelected: selectedMethod?.id == saldo.id,
                   ),
                 if (saldo != null) const SizedBox(height: AppSpacing.m),
-                
+
                 if (qris != null)
                   _buildPaymentMethodCard(
                     controller: checkoutController,
@@ -71,7 +71,7 @@ class PaymentMethodScreen extends StatelessWidget {
                     isSelected: selectedMethod?.id == qris.id,
                   ),
                 if (qris != null) const SizedBox(height: AppSpacing.m),
-                
+
                 if (cod != null)
                   _buildPaymentMethodCard(
                     controller: checkoutController,
@@ -80,7 +80,7 @@ class PaymentMethodScreen extends StatelessWidget {
                     isSelected: selectedMethod?.id == cod.id,
                   ),
                 if (cod != null) const SizedBox(height: AppSpacing.m),
-                
+
                 _buildTransferBankSection(
                   paymentController,
                   checkoutController,
@@ -101,7 +101,7 @@ class PaymentMethodScreen extends StatelessWidget {
     required bool isSelected,
   }) {
     if (method.id.isEmpty) return const SizedBox.shrink();
-    
+
     return InkWell(
       onTap: () {
         controller.selectPaymentMethod(method);
@@ -122,7 +122,7 @@ class PaymentMethodScreen extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.colorWhite,
                 borderRadius: BorderRadius.circular(AppRadius.small),
               ),
               child: icon,
@@ -167,7 +167,7 @@ class PaymentMethodScreen extends StatelessWidget {
     PaymentMethodModel? selectedMethod,
   ) {
     final isBankSelected = selectedMethod?.type.toLowerCase() == 'bank_transfer';
-    
+
     return Obx(() {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -251,7 +251,7 @@ class PaymentMethodScreen extends StatelessWidget {
       type: 'bank_transfer',
       iconUrl: '',
     );
-    
+
     return InkWell(
       onTap: () {
         controller.selectPaymentMethod(bankMethod);
@@ -273,7 +273,7 @@ class PaymentMethodScreen extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.colorWhite,
                 borderRadius: BorderRadius.circular(AppRadius.small),
               ),
               child: icon,
@@ -335,39 +335,39 @@ class PaymentMethodScreen extends StatelessWidget {
     } else if (methodName.toLowerCase() == 'cod') {
       return Container(
         decoration: BoxDecoration(
-          color: Colors.orange.withOpacity(0.1),
+          color: AppColors.colorOrange.withOpacity(0.1),
           borderRadius: BorderRadius.circular(AppRadius.small),
         ),
         padding: const EdgeInsets.all(6),
         child: const Icon(
           Icons.local_shipping,
-          color: Colors.orange,
+          color: AppColors.colorOrange,
           size: 24,
         ),
       );
     } else if (methodName.toLowerCase() == 'bni') {
       return Container(
         decoration: BoxDecoration(
-          color: Colors.orange.withOpacity(0.1),
+          color: AppColors.colorOrange.withOpacity(0.1),
           borderRadius: BorderRadius.circular(AppRadius.small),
         ),
         padding: const EdgeInsets.all(6),
         child: const Icon(
           Icons.account_balance,
-          color: Colors.orange,
+          color: AppColors.colorOrange,
           size: 24,
         ),
       );
     } else if (methodName.toLowerCase() == 'bca') {
       return Container(
         decoration: BoxDecoration(
-          color: Colors.blue.withOpacity(0.1),
+          color: AppColors.colorBlue.withOpacity(0.1),
           borderRadius: BorderRadius.circular(AppRadius.small),
         ),
         padding: const EdgeInsets.all(6),
         child: const Icon(
           Icons.account_balance,
-          color: Colors.blue,
+          color: AppColors.colorBlue,
           size: 24,
         ),
       );

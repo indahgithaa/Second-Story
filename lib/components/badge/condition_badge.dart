@@ -37,7 +37,7 @@ class ConditionBadge extends StatelessWidget {
 
   String _getLabel() {
     if (label != null) return label!;
-    
+
     switch (conditionLevel) {
       case 'A':
         return 'Like New';
@@ -55,7 +55,7 @@ class ConditionBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final conditionColor = getConditionColor(conditionLevel);
-    
+
     return Container(
       padding: padding,
       decoration: BoxDecoration(
@@ -67,7 +67,7 @@ class ConditionBadge extends StatelessWidget {
         _getLabel(),
         style: TextStyle(
           fontSize: fontSize,
-          color: showBorder ? conditionColor : Colors.white,
+          color: showBorder ? conditionColor : AppColors.colorWhite,
           fontWeight: FontWeight.w600,
           fontFamily: 'Plus Jakarta Sans',
         ),

@@ -17,7 +17,7 @@ class SellerVerificationStep extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Full Name Input
+
           _buildSectionLabel('Nama Lengkap', required: true),
           const SizedBox(height: 10),
           Obx(() => TextField(
@@ -46,7 +46,7 @@ class SellerVerificationStep extends StatelessWidget {
 
           const SizedBox(height: 10),
 
-          // Birth Date Input
+
           _buildSectionLabel('Tanggal Lahir', required: true),
           const SizedBox(height: 10),
           Obx(() => InkWell(
@@ -69,8 +69,8 @@ class SellerVerificationStep extends StatelessWidget {
                 suffixIcon: const Icon(Icons.calendar_today, color: AppColors.colorGrey),
               ),
               child: Text(
-                controller.birthDate.value.isEmpty 
-                    ? 'Pilih Tanggal Lahir' 
+                controller.birthDate.value.isEmpty
+                    ? 'Pilih Tanggal Lahir'
                     : controller.birthDate.value,
                 style: controller.birthDate.value.isEmpty
                     ? TextStyles.lightGrey14Regular
@@ -81,7 +81,7 @@ class SellerVerificationStep extends StatelessWidget {
 
           const SizedBox(height: 10),
 
-          // Email Input
+
           _buildSectionLabel('Email', required: true),
           const SizedBox(height: 10),
           TextField(
@@ -107,7 +107,7 @@ class SellerVerificationStep extends StatelessWidget {
 
           const SizedBox(height: 10),
 
-          // Phone Number Input
+
           _buildSectionLabel('No. HP', required: true),
           const SizedBox(height: 10),
           TextField(
@@ -133,7 +133,7 @@ class SellerVerificationStep extends StatelessWidget {
 
           const SizedBox(height: 10),
 
-          // Terms & Conditions Agreement
+
           Obx(() => Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -170,7 +170,7 @@ class SellerVerificationStep extends StatelessWidget {
 
           const SizedBox(height: AppSpacing.m),
 
-          // Info Text
+
           Container(
             padding: const EdgeInsets.all(AppSpacing.m),
             decoration: BoxDecoration(
@@ -188,25 +188,25 @@ class SellerVerificationStep extends StatelessWidget {
 
           const SizedBox(height: AppSpacing.m),
 
-          // Error Message
+
           Obx(() {
             if (controller.errorMessage.value.isNotEmpty) {
               return Container(
                 padding: const EdgeInsets.all(AppSpacing.m),
                 decoration: BoxDecoration(
-                  color: Colors.red.shade50,
+                  color: AppColors.colorRedShade50,
                   borderRadius: BorderRadius.circular(AppRadius.medium),
-                  border: Border.all(color: Colors.red.shade200),
+                  border: Border.all(color: AppColors.colorRedShade200),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.error_outline, color: Colors.red.shade700, size: 20),
+                    Icon(Icons.error_outline, color: AppColors.colorRedShade700, size: 20),
                     const SizedBox(width: AppSpacing.s),
                     Expanded(
                       child: Text(
                         controller.errorMessage.value,
                         style: TextStyles.dark12Regular.copyWith(
-                          color: Colors.red.shade700,
+                          color: AppColors.colorRedShade700,
                         ),
                       ),
                     ),
@@ -231,7 +231,7 @@ class SellerVerificationStep extends StatelessWidget {
             TextSpan(
               text: ' *',
               style: TextStyles.dark14Semibold.copyWith(
-                color: Colors.red,
+                color: AppColors.colorRed,
               ),
             ),
         ],

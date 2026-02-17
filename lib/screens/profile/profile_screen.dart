@@ -7,7 +7,7 @@ import '../../controllers/profile/profile_controller.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/app_sizes.dart';
 import '../../styles/text_styles.dart';
-// import '../../utils/formatter_util.dart';
+
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -159,25 +159,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   color: AppColors.colorGrey,
                                 ),
                         ),
-                        // Positioned(
-                        //   bottom: 0,
-                        //   right: 0,
-                        //   child: GestureDetector(
-                        //     onTap: () => profileController.navigateToEditProfile(),
-                        //     child: Container(
-                        //       padding: const EdgeInsets.all(6),
-                        //       decoration: const BoxDecoration(
-                        //         color: AppColors.colorSecondary,
-                        //         shape: BoxShape.circle,
-                        //       ),
-                        //       child: const Icon(
-                        //         Icons.edit,
-                        //         size: 16,
-                        //         color: AppColors.colorWhite,
-                        //       ),
-                        //     ),
-                        //   ),
-                        // ),
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
                       ],
                     ),
                     const SizedBox(width: AppSpacing.m),
@@ -188,7 +188,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ElevatedButton(
                             onPressed: () => Get.toNamed(AppRoutes.login),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.transparent,
+                              backgroundColor: AppColors.colorTransparent,
                               elevation: 0,
                               side: BorderSide(color: AppColors.colorWhite),
                               shape: RoundedRectangleBorder(
@@ -275,14 +275,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               'Masuk untuk melihat saldo',
                               style: TextStyles.coolGrey12Regular,
                           ),
-                          // Obx(() {
-                          // final balance = profileController.userBalance.value;
-                          //   return Text(
-                          //     'Masuk untuk melihat saldo',
-                          // FormatterUtil.formatPrice(balance),
-                          //     style: TextStyles.coolGrey12Regular,
-                          //   );
-                          // }),
+
+
+
+
+
+
+
+
                         ],
                       ),
                     ),
@@ -459,7 +459,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void dispose() {
     SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
+      statusBarColor: AppColors.colorTransparent,
       statusBarIconBrightness: Brightness.dark,
     ));
     super.dispose();

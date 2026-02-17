@@ -58,7 +58,7 @@ class _CustomPasswordFieldState extends State<CustomPasswordField> {
             ),
             suffixIconColor: AppColors.colorLightGrey,
             filled: true,
-            fillColor: Colors.white,
+            fillColor: AppColors.colorWhite,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,
               vertical: 16,
@@ -87,14 +87,14 @@ class _CustomPasswordFieldState extends State<CustomPasswordField> {
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
               borderSide: const BorderSide(
-                color: Colors.red,
+                color: AppColors.colorRed,
                 width: 1,
               ),
             ),
             focusedErrorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
               borderSide: const BorderSide(
-                color: Colors.red,
+                color: AppColors.colorRed,
                 width: 2,
               ),
             ),

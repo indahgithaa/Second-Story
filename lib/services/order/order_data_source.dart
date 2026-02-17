@@ -14,9 +14,9 @@ class OrderDataSource {
 
       final now = DateTime.now();
 
-      // Dummy data dari berbagai toko
+
       final allOrders = [
-        // Order 1 - Completed
+
         OrderModel(
           id: 'order1',
           userId: userId ?? 'user1',
@@ -70,7 +70,7 @@ class OrderDataSource {
           trackingNumber: 'JNE123456789',
         ),
 
-        // Order 2 - Shipped
+
         OrderModel(
           id: 'order2',
           userId: userId ?? 'user1',
@@ -123,7 +123,7 @@ class OrderDataSource {
           trackingNumber: 'SICEPAT987654321',
         ),
 
-        // Order 3 - Packing
+
         OrderModel(
           id: 'order3',
           userId: userId ?? 'user1',
@@ -162,7 +162,7 @@ class OrderDataSource {
           updatedAt: now.subtract(const Duration(hours: 6)),
         ),
 
-        // Order 4 - Pending
+
         OrderModel(
           id: 'order4',
           userId: userId ?? 'user1',
@@ -201,7 +201,7 @@ class OrderDataSource {
           updatedAt: now.subtract(const Duration(hours: 12)),
         ),
 
-        // Order 5 - Unpaid
+
         OrderModel(
           id: 'order5',
           userId: userId ?? 'user1',
@@ -240,7 +240,7 @@ class OrderDataSource {
           updatedAt: now.subtract(const Duration(hours: 2)),
         ),
 
-        // Order 6 - Cancelled
+
         OrderModel(
           id: 'order6',
           userId: userId ?? 'user1',
@@ -281,13 +281,13 @@ class OrderDataSource {
         ),
       ];
 
-      // Filter by status if provided
+
       List<OrderModel> filteredOrders = allOrders;
       if (status != null) {
         filteredOrders = allOrders.where((order) => order.status == status).toList();
       }
 
-      // Sort by created date (newest first)
+
       filteredOrders.sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
       return Right(filteredOrders);

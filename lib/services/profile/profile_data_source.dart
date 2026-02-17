@@ -3,11 +3,11 @@ import '../lib/model/error_response.dart';
 import 'model/user_model.dart';
 
 class ProfileDataSource {
-  //dummy current user
+
   Future<Either<ErrorResponse, UserModel>> getCurrentUser() async {
     try {
       await Future.delayed(const Duration(milliseconds: 500));
-      
+
       final now = DateTime.now();
       final user = UserModel(
         id: 'user123',
@@ -27,7 +27,7 @@ class ProfileDataSource {
         balance: 30000,
         profileImageUrl: null,
       );
-      
+
       return Right(user);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));
@@ -41,7 +41,7 @@ class ProfileDataSource {
   }) async {
     try {
       await Future.delayed(const Duration(milliseconds: 800));
-      
+
       final currentUser = await getCurrentUser();
       return currentUser.fold(
         (error) => Left(error),
@@ -63,7 +63,7 @@ class ProfileDataSource {
   Future<Either<ErrorResponse, double>> getUserBalance() async {
     try {
       await Future.delayed(const Duration(milliseconds: 300));
-      
+
       return const Right(30000);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));
@@ -73,7 +73,7 @@ class ProfileDataSource {
   Future<Either<ErrorResponse, int>> getFavoriteCount() async {
     try {
       await Future.delayed(const Duration(milliseconds: 300));
-      
+
       return const Right(5);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));
@@ -83,7 +83,7 @@ class ProfileDataSource {
   Future<Either<ErrorResponse, int>> getReviewsCount() async {
     try {
       await Future.delayed(const Duration(milliseconds: 300));
-      
+
       return const Right(3);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));

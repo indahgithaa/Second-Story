@@ -49,7 +49,7 @@ class VoucherController extends GetxController {
     try {
       final result = await _checkoutRepository.validateVoucherCode(code);
       VoucherModel? validatedVoucher;
-      
+
       result.fold(
         (error) {
           errorMessage.value = error.message;
@@ -66,7 +66,7 @@ class VoucherController extends GetxController {
           Get.back(result: voucher);
         },
       );
-      
+
       return validatedVoucher;
     } catch (e) {
       errorMessage.value = 'Terjadi kesalahan: $e';

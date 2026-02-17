@@ -30,8 +30,8 @@ class AppRoutes {
   static const String checkout = "/checkout";
   static const String shippingOptions = "/shipping-options";
   static const String orders = "/orders";
-  
-  // Seller routes
+
+
   static const String sellerOnboarding = "/seller/onboarding";
   static const String sellerDashboard = "/seller/dashboard";
   static const String sellerOrders = "/seller/orders";

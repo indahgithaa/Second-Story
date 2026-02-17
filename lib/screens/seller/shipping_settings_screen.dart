@@ -15,7 +15,7 @@ class ShippingSettingsScreen extends StatelessWidget {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
+        statusBarColor: AppColors.colorTransparent,
         statusBarIconBrightness: Brightness.dark,
       ),
       child: Scaffold(
@@ -40,23 +40,23 @@ class ShippingSettingsScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Info Banner
+
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.m),
                   decoration: BoxDecoration(
-                    color: Colors.orange.shade50,
+                    color: AppColors.colorOrangeShade50,
                     borderRadius: BorderRadius.circular(AppRadius.medium),
-                    border: Border.all(color: Colors.orange.shade200),
+                    border: Border.all(color: AppColors.colorOrangeShade200),
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.info_outline, color: Colors.orange.shade700),
+                      Icon(Icons.info_outline, color: AppColors.colorOrangeShade700),
                       const SizedBox(width: AppSpacing.s),
                       Expanded(
                         child: Text(
                           'Cek pengaturan jasa kirim tokomu di halaman ini.',
                           style: TextStyles.dark12Regular.copyWith(
-                            color: Colors.orange.shade900,
+                            color: AppColors.colorOrangeShade900,
                           ),
                         ),
                       ),
@@ -66,7 +66,7 @@ class ShippingSettingsScreen extends StatelessWidget {
 
                 const SizedBox(height: AppSpacing.l),
 
-                // Regular Services Header
+
                 Text('Reguler (Cashless)', style: TextStyles.dark14Semibold),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
@@ -74,11 +74,11 @@ class ShippingSettingsScreen extends StatelessWidget {
                   style: TextStyles.grey12Regular,
                 ),
                 const SizedBox(height: AppSpacing.m),
-                
-                // Regular Services List
+
+
                 ...controller.regularServices.map((service) => _buildServiceItem(controller, service)),
 
-                // Cargo Services Section
+
                 if (controller.cargoServices.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.l),
                   Text('Hemat Kargo', style: TextStyles.dark14Semibold),
@@ -116,7 +116,7 @@ class ShippingSettingsScreen extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Icon with info indicator
+
             Container(
               width: 40,
               height: 40,
@@ -131,8 +131,8 @@ class ShippingSettingsScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.m),
-            
-            // Service info
+
+
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -159,13 +159,13 @@ class ShippingSettingsScreen extends StatelessWidget {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.red.shade50,
+                            color: AppColors.colorRedShade50,
                             borderRadius: BorderRadius.circular(AppRadius.small),
                           ),
                           child: Text(
                             'COD',
                             style: TextStyles.dark10Regular.copyWith(
-                              color: Colors.red,
+                              color: AppColors.colorRed,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -183,10 +183,10 @@ class ShippingSettingsScreen extends StatelessWidget {
                 ],
               ),
             ),
-            
+
             const SizedBox(width: AppSpacing.s),
-            
-            // Toggle switch
+
+
             Switch(
               value: isEnabled,
               onChanged: controller.isSaving.value

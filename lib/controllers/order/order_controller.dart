@@ -6,7 +6,7 @@ import '../../services/order/model/order_model.dart';
 class OrderController extends GetxController {
   final OrderRepository _orderRepository = locator<OrderRepository>();
 
-  // Observable state
+
   final RxList<OrderModel> orders = <OrderModel>[].obs;
   final RxList<OrderModel> filteredOrders = <OrderModel>[].obs;
   final RxBool isLoading = false.obs;
@@ -52,18 +52,18 @@ class OrderController extends GetxController {
   void applyFilters() {
     var result = orders.toList();
 
-    // Filter by status
+
     if (selectedStatus.value != null) {
       result = result.where((order) => order.status == selectedStatus.value).toList();
     }
 
-    // Filter by search query
+
     if (searchQuery.value.isNotEmpty) {
       result = result.where((order) {
         final bookTitle = order.item.book.title.toLowerCase();
         final sellerName = (order.sellerName ?? '').toLowerCase();
         final orderId = order.id.toLowerCase();
-        
+
         return bookTitle.contains(searchQuery.value) ||
                sellerName.contains(searchQuery.value) ||
                orderId.contains(searchQuery.value);

@@ -7,7 +7,7 @@ import 'model/add_product_model.dart';
 import 'model/store_shipping_setting_model.dart';
 
 class SellerDataSource {
-  // In-memory cache
+
   final Map<String, SellerVerificationModel> _verifications = {};
   final Map<String, StoreModel> _stores = {};
   final Map<String, List<AddProductModel>> _storeProducts = {};
@@ -39,7 +39,7 @@ class SellerDataSource {
 
       _verifications[userId] = verification;
 
-      // Simulate instant approval for demo purposes
+
       await Future.delayed(const Duration(milliseconds: 500));
       final approvedVerification = verification.copyWith(
         verificationStatus: 'approved',
@@ -63,7 +63,7 @@ class SellerDataSource {
     try {
       await Future.delayed(const Duration(milliseconds: 1200));
 
-      // Check if verification is approved
+
       final verification = _verifications[userId];
       if (verification == null || verification.verificationStatus != 'approved') {
         return Left(ErrorResponse(
@@ -72,16 +72,16 @@ class SellerDataSource {
         ));
       }
 
-      // Check if user already has a store
+
       StoreModel? existingStore;
       try {
         existingStore = _stores.values.firstWhere((store) => store.userId == userId);
       } catch (e) {
         existingStore = null;
       }
-      
+
       if (existingStore != null) {
-        // Update existing store instead of creating new one
+
         final updatedStore = existingStore.copyWith(
           storeName: storeName,
           email: email,
@@ -89,9 +89,9 @@ class SellerDataSource {
           storeAddressId: storeAddressId,
           updatedAt: DateTime.now(),
         );
-        
+
         _stores[existingStore.id!] = updatedStore;
-        
+
         return Right(updatedStore);
       }
 
@@ -141,7 +141,7 @@ class SellerDataSource {
       } catch (e) {
         store = null;
       }
-      
+
       return Right(store);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));
@@ -152,7 +152,7 @@ class SellerDataSource {
     try {
       await Future.delayed(const Duration(milliseconds: 800));
 
-      // Return 11 shipping services as specified
+
       final services = [
         ShippingServiceModel(
           id: 'jne_reg',
@@ -248,7 +248,7 @@ class SellerDataSource {
         return Left(ErrorResponse(code: 404, message: 'Toko tidak ditemukan'));
       }
 
-      // Get settings for this store
+
       final settings = _shippingSettings.values
           .where((setting) => setting.storeId == storeId)
           .toList();
@@ -275,7 +275,7 @@ class SellerDataSource {
       final now = DateTime.now();
       final settingKey = '${storeId}_$shippingServiceId';
 
-      // Check if setting exists
+
       final existingSetting = _shippingSettings[settingKey];
 
       final setting = existingSetting?.copyWith(
@@ -311,22 +311,22 @@ class SellerDataSource {
     try {
       await Future.delayed(const Duration(milliseconds: 2000));
 
-      // Check if store exists, if not find by any store ID in cache
+
       var store = _stores[storeId];
       if (store == null) {
-        // Try to find any store for debugging
+
         if (_stores.isEmpty) {
           return Left(ErrorResponse(code: 404, message: 'Belum ada toko. Silakan buat toko terlebih dahulu.'));
         }
-        // If storeId is invalid but stores exist, use the first store as fallback
+
         store = _stores.values.first;
         print('Warning: Using fallback store ${store.id} instead of requested $storeId');
       }
 
       final now = DateTime.now();
-      // Use actual store ID from the found/created store
+
       final actualStoreId = store.id!;
-      
+
       final product = AddProductModel(
         id: 'product_${now.millisecondsSinceEpoch}',
         storeId: actualStoreId,
@@ -365,7 +365,7 @@ class SellerDataSource {
     try {
       await Future.delayed(const Duration(milliseconds: 1500));
 
-      // Simulate image upload and return a URL
+
       final imageUrl = 'https://example.com/images/${DateTime.now().millisecondsSinceEpoch}_${imageFile.name}';
       _uploadedImages[imageFile.path] = imageUrl;
 

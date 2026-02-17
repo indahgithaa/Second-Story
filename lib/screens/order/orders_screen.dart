@@ -17,16 +17,16 @@ class OrdersScreen extends StatelessWidget {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.white,
+        statusBarColor: AppColors.colorWhite,
         statusBarIconBrightness: Brightness.dark,
       ),
       child: Scaffold(
         backgroundColor: AppColors.colorBackground,
         appBar: AppBar(
-          backgroundColor: Colors.white,
-          surfaceTintColor: Colors.white,
+          backgroundColor: AppColors.colorWhite,
+          surfaceTintColor: AppColors.colorWhite,
           scrolledUnderElevation: 0,
-          shadowColor: Colors.transparent,
+          shadowColor: AppColors.colorTransparent,
           elevation: 0,
           automaticallyImplyLeading: false,
           toolbarHeight: 56,
@@ -73,7 +73,7 @@ class OrdersScreen extends StatelessWidget {
                     color: AppColors.colorPrimary,
                   ),
                   onPressed: () {
-                    // Show options menu
+
                   },
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
@@ -188,10 +188,10 @@ class OrdersScreen extends StatelessWidget {
           final filter = filters[index];
           final status = filter['status'] as OrderStatus?;
           final label = filter['label'] as String;
-          
+
           return Obx(() {
             final isSelected = controller.selectedStatus.value == status;
-            
+
             return InkWell(
               onTap: () => controller.filterByStatus(status),
               child: Container(
@@ -202,7 +202,7 @@ class OrdersScreen extends StatelessWidget {
                     bottom: BorderSide(
                       color: isSelected
                           ? AppColors.colorPrimary
-                          : Colors.transparent,
+                          : AppColors.colorTransparent,
                       width: 2,
                     ),
                   ),
@@ -228,13 +228,13 @@ class OrdersScreen extends StatelessWidget {
         vertical: AppSpacing.xs,
       ),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.colorWhite,
         borderRadius: BorderRadius.circular(AppRadius.large),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header with seller name and status
+
           Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.m,
@@ -286,11 +286,11 @@ class OrdersScreen extends StatelessWidget {
               ],
             ),
           ),
-          
-          // Product info
+
+
           InkWell(
             onTap: () {
-              // Navigate to order detail
+
             },
             child: Padding(
               padding: const EdgeInsets.symmetric(
@@ -300,7 +300,7 @@ class OrdersScreen extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Book image
+
                   Container(
                     width: 60,
                     height: 80,
@@ -322,10 +322,10 @@ class OrdersScreen extends StatelessWidget {
                           )
                         : null,
                   ),
-                  
+
                   const SizedBox(width: AppSpacing.m),
-                  
-                  // Book info
+
+
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -355,8 +355,8 @@ class OrdersScreen extends StatelessWidget {
               ),
             ),
           ),
-          
-          // Footer with total and action buttons
+
+
           Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.m,
@@ -381,7 +381,7 @@ class OrdersScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-                
+
                 Row(
                   children: _buildActionButtons(order, controller),
                 ),
@@ -401,7 +401,7 @@ class OrdersScreen extends StatelessWidget {
         buttons.add(
           OutlinedButton(
             onPressed: () {
-              // Navigate to payment
+
             },
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.colorPrimary,
@@ -418,13 +418,13 @@ class OrdersScreen extends StatelessWidget {
           ),
         );
         break;
-        
+
       case OrderStatus.pending:
       case OrderStatus.packing:
         buttons.add(
           OutlinedButton(
             onPressed: () {
-              // Show cancel confirmation
+
               _showCancelOrderDialog(order.id, controller);
             },
             style: OutlinedButton.styleFrom(
@@ -442,7 +442,7 @@ class OrdersScreen extends StatelessWidget {
           ),
         );
         break;
-        
+
       case OrderStatus.shipped:
         buttons.add(
           ElevatedButton(
@@ -463,12 +463,12 @@ class OrdersScreen extends StatelessWidget {
           ),
         );
         break;
-        
+
       case OrderStatus.completed:
         buttons.add(
           OutlinedButton(
             onPressed: () {
-              // Navigate to review page
+
             },
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.colorPrimary,
@@ -485,12 +485,12 @@ class OrdersScreen extends StatelessWidget {
           ),
         );
         break;
-        
+
       case OrderStatus.cancelled:
         buttons.add(
           OutlinedButton(
             onPressed: () {
-              // Navigate to book detail
+
             },
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.colorPrimary,
@@ -515,17 +515,17 @@ class OrdersScreen extends StatelessWidget {
   Color _getStatusColor(OrderStatus status) {
     switch (status) {
       case OrderStatus.unpaid:
-        return const Color(0xFFF44336); // Red
+        return AppColors.colorRed;
       case OrderStatus.pending:
-        return const Color(0xFFFF9800); // Orange
+        return AppColors.colorOrange;
       case OrderStatus.packing:
-        return const Color(0xFF2196F3); // Blue
+        return AppColors.colorBlue;
       case OrderStatus.shipped:
-        return const Color(0xFF9C27B0); // Purple
+        return AppColors.colorPurple;
       case OrderStatus.completed:
-        return const Color(0xFF4CAF50); // Green
+        return AppColors.colorGreen;
       case OrderStatus.cancelled:
-        return AppColors.colorGrey; // Grey
+        return AppColors.colorGrey;
     }
   }
 
@@ -542,7 +542,7 @@ class OrdersScreen extends StatelessWidget {
             children: [
               const Icon(
                 Icons.warning_amber_rounded,
-                color: Color(0xFFFF9800),
+                color: AppColors.colorOrange,
                 size: 48,
               ),
               const SizedBox(height: AppSpacing.m),
@@ -582,7 +582,7 @@ class OrdersScreen extends StatelessWidget {
                         controller.cancelOrder(orderId);
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFF44336),
+                        backgroundColor: AppColors.colorRed,
                         padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(AppRadius.medium),

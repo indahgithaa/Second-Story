@@ -15,7 +15,7 @@ class BookModel {
   final int viewsCount;
   final DateTime createdAt;
   final DateTime updatedAt;
-  
+
   final String? coverImageUrl;
   final SellerInfo? sellerInfo;
   final List<BookImageModel>? images;

@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:second_story/screens/profile/profile_screen.dart';
 import 'package:second_story/screens/order/orders_screen.dart';
+import 'package:second_story/styles/app_colors.dart';
 
 import '../components/navbar/custom_bottom_navbar.dart';
 import 'home/home_screen.dart';
 
 class MainScreen extends StatefulWidget {
   final int initialIndex;
-  
+
   const MainScreen({super.key, this.initialIndex = 0});
 
   @override
@@ -16,7 +17,7 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   late int currentIndex;
-  
+
   @override
   void initState() {
     super.initState();
@@ -65,7 +66,7 @@ class _MainScreenState extends State<MainScreen> {
           Icon(
             icon,
             size: 80,
-            color: Colors.grey[300],
+            color: AppColors.colorGrey300,
           ),
           const SizedBox(height: 16),
           Text(
@@ -73,7 +74,7 @@ class _MainScreenState extends State<MainScreen> {
             style: const TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.w600,
-              color: Colors.grey,
+              color: AppColors.colorGrey,
             ),
           ),
           const SizedBox(height: 8),
@@ -81,7 +82,7 @@ class _MainScreenState extends State<MainScreen> {
             'Halaman $title akan segera tersedia',
             style: const TextStyle(
               fontSize: 14,
-              color: Colors.grey,
+              color: AppColors.colorGrey,
             ),
           ),
         ],

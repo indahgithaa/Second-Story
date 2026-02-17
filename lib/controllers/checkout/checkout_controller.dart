@@ -39,9 +39,9 @@ class CheckoutController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    
+
     final BookModel? book = Get.arguments as BookModel?;
-    
+
     if (book != null) {
       checkoutItem.value = CheckoutItemModel(
         id: 'checkout_${DateTime.now().millisecondsSinceEpoch}',
@@ -49,7 +49,7 @@ class CheckoutController extends GetxController {
         quantity: 1,
         price: book.price,
       );
-      
+
       loadCheckoutData();
     } else {
       errorMessage.value = 'Data buku tidak ditemukan';
@@ -88,7 +88,7 @@ class CheckoutController extends GetxController {
         (error) {},
         (methods) {
           paymentMethods.value = methods;
-          
+
           final hasQris = methods.any((m) => m.name.toLowerCase() == 'qris');
           if (!hasQris) {
             paymentMethods.add(PaymentMethodModel(
@@ -99,7 +99,7 @@ class CheckoutController extends GetxController {
               isActive: true,
             ));
           }
-          
+
           final hasCod = methods.any((m) => m.name.toLowerCase() == 'cod');
           if (!hasCod) {
             paymentMethods.add(PaymentMethodModel(
@@ -110,7 +110,7 @@ class CheckoutController extends GetxController {
               isActive: true,
             ));
           }
-          
+
           if (paymentMethods.isNotEmpty) {
             selectedPaymentMethod.value = paymentMethods.first;
           }
@@ -315,14 +315,14 @@ class CheckoutController extends GetxController {
         );
       },
       (orderId) {
-        // Navigate to success screen
+
         Get.off(() => SuccessScreen(
               title: 'Pesanan Berhasil',
               description:
                   'Pesanan bukumu telah berhasil dibuat. Sambil menunggu, yuk cari buku favorit lainnya!',
               buttonText: 'Kembali ke Beranda',
               onButtonPressed: () {
-                // Navigate to home and remove all previous routes
+
                 Get.offAllNamed('/main');
               },
             ));
@@ -332,7 +332,7 @@ class CheckoutController extends GetxController {
 
   void navigateToShippingOptions() {
     if (checkoutItem.value == null) return;
-    
+
     Get.toNamed(
       '/shipping-options',
       arguments: {

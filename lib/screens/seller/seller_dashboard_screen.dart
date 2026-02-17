@@ -69,14 +69,14 @@ class SellerDashboardScreen extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.m),
         child: Column(
           children: [
-            // Top Bar
+
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 IconButton(
                   icon: const Icon(Icons.arrow_back, color: AppColors.colorWhite),
                   onPressed: () {
-                    // Navigate to MainScreen with profile tab (index 3)
+
                     Get.offAll(() => const MainScreen(initialIndex: 3));
                   },
                 ),
@@ -100,7 +100,7 @@ class SellerDashboardScreen extends StatelessWidget {
               ],
             ),
 
-            // Store Info Card
+
             Container(
               padding: const EdgeInsets.all(AppSpacing.m),
               decoration: BoxDecoration(
@@ -108,7 +108,7 @@ class SellerDashboardScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppRadius.large),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
+                    color: AppColors.colorBlack.withOpacity(0.1),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),
@@ -118,7 +118,7 @@ class SellerDashboardScreen extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      // Store Avatar
+
                       Container(
                         width: 60,
                         height: 60,
@@ -141,7 +141,7 @@ class SellerDashboardScreen extends StatelessWidget {
                       ),
                       const SizedBox(width: AppSpacing.m),
 
-                      // Store Details
+
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -175,7 +175,7 @@ class SellerDashboardScreen extends StatelessWidget {
 
                   const SizedBox(height: AppSpacing.xs),
 
-                  // Store URL
+
                   Row(
                     children: [
                       Expanded(
@@ -196,7 +196,7 @@ class SellerDashboardScreen extends StatelessWidget {
 
                   const SizedBox(height: AppSpacing.s),
 
-                  // Visit Store Button
+
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton(
@@ -226,17 +226,17 @@ class SellerDashboardScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.colorWhite,
         borderRadius: BorderRadius.circular(AppRadius.large),
-        border: Border.all(color: Colors.orange.shade200),
+        border: Border.all(color: AppColors.colorOrangeShade200),
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(AppSpacing.s),
             decoration: BoxDecoration(
-              color: Colors.orange.shade50,
+              color: AppColors.colorOrangeShade50,
               shape: BoxShape.circle,
             ),
-            child: Icon(Icons.verified_user, color: Colors.orange.shade700, size: 24),
+            child: Icon(Icons.verified_user, color: AppColors.colorOrangeShade700, size: 24),
           ),
           const SizedBox(width: AppSpacing.m),
           Expanded(
@@ -255,7 +255,7 @@ class SellerDashboardScreen extends StatelessWidget {
               ],
             ),
           ),
-          Icon(Icons.chevron_right, color: Colors.orange.shade700),
+          Icon(Icons.chevron_right, color: AppColors.colorOrangeShade700),
         ],
       ),
     );
@@ -271,7 +271,7 @@ class SellerDashboardScreen extends StatelessWidget {
       ),
       child: Column(
         children: [
-          // Header
+
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -295,7 +295,7 @@ class SellerDashboardScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.m),
-          // Status Cards
+
           Obx(() => Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
@@ -379,13 +379,13 @@ class SellerDashboardScreen extends StatelessWidget {
               _buildMenuItem(
                 Icons.account_balance_wallet,
                 'Keuangan',
-                Colors.orange,
+                AppColors.colorOrange,
                 controller.navigateToFinance,
               ),
               _buildMenuItem(
                 Icons.bar_chart,
                 'Performa Toko',
-                Colors.red,
+                AppColors.colorRed,
                 controller.navigateToPerformance,
               ),
             ],

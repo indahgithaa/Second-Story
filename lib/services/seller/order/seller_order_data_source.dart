@@ -5,18 +5,18 @@ import '../../book/model/book_model.dart';
 import '../../checkout/model/shipping_address_model.dart';
 
 class SellerOrderDataSource {
-  /// Get orders for a specific seller/store
+
   Future<Either<ErrorResponse, List<OrderModel>>> getSellerOrders({
     required String storeId,
     OrderStatus? status,
   }) async {
     try {
       await Future.delayed(const Duration(milliseconds: 800));
-      
+
       final now = DateTime.now();
-      
+
       final allOrders = [
-        // Belum Bayar
+
         OrderModel(
           id: '#250722S4HQ7TGC',
           userId: 'user_001',
@@ -60,8 +60,8 @@ class SellerOrderDataSource {
           createdAt: now.subtract(const Duration(hours: 2)),
           updatedAt: now.subtract(const Duration(hours: 2)),
         ),
-        
-        // Perlu Dikonfirmasi
+
+
         OrderModel(
           id: '#250718S3XY9ZAB',
           userId: 'user_002',
@@ -106,7 +106,7 @@ class SellerOrderDataSource {
           createdAt: now.subtract(const Duration(hours: 5)),
           updatedAt: now.subtract(const Duration(hours: 5)),
         ),
-        
+
         OrderModel(
           id: '#250717S2MN4KLM',
           userId: 'user_003',
@@ -150,8 +150,8 @@ class SellerOrderDataSource {
           createdAt: now.subtract(const Duration(hours: 8)),
           updatedAt: now.subtract(const Duration(hours: 8)),
         ),
-        
-        // Perlu Dikirim
+
+
         OrderModel(
           id: '#250716S1PQ5RST',
           userId: 'user_004',
@@ -195,8 +195,8 @@ class SellerOrderDataSource {
           createdAt: now.subtract(const Duration(days: 1)),
           updatedAt: now.subtract(const Duration(hours: 2)),
         ),
-        
-        // Dikirim
+
+
         OrderModel(
           id: '#250715S9UV6WXY',
           userId: 'user_005',
@@ -241,7 +241,7 @@ class SellerOrderDataSource {
           createdAt: now.subtract(const Duration(days: 2)),
           updatedAt: now.subtract(const Duration(days: 1)),
         ),
-        
+
         OrderModel(
           id: '#250714S8CD7EFG',
           userId: 'user_006',
@@ -286,8 +286,8 @@ class SellerOrderDataSource {
           createdAt: now.subtract(const Duration(days: 3)),
           updatedAt: now.subtract(const Duration(days: 2)),
         ),
-        
-        // Selesai
+
+
         OrderModel(
           id: '#250708S7HI8JKL',
           userId: 'user_007',
@@ -332,8 +332,8 @@ class SellerOrderDataSource {
           updatedAt: now.subtract(const Duration(days: 3)),
           completedAt: now.subtract(const Duration(days: 3)),
         ),
-        
-        // Pembatalan
+
+
         OrderModel(
           id: '#250705S6MN9OPQ',
           userId: 'user_008',
@@ -380,28 +380,28 @@ class SellerOrderDataSource {
           cancelledAt: now.subtract(const Duration(days: 4)),
         ),
       ];
-      
-      // Filter by status if provided
+
+
       final filteredOrders = status != null
           ? allOrders.where((order) => order.status == status).toList()
           : allOrders;
-      
+
       return Right(filteredOrders);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));
     }
   }
 
-  /// Get a specific order by ID
+
   Future<Either<ErrorResponse, OrderModel>> getSellerOrderById({
     required String storeId,
     required String orderId,
   }) async {
     try {
       await Future.delayed(const Duration(milliseconds: 500));
-      
+
       final ordersResult = await getSellerOrders(storeId: storeId);
-      
+
       return ordersResult.fold(
         (error) => Left(error),
         (orders) {
@@ -421,24 +421,24 @@ class SellerOrderDataSource {
     }
   }
 
-  /// Confirm an order (change status from pending to packing)
+
   Future<Either<ErrorResponse, bool>> confirmOrder({
     required String storeId,
     required String orderId,
   }) async {
     try {
       await Future.delayed(const Duration(milliseconds: 800));
-      
-      // TODO: Implement actual confirmation logic
-      // This would update the order status in the backend
-      
+
+
+
+
       return const Right(true);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));
     }
   }
 
-  /// Mark order as shipped
+
   Future<Either<ErrorResponse, bool>> shipOrder({
     required String storeId,
     required String orderId,
@@ -446,17 +446,17 @@ class SellerOrderDataSource {
   }) async {
     try {
       await Future.delayed(const Duration(milliseconds: 800));
-      
-      // TODO: Implement actual shipping logic
-      // This would update the order status and add tracking number
-      
+
+
+
+
       return const Right(true);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));
     }
   }
 
-  /// Cancel an order
+
   Future<Either<ErrorResponse, bool>> cancelOrderBySeller({
     required String storeId,
     required String orderId,
@@ -464,9 +464,9 @@ class SellerOrderDataSource {
   }) async {
     try {
       await Future.delayed(const Duration(milliseconds: 800));
-      
-      // TODO: Implement actual cancellation logic
-      
+
+
+
       return const Right(true);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));

@@ -57,7 +57,7 @@ class SellerProductModel {
     }
   }
 
-  // Convenience getters
+
   String get id => book.id;
   String get title => book.title;
   String get author => book.author;

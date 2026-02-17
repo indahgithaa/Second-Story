@@ -17,16 +17,16 @@ class SellerOrdersScreen extends StatelessWidget {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.white,
+        statusBarColor: AppColors.colorWhite,
         statusBarIconBrightness: Brightness.dark,
       ),
       child: Scaffold(
         backgroundColor: AppColors.colorBackground,
         appBar: AppBar(
-          backgroundColor: Colors.white,
-          surfaceTintColor: Colors.white,
+          backgroundColor: AppColors.colorWhite,
+          surfaceTintColor: AppColors.colorWhite,
           scrolledUnderElevation: 0,
-          shadowColor: Colors.transparent,
+          shadowColor: AppColors.colorTransparent,
           elevation: 0,
           leading: IconButton(
             icon: const Icon(
@@ -249,10 +249,10 @@ class SellerOrdersScreen extends StatelessWidget {
           final filter = filters[index];
           final status = filter['status'] as OrderStatus?;
           final label = filter['label'] as String;
-          
+
           return Obx(() {
             final isSelected = controller.selectedStatus.value == status;
-            
+
             return InkWell(
               onTap: () => controller.filterByStatus(status),
               child: Container(
@@ -263,7 +263,7 @@ class SellerOrdersScreen extends StatelessWidget {
                     bottom: BorderSide(
                       color: isSelected
                           ? AppColors.colorPrimary
-                          : Colors.transparent,
+                          : AppColors.colorTransparent,
                       width: 2,
                     ),
                   ),
@@ -289,13 +289,13 @@ class SellerOrdersScreen extends StatelessWidget {
         vertical: AppSpacing.xs,
       ),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.colorWhite,
         borderRadius: BorderRadius.circular(AppRadius.large),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header with buyer name and status
+
           Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.m,
@@ -347,8 +347,8 @@ class SellerOrdersScreen extends StatelessWidget {
               ],
             ),
           ),
-          
-          // Product info
+
+
           InkWell(
             onTap: () => controller.checkDetails(order.id),
             child: Padding(
@@ -359,7 +359,7 @@ class SellerOrdersScreen extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Book image
+
                   Container(
                     width: 60,
                     height: 80,
@@ -381,10 +381,10 @@ class SellerOrdersScreen extends StatelessWidget {
                           )
                         : null,
                   ),
-                  
+
                   const SizedBox(width: AppSpacing.m),
-                  
-                  // Book info
+
+
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -412,8 +412,8 @@ class SellerOrdersScreen extends StatelessWidget {
               ),
             ),
           ),
-          
-          // Order details section
+
+
           Container(
             padding: const EdgeInsets.all(AppSpacing.m),
             decoration: BoxDecoration(
@@ -464,8 +464,8 @@ class SellerOrdersScreen extends StatelessWidget {
               ],
             ),
           ),
-          
-          // Footer with total and action buttons
+
+
           Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.m,
@@ -490,7 +490,7 @@ class SellerOrdersScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-                
+
                 _buildActionButton(order, controller),
               ],
             ),
@@ -510,24 +510,24 @@ class SellerOrdersScreen extends StatelessWidget {
         buttonText = 'Hubungi Pembeli';
         onPressed = () => controller.contactBuyer(order.id);
         break;
-        
+
       case OrderStatus.pending:
         buttonText = 'Konfirmasi';
         onPressed = () => controller.confirmOrder(order.id);
         isPrimary = true;
         break;
-        
+
       case OrderStatus.packing:
         buttonText = 'Atur Pengiriman';
         onPressed = () => controller.arrangeShipping(order.id);
         isPrimary = true;
         break;
-        
+
       case OrderStatus.shipped:
         buttonText = 'Hubungi Pembeli';
         onPressed = () => controller.contactBuyer(order.id);
         break;
-        
+
       case OrderStatus.completed:
       case OrderStatus.cancelled:
         buttonText = 'Periksa Rincian';
@@ -572,17 +572,17 @@ class SellerOrdersScreen extends StatelessWidget {
   Color _getStatusColor(OrderStatus status) {
     switch (status) {
       case OrderStatus.unpaid:
-        return const Color(0xFFF44336); // Red
+        return AppColors.colorRed;
       case OrderStatus.pending:
-        return const Color(0xFFFF9800); // Orange
+        return AppColors.colorOrange;
       case OrderStatus.packing:
-        return const Color(0xFF2196F3); // Blue
+        return AppColors.colorBlue;
       case OrderStatus.shipped:
-        return const Color(0xFF9C27B0); // Purple
+        return AppColors.colorPurple;
       case OrderStatus.completed:
-        return const Color(0xFF4CAF50); // Green
+        return AppColors.colorGreen;
       case OrderStatus.cancelled:
-        return AppColors.colorGrey; // Grey
+        return AppColors.colorGrey;
     }
   }
 
@@ -601,7 +601,7 @@ class SellerOrdersScreen extends StatelessWidget {
               title: const Text('Filter Pesanan'),
               onTap: () {
                 Get.back();
-                // TODO: Implement filter options
+
               },
             ),
             ListTile(
@@ -609,7 +609,7 @@ class SellerOrdersScreen extends StatelessWidget {
               title: const Text('Urutkan'),
               onTap: () {
                 Get.back();
-                // TODO: Implement sort options
+
               },
             ),
             ListTile(

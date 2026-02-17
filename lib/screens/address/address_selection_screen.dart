@@ -17,13 +17,13 @@ class AddressSelectionScreen extends StatelessWidget {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
+        statusBarColor: AppColors.colorTransparent,
         statusBarIconBrightness: Brightness.dark,
       ),
       child: Scaffold(
         backgroundColor: AppColors.colorBackground,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.colorWhite,
           elevation: 0,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back, color: AppColors.colorPrimary),
@@ -92,7 +92,7 @@ class AddressSelectionScreen extends StatelessWidget {
       return Column(
         children: addresses.map((address) {
           return Container(
-            color: Colors.white,
+            color: AppColors.colorWhite,
             margin: const EdgeInsets.only(bottom: 1),
             child: InkWell(
               onTap: () {
@@ -192,10 +192,10 @@ class AddressSelectionScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.m),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.colorWhite,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: AppColors.colorBlack.withOpacity(0.05),
             blurRadius: 10,
             offset: const Offset(0, -2),
           ),
@@ -206,7 +206,7 @@ class AddressSelectionScreen extends StatelessWidget {
           onPressed: controller.addAddress,
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.colorPrimary,
-            foregroundColor: Colors.white,
+            foregroundColor: AppColors.colorWhite,
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppRadius.medium),

@@ -6,15 +6,15 @@ class StoreModel {
   final String? description;
   final String? email;
   final String? phoneNumber;
-  final String? storeAddressId; // Reference to ShippingAddressModel
+  final String? storeAddressId;
   final double rating;
   final int totalSales;
   final int totalProducts;
   final int totalReviews;
-  final String badgeLevel; // 'unverified', 'verified', 'trusted'
+  final String badgeLevel;
   final bool emailVerified;
   final bool phoneVerified;
-  final int productListingQuota; // unlimited = -1, limited = positive number
+  final int productListingQuota;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -34,7 +34,7 @@ class StoreModel {
     this.badgeLevel = 'unverified',
     this.emailVerified = false,
     this.phoneVerified = false,
-    this.productListingQuota = 10, // Default limited to 10 products
+    this.productListingQuota = 10,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -86,9 +86,9 @@ class StoreModel {
   }
 
   String get storeUrl => 'secondstory.id/${id ?? 'store'}';
-  
+
   bool get hasUnlimitedQuota => productListingQuota == -1;
-  
+
   String get badgeLabel {
     switch (badgeLevel) {
       case 'verified':
@@ -99,7 +99,7 @@ class StoreModel {
         return 'Unverified Seller';
     }
   }
-  
+
   int get badgeLevelAsInt {
     switch (badgeLevel) {
       case 'trusted':

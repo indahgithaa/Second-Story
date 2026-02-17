@@ -19,7 +19,7 @@ class StoreInfoStep extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Existing store banner
+
           Obx(() => controller.hasExistingStore.value
               ? Container(
                   padding: const EdgeInsets.all(AppSpacing.m),
@@ -44,7 +44,7 @@ class StoreInfoStep extends StatelessWidget {
                 )
               : const SizedBox.shrink()),
 
-          // Store Name
+
           _buildLabel('Nama Toko', required: true),
           const SizedBox(height: 10),
           Obx(() => TextField(
@@ -60,7 +60,7 @@ class StoreInfoStep extends StatelessWidget {
 
           const SizedBox(height: 10),
 
-          // Address
+
           _buildLabel('Alamat', required: true),
           const SizedBox(height: 10),
           Obx(() => InkWell(
@@ -95,7 +95,7 @@ class StoreInfoStep extends StatelessWidget {
 
           const SizedBox(height: 10),
 
-          // Shipping Services
+
           _buildLabel('Jasa Pengiriman', required: true),
           const SizedBox(height: 10),
           Obx(() => InkWell(
@@ -130,18 +130,18 @@ class StoreInfoStep extends StatelessWidget {
 
           const SizedBox(height: AppSpacing.m),
 
-          // Error Message
+
           Obx(() {
             if (controller.errorMessage.value.isNotEmpty) {
               return Container(
                 padding: const EdgeInsets.all(AppSpacing.m),
                 decoration: BoxDecoration(
-                  color: Colors.red.shade50,
+                  color: AppColors.colorRedShade50,
                   borderRadius: BorderRadius.circular(AppRadius.medium),
                 ),
                 child: Text(
                   controller.errorMessage.value,
-                  style: TextStyles.dark12Regular.copyWith(color: Colors.red.shade700),
+                  style: TextStyles.dark12Regular.copyWith(color: AppColors.colorRedShade700),
                 ),
               );
             }
@@ -161,7 +161,7 @@ class StoreInfoStep extends StatelessWidget {
           if (required)
             TextSpan(
               text: ' *',
-              style: TextStyles.dark14Semibold.copyWith(color: Colors.red),
+              style: TextStyles.dark14Semibold.copyWith(color: AppColors.colorRed),
             ),
         ],
       ),
@@ -195,14 +195,14 @@ class StoreInfoStep extends StatelessWidget {
 
   void _showAddressSelection(StoreInfoController controller) {
     Get.to(() => const SellerAddressSelectionScreen())?.then((_) {
-      // Reload addresses after returning
+
       controller.loadAddresses();
     });
   }
 
   void _showShippingServicesSelection(StoreInfoController controller) {
     Get.to(() => const SellerShippingSelectionScreen())?.then((_) {
-      // No need to reload
+
     });
   }
 
