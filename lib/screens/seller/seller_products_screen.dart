@@ -498,7 +498,6 @@ class SellerProductsScreen extends StatelessWidget {
               title: const Text('Bagikan Produk'),
               onTap: () {
                 Get.back();
-                Get.snackbar('Info', 'Bagikan produk ${product.title}');
               },
             ),
             ListTile(
@@ -506,7 +505,6 @@ class SellerProductsScreen extends StatelessWidget {
               title: const Text('Duplikat Produk'),
               onTap: () {
                 Get.back();
-                Get.snackbar('Info', 'Duplikat produk ${product.title}');
               },
             ),
             ListTile(
@@ -539,7 +537,6 @@ class SellerProductsScreen extends StatelessWidget {
               title: const Text('Filter Produk'),
               onTap: () {
                 Get.back();
-                Get.snackbar('Info', 'Filter produk');
               },
             ),
             ListTile(
@@ -547,7 +544,6 @@ class SellerProductsScreen extends StatelessWidget {
               title: const Text('Urutkan'),
               onTap: () {
                 Get.back();
-                Get.snackbar('Info', 'Urutkan produk');
               },
             ),
             ListTile(

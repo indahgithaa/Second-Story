@@ -189,11 +189,6 @@ class CheckoutController extends GetxController {
 
   Future<void> applyVoucherCode(String code) async {
     if (code.trim().isEmpty) {
-      Get.snackbar(
-        'Error',
-        'Kode voucher tidak boleh kosong',
-        snackPosition: SnackPosition.BOTTOM,
-      );
       return;
     }
 
@@ -201,52 +196,28 @@ class CheckoutController extends GetxController {
 
     result.fold(
       (error) {
-        Get.snackbar(
-          'Error',
-          error.message,
-          snackPosition: SnackPosition.BOTTOM,
-        );
+
       },
       (voucher) {
         if (subtotalOrder.value < voucher.minPurchase) {
-          Get.snackbar(
-            'Error',
-            'Minimum pembelian untuk voucher ini adalah Rp${voucher.minPurchase.toInt()}',
-            snackPosition: SnackPosition.BOTTOM,
-          );
           return;
         }
 
         appliedVoucher.value = voucher;
         calculatePayment();
         Get.back();
-        Get.snackbar(
-          'Berhasil',
-          'Voucher berhasil diterapkan',
-          snackPosition: SnackPosition.BOTTOM,
-        );
       },
     );
   }
 
   void applyVoucher(VoucherModel voucher) {
     if (subtotalOrder.value < voucher.minPurchase) {
-      Get.snackbar(
-        'Error',
-        'Minimum pembelian untuk voucher ini adalah Rp${voucher.minPurchase.toInt()}',
-        snackPosition: SnackPosition.BOTTOM,
-      );
       return;
     }
 
     appliedVoucher.value = voucher;
     calculatePayment();
     Get.back();
-    Get.snackbar(
-      'Berhasil',
-      'Voucher berhasil diterapkan',
-      snackPosition: SnackPosition.BOTTOM,
-    );
   }
 
   void removeVoucher() {
@@ -257,26 +228,18 @@ class CheckoutController extends GetxController {
   Future<void> createOrder() async {
     if (checkoutItem.value == null) return;
     if (shippingAddress.value == null) {
-      Get.snackbar('Error', 'Alamat pengiriman belum dipilih');
       return;
     }
     if (selectedShipping.value == null) {
-      Get.snackbar('Error', 'Metode pengiriman belum dipilih');
       return;
     }
     if (selectedPaymentMethod.value == null) {
-      Get.snackbar('Error', 'Metode pembayaran belum dipilih');
       return;
     }
 
     if (selectedPaymentMethod.value!.name == 'Saldo') {
       final balance = selectedPaymentMethod.value!.balance ?? 0.0;
       if (balance < totalPayment.value) {
-        Get.snackbar(
-          'Error',
-          'Saldo tidak mencukupi. Silakan pilih metode pembayaran lain.',
-          snackPosition: SnackPosition.BOTTOM,
-        );
         return;
       }
     }
@@ -309,11 +272,7 @@ class CheckoutController extends GetxController {
 
     result.fold(
       (error) {
-        Get.snackbar(
-          'Error',
-          error.message,
-          snackPosition: SnackPosition.BOTTOM,
-        );
+
       },
       (orderId) {
 

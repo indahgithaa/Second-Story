@@ -32,7 +32,6 @@ class SellerOnboardingController extends GetxController {
 
   Future<bool> nextStep() async {
     if (userId == null) {
-      Get.snackbar('Error', 'User ID tidak ditemukan');
       return false;
     }
 

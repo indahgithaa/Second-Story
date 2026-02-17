@@ -72,7 +72,7 @@ class SellerOrderDataSource {
             book: BookModel(
               id: 'book_002',
               sellerId: storeId,
-              title: 'Sikat Sepatu Multifungsi dengan Lubang',
+              title: 'Puteri 5 Kurcaci',
               author: 'Unknown',
               price: 20000,
               conditionLevel: 'Baru',
@@ -447,9 +447,6 @@ class SellerOrderDataSource {
     try {
       await Future.delayed(const Duration(milliseconds: 800));
 
-
-
-
       return const Right(true);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));
@@ -464,8 +461,6 @@ class SellerOrderDataSource {
   }) async {
     try {
       await Future.delayed(const Duration(milliseconds: 800));
-
-
 
       return const Right(true);
     } catch (e) {

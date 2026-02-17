@@ -121,13 +121,11 @@ class SellerProductController extends GetxController {
 
   void archiveProduct(String productId) {
 
-    Get.snackbar('Info', 'Produk $productId diarsipkan');
     loadProducts();
   }
 
   void deleteProduct(String productId) {
 
-    Get.snackbar('Sukses', 'Produk berhasil dihapus');
     loadProducts();
   }
 
@@ -143,6 +141,5 @@ class SellerProductController extends GetxController {
 
   void promoteProduct(String productId) {
 
-    Get.snackbar('Info', 'Fitur iklan untuk produk $productId');
   }
 }

@@ -176,12 +176,6 @@ class SellerDashboardController extends GetxController {
   void copyStoreUrl() {
     if (store.value != null) {
 
-
-      Get.snackbar(
-        'Link Disalin',
-        'Link toko telah disalin ke clipboard',
-        snackPosition: SnackPosition.BOTTOM,
-      );
     }
   }
 

@@ -53,11 +53,6 @@ class VoucherController extends GetxController {
       result.fold(
         (error) {
           errorMessage.value = error.message;
-          Get.snackbar(
-            'Kode Voucher Tidak Valid',
-            error.message,
-            snackPosition: SnackPosition.BOTTOM,
-          );
           isLoading.value = false;
         },
         (voucher) {

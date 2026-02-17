@@ -395,11 +395,6 @@ class SellerOrdersScreen extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          'x ${order.item.quantity}',
-                          style: TextStyles.grey12Regular,
-                        ),
                         const SizedBox(height: AppSpacing.s),
                         Text(
                           FormatterUtil.formatPrice(order.item.price),
@@ -414,14 +409,10 @@ class SellerOrdersScreen extends StatelessWidget {
           ),
 
 
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.m),
-            decoration: BoxDecoration(
-              color: AppColors.colorBackground.withOpacity(0.5),
-              border: const Border(
-                top: BorderSide(color: AppColors.colorLightGrey, width: 1),
-                bottom: BorderSide(color: AppColors.colorLightGrey, width: 1),
-              ),
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.m,
+              vertical: AppSpacing.s,
             ),
             child: Column(
               children: [
@@ -469,7 +460,7 @@ class SellerOrdersScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.m,
-              AppSpacing.m,
+              AppSpacing.s,
               AppSpacing.m,
               AppSpacing.m,
             ),

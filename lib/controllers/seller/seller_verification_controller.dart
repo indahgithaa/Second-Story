@@ -101,11 +101,6 @@ class SellerVerificationController extends GetxController {
         },
         (verification) {
 
-          Get.snackbar(
-            'Berhasil',
-            'Data diri berhasil disimpan',
-            snackPosition: SnackPosition.BOTTOM,
-          );
           return true;
         },
       );

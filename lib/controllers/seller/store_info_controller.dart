@@ -136,14 +136,6 @@ class StoreInfoController extends GetxController {
         },
         (store) {
           createdStoreId = store.id;
-          final message = hasExistingStore.value
-              ? 'Informasi toko berhasil diperbarui'
-              : 'Toko "${store.storeName}" berhasil dibuat';
-          Get.snackbar(
-            'Berhasil',
-            message,
-            snackPosition: SnackPosition.BOTTOM,
-          );
           return true;
         },
       );

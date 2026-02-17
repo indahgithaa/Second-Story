@@ -183,11 +183,6 @@ class AddProductController extends GetxController {
     try {
       if (!canAddMoreImages) {
         errorMessage.value = 'Maksimal $maxImages gambar buku';
-        Get.snackbar(
-          'Peringatan',
-          'Maksimal $maxImages gambar buku',
-          snackPosition: SnackPosition.BOTTOM,
-        );
         return;
       }
 
@@ -204,14 +199,6 @@ class AddProductController extends GetxController {
 
         productImages.addAll(imagesToAdd);
         errorMessage.value = '';
-
-        if (images.length > availableSlots) {
-          Get.snackbar(
-            'Peringatan',
-            'Hanya ${availableSlots} gambar yang ditambahkan. Maksimal $maxImages gambar.',
-            snackPosition: SnackPosition.BOTTOM,
-          );
-        }
       }
     } catch (e) {
       errorMessage.value = 'Gagal memilih gambar: ${e.toString()}';
@@ -222,11 +209,6 @@ class AddProductController extends GetxController {
     try {
       if (!canAddMoreImages) {
         errorMessage.value = 'Maksimal $maxImages gambar buku';
-        Get.snackbar(
-          'Peringatan',
-          'Maksimal $maxImages gambar buku',
-          snackPosition: SnackPosition.BOTTOM,
-        );
         return;
       }
 
@@ -336,11 +318,6 @@ class AddProductController extends GetxController {
           return false;
         },
         (product) {
-          Get.snackbar(
-            'Berhasil',
-            'Buku berhasil ditambahkan',
-            snackPosition: SnackPosition.BOTTOM,
-          );
           resetForm();
           return true;
         },

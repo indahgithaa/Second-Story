@@ -78,18 +78,9 @@ class OrderController extends GetxController {
 
     result.fold(
       (error) {
-        Get.snackbar(
-          'Error',
-          error.message,
-          snackPosition: SnackPosition.BOTTOM,
-        );
+
       },
       (_) {
-        Get.snackbar(
-          'Berhasil',
-          'Pesanan berhasil dibatalkan',
-          snackPosition: SnackPosition.BOTTOM,
-        );
         loadOrders();
       },
     );
@@ -100,18 +91,9 @@ class OrderController extends GetxController {
 
     result.fold(
       (error) {
-        Get.snackbar(
-          'Error',
-          error.message,
-          snackPosition: SnackPosition.BOTTOM,
-        );
+
       },
       (_) {
-        Get.snackbar(
-          'Berhasil',
-          'Pesanan telah dikonfirmasi diterima',
-          snackPosition: SnackPosition.BOTTOM,
-        );
         loadOrders();
       },
     );

@@ -132,12 +132,10 @@ class SellerOrderController extends GetxController {
 
   void contactBuyer(String orderId) {
 
-    Get.snackbar('Info', 'Menghubungi pembeli untuk pesanan $orderId');
   }
 
   void confirmOrder(String orderId) {
 
-    Get.snackbar('Sukses', 'Pesanan $orderId berhasil dikonfirmasi');
     loadOrders();
   }
 
