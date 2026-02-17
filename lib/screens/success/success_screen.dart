@@ -40,58 +40,57 @@ class SuccessScreen extends StatelessWidget {
             ),
           ),
           child: SafeArea(
-            child: Column(
-              children: [
-
-                Padding(
-                  padding: const EdgeInsets.all(AppSpacing.m),
-                  child: Align(
-                    alignment: Alignment.topLeft,
-                    child: IconButton(
-                      icon: const Icon(
-                        Icons.arrow_back,
-                        color: AppColors.colorWhite,
-                      ),
-                      onPressed: () => Get.back(),
-                    ),
-                  ),
+            child: SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: MediaQuery.of(context).size.height - MediaQuery.of(context).padding.top - MediaQuery.of(context).padding.bottom,
                 ),
+                child: Column(
+                  children: [
 
-
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-
-                      Container(
-                        width: 200,
-                        height: 200,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: AppColors.colorGreenLight,
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.m),
+                      child: Align(
+                        alignment: Alignment.topLeft,
+                        child: IconButton(
+                          icon: const Icon(
+                            Icons.arrow_back,
+                            color: AppColors.colorWhite,
+                          ),
+                          onPressed: () => Get.back(),
                         ),
-                        child: Center(
-                          child: Container(
-                            width: 160,
-                            height: 160,
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: AppColors.colorGreen,
-                            ),
-                            child: const Icon(
-                              Icons.check,
-                              size: 100,
-                              color: AppColors.colorWhite,
-                            ),
+                      ),
+                    ),
+
+                    const SizedBox(height: AppSpacing.xxl),
+
+                    Container(
+                      width: 200,
+                      height: 200,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: AppColors.colorGreenLight,
+                      ),
+                      child: Center(
+                        child: Container(
+                          width: 160,
+                          height: 160,
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: AppColors.colorGreen,
+                          ),
+                          child: const Icon(
+                            Icons.check,
+                            size: 100,
+                            color: AppColors.colorWhite,
                           ),
                         ),
                       ),
-                    ],
-                  ),
-                ),
+                    ),
 
+                    const SizedBox(height: AppSpacing.xxl),
 
-                Container(
+                    Container(
                   width: double.infinity,
                   decoration: const BoxDecoration(
                     color: AppColors.colorWhite,
