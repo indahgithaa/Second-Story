@@ -87,10 +87,12 @@ class StoreInfoController extends GetxController {
       (addresses) {
         availableAddresses.assignAll(addresses);
         
-        // Auto-select default address if available
-        final defaultAddress = addresses.firstWhereOrNull((addr) => addr.isDefault);
-        if (defaultAddress != null) {
-          selectedAddress.value = defaultAddress;
+        // Auto-select default address only if no address is selected yet
+        if (selectedAddress.value == null) {
+          final defaultAddress = addresses.firstWhereOrNull((addr) => addr.isDefault);
+          if (defaultAddress != null) {
+            selectedAddress.value = defaultAddress;
+          }
         }
         
         isLoadingAddresses.value = false;

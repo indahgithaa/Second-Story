@@ -26,8 +26,8 @@ class AddProductController extends GetxController {
 
   // Book Type options
   final List<String> bookTypes = [
-    'Fisik',
-    'E-Book',
+    'Fiksi',
+    'Non-Fiksi',
   ];
 
   // Genre options
@@ -51,10 +51,10 @@ class AddProductController extends GetxController {
 
   // Condition options with values
   final List<Map<String, String>> conditions = [
-    {'label': 'Seperti Baru (A)', 'value': 'A'},
-    {'label': 'Sangat Baik (B)', 'value': 'B'},
-    {'label': 'Baik (C)', 'value': 'C'},
-    {'label': 'Perlu Perhatian (D)', 'value': 'D'},
+    {'label': 'Seperti Baru', 'value': 'A'},
+    {'label': 'Sangat Baik', 'value': 'B'},
+    {'label': 'Baik', 'value': 'C'},
+    {'label': 'Perlu Perhatian', 'value': 'D'},
   ];
 
   // Usage Duration options
@@ -84,7 +84,7 @@ class AddProductController extends GetxController {
   ];
 
   // Constants
-  static const int minImages = 1;
+  static const int minImages = 4;
   static const int maxImages = 10;
 
   // Validation
@@ -182,10 +182,10 @@ class AddProductController extends GetxController {
   Future<void> pickMultipleImages() async {
     try {
       if (!canAddMoreImages) {
-        errorMessage.value = 'Maksimal $maxImages gambar produk';
+        errorMessage.value = 'Maksimal $maxImages gambar buku';
         Get.snackbar(
           'Peringatan',
-          'Maksimal $maxImages gambar produk',
+          'Maksimal $maxImages gambar buku',
           snackPosition: SnackPosition.BOTTOM,
         );
         return;
@@ -221,10 +221,10 @@ class AddProductController extends GetxController {
   Future<void> takeSinglePhoto() async {
     try {
       if (!canAddMoreImages) {
-        errorMessage.value = 'Maksimal $maxImages gambar produk';
+        errorMessage.value = 'Maksimal $maxImages gambar buku';
         Get.snackbar(
           'Peringatan',
-          'Maksimal $maxImages gambar produk',
+          'Maksimal $maxImages gambar buku',
           snackPosition: SnackPosition.BOTTOM,
         );
         return;
@@ -267,7 +267,7 @@ class AddProductController extends GetxController {
 
     if (!isFormValid) {
       if (title.value.isEmpty && productName.value.isEmpty) {
-        errorMessage.value = 'Nama produk tidak boleh kosong';
+        errorMessage.value = 'Judul buku tidak boleh kosong';
       } else if (author.value.isEmpty) {
         errorMessage.value = 'Nama penulis tidak boleh kosong';
       } else if (selectedCondition.value.isEmpty) {
@@ -277,9 +277,9 @@ class AddProductController extends GetxController {
       } else if (priceValue <= 0) {
         errorMessage.value = 'Harga harus lebih dari 0';
       } else if (productImages.length < minImages) {
-        errorMessage.value = 'Minimal $minImages gambar produk';
+        errorMessage.value = 'Minimal $minImages gambar buku';
       } else if (productImages.length > maxImages) {
-        errorMessage.value = 'Maksimal $maxImages gambar produk';
+        errorMessage.value = 'Maksimal $maxImages gambar buku';
       }
       return false;
     }
@@ -332,13 +332,13 @@ class AddProductController extends GetxController {
 
       return result.fold(
         (failure) {
-          errorMessage.value = 'Gagal menambahkan produk: ${failure.message}';
+          errorMessage.value = 'Gagal menambahkan buku: ${failure.message}';
           return false;
         },
         (product) {
           Get.snackbar(
             'Berhasil',
-            'Produk berhasil ditambahkan',
+            'Buku berhasil ditambahkan',
             snackPosition: SnackPosition.BOTTOM,
           );
           resetForm();
