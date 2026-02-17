@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:second_story/screens/profile/profile_screen.dart';
+import 'package:second_story/screens/order/orders_screen.dart';
 
 import '../components/navbar/custom_bottom_navbar.dart';
 import 'home/home_screen.dart';
@@ -43,7 +44,7 @@ class _MainScreenState extends State<MainScreen> {
       case 0:
         return const HomeScreen();
       case 1:
-        return _buildPlaceholderScreen('Pesanan', Icons.receipt_long);
+        return const OrdersScreen();
       case 2:
         return _buildPlaceholderScreen('Chat', Icons.chat_bubble_outline);
       case 3:

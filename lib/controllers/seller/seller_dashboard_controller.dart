@@ -11,6 +11,12 @@ class SellerDashboardController extends GetxController {
   Rx<StoreModel?> store = Rx<StoreModel?>(null);
   RxList<AddProductModel> products = <AddProductModel>[].obs;
 
+  // Order Status Counts
+  RxInt needsConfirmationCount = 0.obs;
+  RxInt needsShipmentCount = 0.obs;
+  RxInt cancelledCount = 0.obs;
+  RxInt needsReviewReplyCount = 0.obs;
+
   // UI States
   RxBool isLoadingStore = false.obs;
   RxBool isLoadingProducts = false.obs;
@@ -37,6 +43,7 @@ class SellerDashboardController extends GetxController {
   void loadDashboardData() {
     loadStore();
     loadProducts();
+    loadOrderStatusCounts();
   }
 
   Future<void> loadStore() async {
@@ -109,6 +116,15 @@ class SellerDashboardController extends GetxController {
         isLoadingProducts.value = false;
       },
     );
+  }
+
+  Future<void> loadOrderStatusCounts() async {
+    // TODO: Implement actual API calls to fetch order counts
+    // For now, using placeholder values
+    needsConfirmationCount.value = 1;
+    needsShipmentCount.value = 0;
+    cancelledCount.value = 0;
+    needsReviewReplyCount.value = 55;
   }
 
   void navigateToProducts() {
@@ -189,5 +205,36 @@ class SellerDashboardController extends GetxController {
 
   void navigateToVerification() {
     Get.toNamed('/seller/verify-contact');
+  }
+
+  // Status Pesanan Navigation Methods
+  void navigateToOrderHistory() {
+    if (store.value?.id != null) {
+      Get.toNamed('/seller/orders', arguments: {'storeId': store.value!.id, 'tab': 'history'});
+    }
+  }
+
+  void navigateToNeedsConfirmation() {
+    if (store.value?.id != null) {
+      Get.toNamed('/seller/orders', arguments: {'storeId': store.value!.id, 'status': 'needs_confirmation'});
+    }
+  }
+
+  void navigateToNeedsShipment() {
+    if (store.value?.id != null) {
+      Get.toNamed('/seller/orders', arguments: {'storeId': store.value!.id, 'status': 'needs_shipment'});
+    }
+  }
+
+  void navigateToCancelled() {
+    if (store.value?.id != null) {
+      Get.toNamed('/seller/orders', arguments: {'storeId': store.value!.id, 'status': 'cancelled'});
+    }
+  }
+
+  void navigateToNeedsReviewReply() {
+    if (store.value?.id != null) {
+      Get.toNamed('/seller/reviews', arguments: {'storeId': store.value!.id, 'needsReply': true});
+    }
   }
 }

@@ -228,6 +228,13 @@ class TextStyles {
     fontFamily: 'Plus Jakarta Sans',
   );
 
+  static TextStyle coolGrey14Regular = TextStyle(
+    fontSize: FontSize.s14,
+    color: AppColors.colorCoolGrey,
+    fontWeight: FontWeight.w400,
+    fontFamily: 'Plus Jakarta Sans',
+  );
+
   static TextStyle dark18Semibold = TextStyle(
     fontSize: FontSize.s18,
     color: AppColors.colorDark,
