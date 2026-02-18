@@ -1,5 +1,8 @@
 import 'package:dartz/dartz.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
+import 'dart:io';
 import '../lib/model/error_response.dart';
 import 'model/seller_verification_model.dart';
 import 'model/store_model.dart';
@@ -7,12 +10,8 @@ import 'model/add_product_model.dart';
 import 'model/store_shipping_setting_model.dart';
 
 class SellerDataSource {
-
-  final Map<String, SellerVerificationModel> _verifications = {};
-  final Map<String, StoreModel> _stores = {};
-  final Map<String, List<AddProductModel>> _storeProducts = {};
-  final Map<String, StoreShippingSettingModel> _shippingSettings = {};
-  final Map<String, String> _uploadedImages = {};
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final FirebaseStorage _storage = FirebaseStorage.instance;
 
   Future<Either<ErrorResponse, SellerVerificationModel>> submitVerification({
     required String userId,
@@ -23,31 +22,31 @@ class SellerDataSource {
     required bool agreedToTerms,
   }) async {
     try {
-      await Future.delayed(const Duration(milliseconds: 1500));
-
+      final now = DateTime.now();
+      
       final verification = SellerVerificationModel(
-        id: 'verification_${DateTime.now().millisecondsSinceEpoch}',
         userId: userId,
         businessType: businessType,
         ktpImageUrl: ktpImageUrl,
         fullName: fullName,
         nik: nik,
         agreedToTerms: agreedToTerms,
-        verificationStatus: 'pending',
-        submittedAt: DateTime.now(),
+        verificationStatus: 'approved', // Auto-approve for now
+        submittedAt: now,
+        verifiedAt: now,
       );
 
-      _verifications[userId] = verification;
+      // Save to Firestore
+      final docRef = await _firestore
+          .collection('seller_verifications')
+          .add(verification.toJson());
+      
+      final savedVerification = verification.copyWith(id: docRef.id);
+      
+      // Update the document with the ID
+      await docRef.update({'id': docRef.id});
 
-
-      await Future.delayed(const Duration(milliseconds: 500));
-      final approvedVerification = verification.copyWith(
-        verificationStatus: 'approved',
-        verifiedAt: DateTime.now(),
-      );
-      _verifications[userId] = approvedVerification;
-
-      return Right(approvedVerification);
+      return Right(savedVerification);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));
     }
@@ -61,56 +60,89 @@ class SellerDataSource {
     required String storeAddressId,
   }) async {
     try {
-      await Future.delayed(const Duration(milliseconds: 1200));
+      // Check if verification exists
+      final verificationQuery = await _firestore
+          .collection('seller_verifications')
+          .where('user_id', isEqualTo: userId)
+          .where('verification_status', isEqualTo: 'approved')
+          .get();
 
-
-      final verification = _verifications[userId];
-      if (verification == null || verification.verificationStatus != 'approved') {
+      if (verificationQuery.docs.isEmpty) {
         return Left(ErrorResponse(
           code: 403,
           message: 'Verifikasi penjual belum disetujui',
         ));
       }
 
+      final existingStoreQuery = await _firestore
+          .collection('stores')
+          .where('user_id', isEqualTo: userId)
+          .get();
 
-      StoreModel? existingStore;
-      try {
-        existingStore = _stores.values.firstWhere((store) => store.userId == userId);
-      } catch (e) {
-        existingStore = null;
-      }
+      final now = DateTime.now();
 
-      if (existingStore != null) {
+      if (existingStoreQuery.docs.isNotEmpty) {
+        // Update existing store
+        final docRef = existingStoreQuery.docs.first.reference;
+        final existingStore = StoreModel.fromJson({
+          ...existingStoreQuery.docs.first.data(),
+          'id': existingStoreQuery.docs.first.id,
+        });
 
         final updatedStore = existingStore.copyWith(
           storeName: storeName,
           email: email,
           phoneNumber: phoneNumber,
           storeAddressId: storeAddressId,
-          updatedAt: DateTime.now(),
+          updatedAt: now,
         );
 
-        _stores[existingStore.id!] = updatedStore;
-
+        await docRef.update(updatedStore.toJson());
         return Right(updatedStore);
       }
 
-      final now = DateTime.now();
+      // Get user data to determine badge level
+      final userDoc = await _firestore.collection('users').doc(userId).get();
+      bool emailVerified = false;
+      bool phoneVerified = false;
+      
+      if (userDoc.exists) {
+        final userData = userDoc.data();
+        emailVerified = userData?['emailVerified'] ?? false;
+        phoneVerified = userData?['phoneVerified'] ?? false;
+      }
+
+      // Determine badge level and quota based on verification
+      String badgeLevel = 'unverified';
+      int productListingQuota = 3; // Default for unverified
+      
+      if (emailVerified && phoneVerified) {
+        badgeLevel = 'verified';
+        productListingQuota = -1; // Unlimited
+      }
+
+      // Create new store
       final store = StoreModel(
-        id: 'store_${now.millisecondsSinceEpoch}',
         userId: userId,
         storeName: storeName,
         email: email,
         phoneNumber: phoneNumber,
         storeAddressId: storeAddressId,
+        badgeLevel: badgeLevel,
+        emailVerified: emailVerified,
+        phoneVerified: phoneVerified,
+        productListingQuota: productListingQuota,
         createdAt: now,
         updatedAt: now,
       );
 
-      _stores[store.id!] = store;
-      _storeProducts[store.id!] = [];
+      final docRef = await _firestore.collection('stores').add(store.toJson());
+      final savedStore = store.copyWith(id: docRef.id);
+      
+      // Update the document with the ID
+      await docRef.update({'id': docRef.id});
 
-      return Right(store);
+      return Right(savedStore);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));
     }
@@ -118,12 +150,16 @@ class SellerDataSource {
 
   Future<Either<ErrorResponse, StoreModel>> getStore(String storeId) async {
     try {
-      await Future.delayed(const Duration(milliseconds: 800));
+      final doc = await _firestore.collection('stores').doc(storeId).get();
 
-      final store = _stores[storeId];
-      if (store == null) {
+      if (!doc.exists) {
         return Left(ErrorResponse(code: 404, message: 'Toko tidak ditemukan'));
       }
+
+      final store = StoreModel.fromJson({
+        ...doc.data()!,
+        'id': doc.id,
+      });
 
       return Right(store);
     } catch (e) {
@@ -133,14 +169,20 @@ class SellerDataSource {
 
   Future<Either<ErrorResponse, StoreModel?>> getStoreByUserId(String userId) async {
     try {
-      await Future.delayed(const Duration(milliseconds: 800));
+      final query = await _firestore
+          .collection('stores')
+          .where('user_id', isEqualTo: userId)
+          .limit(1)
+          .get();
 
-      StoreModel? store;
-      try {
-        store = _stores.values.firstWhere((s) => s.userId == userId);
-      } catch (e) {
-        store = null;
+      if (query.docs.isEmpty) {
+        return const Right(null);
       }
+
+      final store = StoreModel.fromJson({
+        ...query.docs.first.data(),
+        'id': query.docs.first.id,
+      });
 
       return Right(store);
     } catch (e) {
@@ -150,9 +192,7 @@ class SellerDataSource {
 
   Future<Either<ErrorResponse, List<ShippingServiceModel>>> getAvailableShippingServices() async {
     try {
-      await Future.delayed(const Duration(milliseconds: 800));
-
-
+      // Return static list of shipping services
       final services = [
         ShippingServiceModel(
           id: 'jne_reg',
@@ -241,16 +281,16 @@ class SellerDataSource {
 
   Future<Either<ErrorResponse, List<StoreShippingSettingModel>>> getStoreShippingSettings(String storeId) async {
     try {
-      await Future.delayed(const Duration(milliseconds: 800));
+      final query = await _firestore
+          .collection('store_shipping_settings')
+          .where('store_id', isEqualTo: storeId)
+          .get();
 
-      final store = _stores[storeId];
-      if (store == null) {
-        return Left(ErrorResponse(code: 404, message: 'Toko tidak ditemukan'));
-      }
-
-
-      final settings = _shippingSettings.values
-          .where((setting) => setting.storeId == storeId)
+      final settings = query.docs
+          .map((doc) => StoreShippingSettingModel.fromJson({
+                ...doc.data(),
+                'id': doc.id,
+              }))
           .toList();
 
       return Right(settings);
@@ -265,35 +305,57 @@ class SellerDataSource {
     required bool isEnabled,
   }) async {
     try {
-      await Future.delayed(const Duration(milliseconds: 1000));
-
-      final store = _stores[storeId];
-      if (store == null) {
+      // Check if store exists
+      final storeDoc = await _firestore.collection('stores').doc(storeId).get();
+      if (!storeDoc.exists) {
         return Left(ErrorResponse(code: 404, message: 'Toko tidak ditemukan'));
       }
 
       final now = DateTime.now();
-      final settingKey = '${storeId}_$shippingServiceId';
 
+      // Check if setting already exists
+      final existingQuery = await _firestore
+          .collection('store_shipping_settings')
+          .where('store_id', isEqualTo: storeId)
+          .where('shipping_service_id', isEqualTo: shippingServiceId)
+          .get();
 
-      final existingSetting = _shippingSettings[settingKey];
+      if (existingQuery.docs.isNotEmpty) {
+        // Update existing setting
+        final docRef = existingQuery.docs.first.reference;
+        final existingSetting = StoreShippingSettingModel.fromJson({
+          ...existingQuery.docs.first.data(),
+          'id': existingQuery.docs.first.id,
+        });
 
-      final setting = existingSetting?.copyWith(
-            isEnabled: isEnabled,
-            updatedAt: now,
-          ) ??
-          StoreShippingSettingModel(
-            id: settingKey,
-            storeId: storeId,
-            shippingServiceId: shippingServiceId,
-            isEnabled: isEnabled,
-            createdAt: now,
-            updatedAt: now,
-          );
+        final updatedSetting = existingSetting.copyWith(
+          isEnabled: isEnabled,
+          updatedAt: now,
+        );
 
-      _shippingSettings[settingKey] = setting;
+        await docRef.update(updatedSetting.toJson());
+        return Right(updatedSetting);
+      }
 
-      return Right(setting);
+      // Create new setting
+      final setting = StoreShippingSettingModel(
+        storeId: storeId,
+        shippingServiceId: shippingServiceId,
+        isEnabled: isEnabled,
+        createdAt: now,
+        updatedAt: now,
+      );
+
+      final docRef = await _firestore
+          .collection('store_shipping_settings')
+          .add(setting.toJson());
+
+      final savedSetting = setting.copyWith(id: docRef.id);
+      
+      // Update the document with the ID
+      await docRef.update({'id': docRef.id});
+
+      return Right(savedSetting);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));
     }
@@ -309,42 +371,52 @@ class SellerDataSource {
     required List<String> imageUrls,
   }) async {
     try {
-      await Future.delayed(const Duration(milliseconds: 2000));
+      // Verify store exists
+      final storeDoc = await _firestore.collection('stores').doc(storeId).get();
+      if (!storeDoc.exists) {
+        return Left(ErrorResponse(code: 404, message: 'Toko tidak ditemukan'));
+      }
 
-
-      var store = _stores[storeId];
-      if (store == null) {
-
-        if (_stores.isEmpty) {
-          return Left(ErrorResponse(code: 404, message: 'Belum ada toko. Silakan buat toko terlebih dahulu.'));
+      // Check product limit
+      final storeData = storeDoc.data()!;
+      final productListingQuota = storeData['product_listing_quota'] as int?;
+      
+      if (productListingQuota != null && productListingQuota != -1) {
+        // Check current product count
+        final productsQuery = await _firestore
+            .collection('products')
+            .where('store_id', isEqualTo: storeId)
+            .get();
+        
+        if (productsQuery.docs.length >= productListingQuota) {
+          return Left(ErrorResponse(
+            code: 403,
+            message: 'Anda telah mencapai batas maksimal $productListingQuota produk. Verifikasi email dan no. HP untuk menambahkan lebih banyak produk.',
+          ));
         }
-
-        store = _stores.values.first;
-        print('Warning: Using fallback store ${store.id} instead of requested $storeId');
       }
 
       final now = DateTime.now();
 
-      final actualStoreId = store.id!;
-
       final product = AddProductModel(
-        id: 'product_${now.millisecondsSinceEpoch}',
-        storeId: actualStoreId,
+        storeId: storeId,
         productName: productName,
         description: description,
         price: price,
         stock: stock,
+        weight: 0, // Default weight if not provided
         category: category,
         images: imageUrls,
         createdAt: now,
       );
 
-      if (_storeProducts[actualStoreId] == null) {
-        _storeProducts[actualStoreId] = [];
-      }
-      _storeProducts[actualStoreId]!.add(product);
+      final docRef = await _firestore.collection('products').add(product.toJson());
+      final savedProduct = product.copyWith(id: docRef.id);
+      
+      // Update the document with the ID
+      await docRef.update({'id': docRef.id});
 
-      return Right(product);
+      return Right(savedProduct);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));
     }
@@ -352,9 +424,19 @@ class SellerDataSource {
 
   Future<Either<ErrorResponse, List<AddProductModel>>> getStoreProducts(String storeId) async {
     try {
-      await Future.delayed(const Duration(milliseconds: 800));
+      final query = await _firestore
+          .collection('products')
+          .where('store_id', isEqualTo: storeId)
+          .orderBy('created_at', descending: true)
+          .get();
 
-      final products = _storeProducts[storeId] ?? [];
+      final products = query.docs
+          .map((doc) => AddProductModel.fromJson({
+                ...doc.data(),
+                'id': doc.id,
+              }))
+          .toList();
+
       return Right(products);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));
@@ -363,13 +445,16 @@ class SellerDataSource {
 
   Future<Either<ErrorResponse, String>> uploadImage(XFile imageFile) async {
     try {
-      await Future.delayed(const Duration(milliseconds: 1500));
+      final fileName = '${DateTime.now().millisecondsSinceEpoch}_${imageFile.name}';
+      final storageRef = _storage.ref().child('product_images/$fileName');
 
+      // Upload file
+      final uploadTask = await storageRef.putFile(File(imageFile.path));
+      
+      // Get download URL
+      final downloadUrl = await uploadTask.ref.getDownloadURL();
 
-      final imageUrl = 'https://example.com/images/${DateTime.now().millisecondsSinceEpoch}_${imageFile.name}';
-      _uploadedImages[imageFile.path] = imageUrl;
-
-      return Right(imageUrl);
+      return Right(downloadUrl);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: 'Gagal mengunggah gambar: ${e.toString()}'));
     }

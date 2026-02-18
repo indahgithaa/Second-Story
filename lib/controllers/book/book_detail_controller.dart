@@ -52,7 +52,6 @@ class BookDetailController extends GetxController {
   Future<void> toggleWishlist() async {
     if (book.value == null) return;
 
-    // Check authentication
     if (!_authController.requireAuth()) {
       return;
     }
@@ -78,7 +77,6 @@ class BookDetailController extends GetxController {
   void openChat() {
     if (book.value == null) return;
 
-    // Check authentication
     if (!_authController.requireAuth()) {
       return;
     }
@@ -89,7 +87,6 @@ class BookDetailController extends GetxController {
   void buyNow() {
     if (book.value == null) return;
 
-    // Check authentication
     if (!_authController.requireAuth()) {
       return;
     }

@@ -166,12 +166,12 @@ class UploadProductStep extends StatelessWidget {
 
           const SizedBox(height: 10),
 
-          _buildLabel('Berat Buku', required: false),
+          _buildLabel('Berat Buku', required: true),
           const SizedBox(height: 10),
           TextField(
             onChanged: controller.updateWeight,
             keyboardType: TextInputType.number,
-            decoration: _inputDecoration('300 g').copyWith(
+            decoration: _inputDecoration('Masukkan berat produk (gram)').copyWith(
               suffixText: 'g',
             ),
           ),

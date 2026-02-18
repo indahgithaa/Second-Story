@@ -81,15 +81,20 @@ class SellerVerificationStep extends StatelessWidget {
 
           const SizedBox(height: 10),
 
-
           _buildSectionLabel('Email', required: true),
           const SizedBox(height: 10),
-          TextField(
+          Obx(() => TextField(
+            controller: TextEditingController(text: controller.email.value),
             onChanged: controller.updateEmail,
+            enabled: controller.canEditEmail.value,
             keyboardType: TextInputType.emailAddress,
             decoration: InputDecoration(
               hintText: 'Masukkan Email',
               hintStyle: TextStyles.lightGrey14Regular,
+              filled: !controller.canEditEmail.value,
+              fillColor: !controller.canEditEmail.value 
+                  ? AppColors.colorLightGrey.withOpacity(0.3) 
+                  : AppColors.colorWhite,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(AppRadius.medium),
                 borderSide: const BorderSide(color: AppColors.colorLightGrey),
@@ -98,19 +103,40 @@ class SellerVerificationStep extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppRadius.medium),
                 borderSide: const BorderSide(color: AppColors.colorLightGrey),
               ),
+              disabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppRadius.medium),
+                borderSide: BorderSide(color: AppColors.colorLightGrey.withOpacity(0.5)),
+              ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(AppRadius.medium),
                 borderSide: const BorderSide(color: AppColors.colorPrimary),
               ),
+              suffixIcon: !controller.canEditEmail.value
+                  ? const Icon(Icons.lock, color: AppColors.colorGrey, size: 18)
+                  : null,
             ),
-          ),
+          )),
+          Obx(() {
+            if (!controller.canEditEmail.value) {
+              return Padding(
+                padding: const EdgeInsets.only(top: 8.0),
+                child: Text(
+                  'Email hanya bisa diubah setelah No. HP terverifikasi',
+                  style: TextStyles.grey12Regular.copyWith(
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              );
+            }
+            return const SizedBox.shrink();
+          }),
 
           const SizedBox(height: 10),
-
 
           _buildSectionLabel('No. HP', required: true),
           const SizedBox(height: 10),
-          TextField(
+          Obx(() => TextField(
+            controller: TextEditingController(text: controller.phoneNumber.value),
             onChanged: controller.updatePhoneNumber,
             keyboardType: TextInputType.phone,
             decoration: InputDecoration(
@@ -128,11 +154,33 @@ class SellerVerificationStep extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppRadius.medium),
                 borderSide: const BorderSide(color: AppColors.colorPrimary),
               ),
+              suffixIcon: controller.isPhoneVerified.value
+                  ? const Icon(Icons.check_circle, color: Colors.green, size: 20)
+                  : null,
             ),
-          ),
+          )),
+          Obx(() {
+            if (controller.isPhoneVerified.value) {
+              return Padding(
+                padding: const EdgeInsets.only(top: 8.0),
+                child: Row(
+                  children: [
+                    const Icon(Icons.check_circle, color: Colors.green, size: 16),
+                    const SizedBox(width: 4),
+                    Text(
+                      'No. HP telah terverifikasi',
+                      style: TextStyles.grey12Regular.copyWith(
+                        color: Colors.green,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }
+            return const SizedBox.shrink();
+          }),
 
           const SizedBox(height: 10),
-
 
           Obx(() => Row(
             crossAxisAlignment: CrossAxisAlignment.start,

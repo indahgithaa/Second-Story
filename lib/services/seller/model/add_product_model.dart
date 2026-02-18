@@ -5,6 +5,7 @@ class AddProductModel {
   final String description;
   final double price;
   final int stock;
+  final double weight; // in grams
   final String category;
   final List<String> images;
   final DateTime? createdAt;
@@ -16,6 +17,7 @@ class AddProductModel {
     required this.description,
     required this.price,
     required this.stock,
+    required this.weight,
     required this.category,
     required this.images,
     this.createdAt,
@@ -29,6 +31,7 @@ class AddProductModel {
       description: json['description'] as String,
       price: (json['price'] as num).toDouble(),
       stock: json['stock'] as int,
+      weight: (json['weight'] as num?)?.toDouble() ?? 0.0,
       category: json['category'] as String,
       images: (json['images'] as List<dynamic>?)
               ?.map((e) => e as String)
@@ -48,6 +51,7 @@ class AddProductModel {
       'description': description,
       'price': price,
       'stock': stock,
+      'weight': weight,
       'category': category,
       'images': images,
       'created_at': createdAt?.toIso8601String(),
@@ -61,6 +65,7 @@ class AddProductModel {
     String? description,
     double? price,
     int? stock,
+    double? weight,
     String? category,
     List<String>? images,
     DateTime? createdAt,
@@ -72,6 +77,7 @@ class AddProductModel {
       description: description ?? this.description,
       price: price ?? this.price,
       stock: stock ?? this.stock,
+      weight: weight ?? this.weight,
       category: category ?? this.category,
       images: images ?? this.images,
       createdAt: createdAt ?? this.createdAt,

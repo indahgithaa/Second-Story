@@ -108,13 +108,13 @@ class ProfileController extends GetxController {
   Future<void> checkIfUserHasStore() async {
     if (currentUser.value == null) return;
 
-    final result = await sellerRepository.getStore(currentUser.value!.id);
+    final result = await sellerRepository.getStoreByUserId(currentUser.value!.id);
     result.fold(
       (failure) {
         hasStore.value = false;
       },
       (store) {
-        hasStore.value = true;
+        hasStore.value = store != null;
       },
     );
   }
@@ -122,14 +122,16 @@ class ProfileController extends GetxController {
   void navigateToSellBooks() {
     if (currentUser.value == null) return;
 
-
-    if (hasStore.value) {
-
-      Get.toNamed(AppRoutes.sellerDashboard, arguments: currentUser.value!.id);
-    } else {
-
-      Get.toNamed(AppRoutes.sellerOnboarding, arguments: currentUser.value!.id);
-    }
+    // Check if user has store first
+    checkIfUserHasStore().then((_) {
+      if (hasStore.value) {
+        // Navigate to seller dashboard
+        Get.toNamed(AppRoutes.sellerDashboard, arguments: currentUser.value!.id);
+      } else {
+        // Navigate to seller onboarding
+        Get.toNamed(AppRoutes.sellerOnboarding, arguments: currentUser.value!.id);
+      }
+    });
   }
 
   void navigateToAuth() {

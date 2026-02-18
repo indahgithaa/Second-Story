@@ -1,21 +1,51 @@
 import 'package:get/get.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../di/application_module.dart';
 import '../../services/seller/seller_repository.dart';
+import '../auth/auth_controller.dart';
 
 class SellerVerificationController extends GetxController {
   final SellerRepository sellerRepository = locator();
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-
+  // Form fields
   RxString fullName = ''.obs;
   RxString birthDate = ''.obs;
   RxString email = ''.obs;
   RxString phoneNumber = ''.obs;
   RxBool agreedToTerms = false.obs;
 
-
+  // Loading and error states
   RxBool isLoading = false.obs;
   RxString errorMessage = ''.obs;
+  
+  // User verification status
+  RxBool isEmailVerified = false.obs;
+  RxBool isPhoneVerified = false.obs;
+  RxBool canEditEmail = true.obs;
 
+  @override
+  void onInit() {
+    super.onInit();
+    _loadUserData();
+  }
+
+  // Load user data from AuthController
+  Future<void> _loadUserData() async {
+    final authController = Get.find<AuthController>();
+    final currentUser = authController.currentUser.value;
+    
+    if (currentUser != null) {
+      email.value = currentUser.email;
+      fullName.value = currentUser.fullName;
+      phoneNumber.value = currentUser.phoneNumber ?? '';
+      isEmailVerified.value = currentUser.emailVerified;
+      isPhoneVerified.value = currentUser.phoneVerified;
+      
+      // Email can only be changed if phone is verified
+      canEditEmail.value = isPhoneVerified.value;
+    }
+  }
 
   bool get isFormValid {
     return fullName.value.isNotEmpty &&
@@ -35,7 +65,6 @@ class SellerVerificationController extends GetxController {
   }
 
   void updateBirthDate(DateTime date) {
-
     final day = date.day.toString().padLeft(2, '0');
     final month = date.month.toString().padLeft(2, '0');
     final year = date.year.toString();
@@ -43,7 +72,11 @@ class SellerVerificationController extends GetxController {
   }
 
   void updateEmail(String value) {
-    email.value = value;
+    if (canEditEmail.value) {
+      email.value = value;
+    } else {
+      errorMessage.value = 'Email hanya bisa diubah setelah No. HP terverifikasi';
+    }
   }
 
   void updatePhoneNumber(String value) {
@@ -82,7 +115,17 @@ class SellerVerificationController extends GetxController {
     errorMessage.value = '';
 
     try {
+      // Update user's phone number if it was just added
+      final authController = Get.find<AuthController>();
+      final currentUser = authController.currentUser.value;
+      
+      if (currentUser?.phoneNumber != phoneNumber.value) {
+        await _firestore.collection('users').doc(userId).update({
+          'phoneNumber': phoneNumber.value,
+        });
+      }
 
+      // Submit verification
       final result = await sellerRepository.submitVerification(
         userId: userId,
         businessType: 'perorangan',
@@ -100,7 +143,6 @@ class SellerVerificationController extends GetxController {
           return false;
         },
         (verification) {
-
           return true;
         },
       );

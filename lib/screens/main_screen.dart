@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:second_story/screens/profile/profile_screen.dart';
 import 'package:second_story/screens/order/orders_screen.dart';
 import 'package:second_story/styles/app_colors.dart';
+import 'package:second_story/styles/text_styles.dart';
 
 import '../components/navbar/custom_bottom_navbar.dart';
 import '../controllers/auth/auth_controller.dart';
@@ -34,7 +35,6 @@ class _MainScreenState extends State<MainScreen> {
       bottomNavigationBar: CustomBottomNavBar(
         currentIndex: currentIndex,
         onTap: (value) {
-          // Check authentication for restricted tabs
           if ((value == 1 || value == 2) && !authController.isAuthenticated.value) {
             authController.requireAuth();
             return;
@@ -80,20 +80,9 @@ class _MainScreenState extends State<MainScreen> {
           const SizedBox(height: 16),
           Text(
             title,
-            style: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.w600,
-              color: AppColors.colorGrey,
-            ),
+            style: TextStyles.dark14Semibold,
           ),
           const SizedBox(height: 8),
-          Text(
-            'Halaman $title akan segera tersedia',
-            style: const TextStyle(
-              fontSize: 14,
-              color: AppColors.colorGrey,
-            ),
-          ),
         ],
       ),
     );

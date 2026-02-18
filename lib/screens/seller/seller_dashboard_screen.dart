@@ -372,7 +372,7 @@ class SellerDashboardScreen extends StatelessWidget {
             children: [
               _buildMenuItem(
                 Icons.inventory,
-                'Produk',
+                'Etalase Buku',
                 AppColors.colorPrimary,
                 controller.navigateToProducts,
               ),

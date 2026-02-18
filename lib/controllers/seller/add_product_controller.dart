@@ -89,16 +89,18 @@ class AddProductController extends GetxController {
 
 
   bool get isFormValid {
-
+    // Validate all required fields
     final hasValidName = title.value.isNotEmpty || productName.value.isNotEmpty;
     final hasAuthor = author.value.isNotEmpty;
     final hasCondition = selectedCondition.value.isNotEmpty;
     final hasUsageDuration = selectedUsageDuration.value.isNotEmpty;
+    final hasWeight = weightValue > 0;
 
     return hasValidName &&
         hasAuthor &&
         hasCondition &&
         hasUsageDuration &&
+        hasWeight &&
         priceValue > 0 &&
         productImages.length >= minImages &&
         productImages.length <= maxImages;
@@ -115,6 +117,14 @@ class AddProductController extends GetxController {
   int get stockValue {
     try {
       return int.parse(stockText.value);
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  double get weightValue {
+    try {
+      return double.parse(weight.value.replaceAll(',', ''));
     } catch (e) {
       return 0;
     }
@@ -256,6 +266,8 @@ class AddProductController extends GetxController {
         errorMessage.value = 'Kondisi buku harus dipilih';
       } else if (selectedUsageDuration.value.isEmpty) {
         errorMessage.value = 'Lama pemakaian buku harus dipilih';
+      } else if (weightValue <= 0) {
+        errorMessage.value = 'Berat buku harus diisi';
       } else if (priceValue <= 0) {
         errorMessage.value = 'Harga harus lebih dari 0';
       } else if (productImages.length < minImages) {

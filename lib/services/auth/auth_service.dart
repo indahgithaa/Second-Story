@@ -17,13 +17,10 @@ class AuthService {
         _firestore = firestore,
         _prefs = prefs;
 
-  // Get current user stream
   Stream<firebase_auth.User?> get authStateChanges => _firebaseAuth.authStateChanges();
 
-  // Get current user
   firebase_auth.User? get currentUser => _firebaseAuth.currentUser;
 
-  // Check if username is available
   Future<Either<String, bool>> isUsernameAvailable(String username) async {
     try {
       final querySnapshot = await _firestore
@@ -38,7 +35,6 @@ class AuthService {
     }
   }
 
-  // Sign up with email and password
   Future<Either<String, app_user.User>> signUp({
     required String email,
     required String password,
@@ -46,13 +42,11 @@ class AuthService {
     required String username,
   }) async {
     try {
-      // Check if username is available
       final usernameCheck = await isUsernameAvailable(username);
       if (usernameCheck.isLeft() || usernameCheck.getOrElse(() => false) == false) {
         return const Left('Username sudah digunakan');
       }
 
-      // Create user with email and password
       final userCredential = await _firebaseAuth.createUserWithEmailAndPassword(
         email: email,
         password: password,
@@ -62,7 +56,6 @@ class AuthService {
         return const Left('Gagal membuat akun');
       }
 
-      // Create user document in Firestore
       final appUser = app_user.User(
         uid: userCredential.user!.uid,
         email: email,
@@ -73,10 +66,8 @@ class AuthService {
 
       await _firestore.collection('users').doc(appUser.uid).set(appUser.toMap());
 
-      // Update display name
       await userCredential.user!.updateDisplayName(fullName);
 
-      // Save login state
       await _prefs.setBool('isLoggedIn', true);
       await _prefs.setString('userId', appUser.uid);
 
@@ -102,7 +93,6 @@ class AuthService {
     }
   }
 
-  // Sign in with email and password
   Future<Either<String, app_user.User>> signIn({
     required String email,
     required String password,
@@ -117,7 +107,6 @@ class AuthService {
         return const Left('Gagal masuk');
       }
 
-      // Get user data from Firestore
       final userDoc = await _firestore
           .collection('users')
           .doc(userCredential.user!.uid)
@@ -132,7 +121,6 @@ class AuthService {
         userDoc.id,
       );
 
-      // Save login state
       await _prefs.setBool('isLoggedIn', true);
       await _prefs.setString('userId', appUser.uid);
 
@@ -161,7 +149,6 @@ class AuthService {
     }
   }
 
-  // Sign out
   Future<Either<String, void>> signOut() async {
     try {
       await _firebaseAuth.signOut();
@@ -173,7 +160,6 @@ class AuthService {
     }
   }
 
-  // Get user data
   Future<Either<String, app_user.User>> getUserData(String uid) async {
     try {
       final userDoc = await _firestore.collection('users').doc(uid).get();
@@ -193,7 +179,6 @@ class AuthService {
     }
   }
 
-  // Update user profile
   Future<Either<String, void>> updateUserProfile({
     String? fullName,
     String? profileImageUrl,
@@ -223,17 +208,14 @@ class AuthService {
     }
   }
 
-  // Check if user is logged in
   bool get isLoggedIn {
     return _prefs.getBool('isLoggedIn') ?? false;
   }
 
-  // Get saved user ID
   String? get savedUserId {
     return _prefs.getString('userId');
   }
 
-  // Reset password
   Future<Either<String, void>> resetPassword(String email) async {
     try {
       await _firebaseAuth.sendPasswordResetEmail(email: email);

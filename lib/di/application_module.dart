@@ -10,17 +10,14 @@ import 'repository_module.dart';
 final locator = GetIt.instance;
 
 Future<void> init() async {
-  // Firebase instances
   final firebaseAuth = FirebaseAuth.instance;
   final firestore = FirebaseFirestore.instance;
   final prefs = await SharedPreferences.getInstance();
 
-  // Register Firebase instances
   locator.registerSingleton<FirebaseAuth>(firebaseAuth);
   locator.registerSingleton<FirebaseFirestore>(firestore);
   locator.registerSingleton<SharedPreferences>(prefs);
 
-  // Register Auth Service
   locator.registerLazySingleton<AuthService>(
     () => AuthService(
       firebaseAuth: locator(),

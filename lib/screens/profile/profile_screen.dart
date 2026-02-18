@@ -48,6 +48,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: AppSpacing.s),
           _buildBalanceSection(isAuthenticated),
           const SizedBox(height: AppSpacing.s),
+          if (isAuthenticated) _buildVerificationSection(),
+          if (isAuthenticated) const SizedBox(height: AppSpacing.s),
           if (isAuthenticated) _buildActivitySection(),
           if (isAuthenticated) const SizedBox(height: AppSpacing.s),
           _buildHelpSection(),
@@ -113,10 +115,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   color: AppColors.colorPrimary,
                                 ),
                                 const SizedBox(width: AppSpacing.s),
-                                Text(
-                                  'Jual Buku',
+                                Obx(() => Text(
+                                  profileController.hasStore.value ? 'Toko Saya' : 'Jual Buku',
                                   style: TextStyles.primary14Regular,
-                                ),
+                                )),
                                 const SizedBox(width: AppSpacing.s),
                                 const Icon(
                                   Icons.chevron_right,
@@ -296,6 +298,125 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ],
                 ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildVerificationSection() {
+    final authUser = authController.currentUser.value;
+    if (authUser == null) return const SizedBox.shrink();
+    
+    final isEmailVerified = authUser.emailVerified;
+    final isPhoneVerified = authUser.phoneVerified;
+    final isFullyVerified = isEmailVerified && isPhoneVerified;
+    
+    // Don't show if already fully verified
+    if (isFullyVerified) return const SizedBox.shrink();
+    
+    return Container(
+      color: AppColors.colorWhite,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.m),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.verified_user,
+                  color: AppColors.colorPrimary,
+                  size: 20,
+                ),
+                const SizedBox(width: AppSpacing.s),
+                Expanded(
+                  child: Text(
+                    'Verifikasi Akun',
+                    style: TextStyles.dark14Medium,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.s),
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.m),
+              decoration: BoxDecoration(
+                color: AppColors.colorBackground,
+                borderRadius: BorderRadius.circular(AppRadius.medium),
+                border: Border.all(
+                  color: AppColors.colorPrimary.withOpacity(0.2),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        isEmailVerified ? Icons.check_circle : Icons.cancel,
+                        color: isEmailVerified ? Colors.green : AppColors.colorGrey,
+                        size: 18,
+                      ),
+                      const SizedBox(width: AppSpacing.s),
+                      Expanded(
+                        child: Text(
+                          'Email ${isEmailVerified ? 'Terverifikasi' : 'Belum Terverifikasi'}',
+                          style: TextStyles.dark12Regular,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.s),
+                  Row(
+                    children: [
+                      Icon(
+                        isPhoneVerified ? Icons.check_circle : Icons.cancel,
+                        color: isPhoneVerified ? Colors.green : AppColors.colorGrey,
+                        size: 18,
+                      ),
+                      const SizedBox(width: AppSpacing.s),
+                      Expanded(
+                        child: Text(
+                          'No. HP ${isPhoneVerified ? 'Terverifikasi' : 'Belum Terverifikasi'}',
+                          style: TextStyles.dark12Regular,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.m),
+                  Text(
+                    'Verifikasi Email dan No. HP untuk meningkatkan keamanan akun dan mendapat akses fitur lengkap',
+                    style: TextStyles.grey12Regular,
+                  ),
+                  const SizedBox(height: AppSpacing.m),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        // TODO: Navigate to verification screen
+                        Get.snackbar(
+                          'Info',
+                          'Fitur verifikasi akan segera hadir',
+                          snackPosition: SnackPosition.BOTTOM,
+                        );
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.colorPrimary,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.medium),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
+                      ),
+                      child: Text(
+                        'Verifikasi Sekarang',
+                        style: TextStyles.white14Regular,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

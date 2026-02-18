@@ -95,7 +95,7 @@ class SellerProductsScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Produk Saya',
+                    'Etalase Buku Saya',
                     style: TextStyles.dark18Semibold,
                   ),
                   Row(
@@ -193,12 +193,12 @@ class SellerProductsScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: AppSpacing.m),
                           Text(
-                            'Belum ada produk',
+                            'Belum ada buku',
                             style: TextStyles.dark18Semibold,
                           ),
                           const SizedBox(height: AppSpacing.s),
                           Text(
-                            'Produk yang kamu tambahkan akan muncul di sini',
+                            'Buku yang kamu tambahkan akan muncul di sini',
                             style: TextStyles.grey14Regular,
                             textAlign: TextAlign.center,
                           ),
@@ -495,21 +495,21 @@ class SellerProductsScreen extends StatelessWidget {
           children: [
             ListTile(
               leading: const Icon(Icons.share),
-              title: const Text('Bagikan Produk'),
+              title: const Text('Bagikan Buku'),
               onTap: () {
                 Get.back();
               },
             ),
             ListTile(
               leading: const Icon(Icons.file_copy_outlined),
-              title: const Text('Duplikat Produk'),
+              title: const Text('Duplikat Buku'),
               onTap: () {
                 Get.back();
               },
             ),
             ListTile(
               leading: const Icon(Icons.delete_outline, color: AppColors.colorRed),
-              title: const Text('Hapus Produk', style: TextStyle(color: AppColors.colorRed)),
+              title: const Text('Hapus Buku', style: TextStyle(color: AppColors.colorRed)),
               onTap: () {
                 Get.back();
                 _showDeleteConfirmation(product, controller);
@@ -534,7 +534,7 @@ class SellerProductsScreen extends StatelessWidget {
           children: [
             ListTile(
               leading: const Icon(Icons.filter_list),
-              title: const Text('Filter Produk'),
+              title: const Text('Filter Buku'),
               onTap: () {
                 Get.back();
               },
@@ -579,13 +579,13 @@ class SellerProductsScreen extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.m),
               Text(
-                'Hapus Produk?',
+                'Hapus Buku?',
                 style: TextStyles.dark18Semibold,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppSpacing.s),
               Text(
-                'Produk yang dihapus tidak dapat dikembalikan',
+                'Buku yang dihapus tidak dapat dikembalikan',
                 style: TextStyles.grey14Regular,
                 textAlign: TextAlign.center,
               ),
@@ -658,7 +658,7 @@ class SellerProductsScreen extends StatelessWidget {
               ),
             ),
             child: Text(
-              '+ Tambah Produk',
+              '+ Tambah Buku',
               style: TextStyles.white14SemiBold,
             ),
           ),

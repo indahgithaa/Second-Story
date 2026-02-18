@@ -8,7 +8,6 @@ import '../../routes/app_routes.dart';
 class AuthController extends GetxController {
   final AuthService _authService = locator<AuthService>();
 
-  // Observable variables
   final Rx<app_user.User?> currentUser = Rx<app_user.User?>(null);
   final RxBool isLoading = false.obs;
   final RxBool isAuthenticated = false.obs;
@@ -21,11 +20,9 @@ class AuthController extends GetxController {
     _checkInitialAuth();
   }
 
-  // Listen to auth state changes
   void _initAuthListener() {
     _authService.authStateChanges.listen((firebase_auth.User? user) async {
       if (user != null) {
-        // User is signed in
         final result = await _authService.getUserData(user.uid);
         result.fold(
           (error) {
@@ -39,14 +36,12 @@ class AuthController extends GetxController {
           },
         );
       } else {
-        // User is signed out
         isAuthenticated.value = false;
         currentUser.value = null;
       }
     });
   }
 
-  // Check initial auth state
   Future<void> _checkInitialAuth() async {
     final user = _authService.currentUser;
     if (user != null) {
@@ -64,7 +59,6 @@ class AuthController extends GetxController {
     }
   }
 
-  // Check if username is available
   Future<bool> checkUsernameAvailability(String username) async {
     if (username.isEmpty || username.length < 3) {
       return false;
@@ -77,7 +71,6 @@ class AuthController extends GetxController {
     );
   }
 
-  // Sign up
   Future<void> signUp({
     required String email,
     required String password,
@@ -110,7 +103,6 @@ class AuthController extends GetxController {
     }
   }
 
-  // Sign in
   Future<void> signIn({
     required String email,
     required String password,
@@ -139,7 +131,6 @@ class AuthController extends GetxController {
     }
   }
 
-  // Sign out
   Future<void> signOut() async {
     try {
       isLoading.value = true;
@@ -147,7 +138,6 @@ class AuthController extends GetxController {
 
       result.fold(
         (error) {
-          // Error signing out
         },
         (_) {
           currentUser.value = null;
@@ -160,7 +150,6 @@ class AuthController extends GetxController {
     }
   }
 
-  // Check auth and redirect to login if needed
   bool requireAuth() {
     if (!isAuthenticated.value) {
       Get.toNamed(AppRoutes.login);
@@ -169,7 +158,6 @@ class AuthController extends GetxController {
     return true;
   }
 
-  // Reset password
   Future<void> resetPassword(String email) async {
     try {
       isLoading.value = true;
@@ -182,7 +170,7 @@ class AuthController extends GetxController {
           errorMessage.value = error;
         },
         (_) {
-          // Password reset email sent
+          //reset password
         },
       );
     } finally {
