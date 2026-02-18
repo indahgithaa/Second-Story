@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:second_story/screens/profile/profile_screen.dart';
 import 'package:second_story/screens/order/orders_screen.dart';
 import 'package:second_story/styles/app_colors.dart';
 
 import '../components/navbar/custom_bottom_navbar.dart';
+import '../controllers/auth/auth_controller.dart';
 import 'home/home_screen.dart';
 
 class MainScreen extends StatefulWidget {
@@ -17,6 +19,7 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   late int currentIndex;
+  final authController = Get.find<AuthController>();
 
   @override
   void initState() {
@@ -31,6 +34,12 @@ class _MainScreenState extends State<MainScreen> {
       bottomNavigationBar: CustomBottomNavBar(
         currentIndex: currentIndex,
         onTap: (value) {
+          // Check authentication for restricted tabs
+          if ((value == 1 || value == 2) && !authController.isAuthenticated.value) {
+            authController.requireAuth();
+            return;
+          }
+          
           setState(() {
             currentIndex = value;
             print("Index $currentIndex");

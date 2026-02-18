@@ -8,6 +8,7 @@ class CustomTextField extends StatelessWidget {
   final TextEditingController? controller;
   final TextInputType keyboardType;
   final Widget? prefixIcon;
+  final Widget? suffixIcon;
   final String? Function(String?)? validator;
   final void Function(String)? onChanged;
 
@@ -18,6 +19,7 @@ class CustomTextField extends StatelessWidget {
     this.controller,
     this.keyboardType = TextInputType.text,
     this.prefixIcon,
+    this.suffixIcon,
     this.validator,
     this.onChanged,
   });
@@ -42,6 +44,7 @@ class CustomTextField extends StatelessWidget {
             hintText: hint,
             hintStyle: TextStyles.lightGrey16Medium,
             prefixIcon: prefixIcon,
+            suffixIcon: suffixIcon,
             prefixIconColor: AppColors.colorLightGrey,
             filled: true,
             fillColor: AppColors.colorWhite,

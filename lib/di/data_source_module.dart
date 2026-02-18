@@ -10,7 +10,12 @@ import '../services/seller/product/seller_product_data_source.dart';
 
 void initDataSourcesModule(GetIt locator) {
   locator.registerLazySingleton<BookDataSource>(() => BookDataSource());
-  locator.registerLazySingleton<ProfileDataSource>(() => ProfileDataSource());
+  locator.registerLazySingleton<ProfileDataSource>(
+    () => ProfileDataSource(
+      firebaseAuth: locator(),
+      firestore: locator(),
+    ),
+  );
   locator.registerLazySingleton<CheckoutDataSource>(() => CheckoutDataSource());
   locator.registerLazySingleton<SellerDataSource>(() => SellerDataSource());
   locator.registerLazySingleton<OrderDataSource>(() => OrderDataSource());

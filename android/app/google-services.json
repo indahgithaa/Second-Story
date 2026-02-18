@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "885586993069",
+    "project_id": "second-story-app",
+    "storage_bucket": "second-story-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:885586993069:android:d1789e661f5f67de1f8b24",
+        "android_client_info": {
+          "package_name": "com.example.second_story"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBWUa2fqCdiyJ_9loFAK3_qsQ6OM1wccOU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

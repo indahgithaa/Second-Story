@@ -1,6 +1,90 @@
-# 26-onboarding-mobile-indah
+# Second Story - Aplikasi Jual Beli Buku Bekas
 
+Aplikasi mobile untuk jual beli buku bekas berbasis Flutter dengan Firebase Authentication dan Firestore.
 
+## 🚀 Quick Start
+
+### Prerequisites
+- Flutter SDK (3.10.1 atau lebih baru)
+- Dart SDK
+- Android Studio / Xcode (untuk development)
+- Firebase Account
+
+### Installation
+
+1. Clone repository:
+```bash
+git clone https://gitlab.com/bigio/onboarding/intern-2026-first/26-onboarding-mobile-indah.git
+cd 26-onboarding-mobile-indah
+```
+
+2. Install dependencies:
+```bash
+flutter pub get
+```
+
+3. Setup Firebase:
+   - Lihat panduan lengkap di [FIREBASE_SETUP.md](FIREBASE_SETUP.md)
+   - Download `google-services.json` (Android) dan `GoogleService-Info.plist` (iOS)
+   - Konfigurasi `firebase_options.dart`
+
+4. Run aplikasi:
+```bash
+flutter run
+```
+
+## 📱 Features
+
+### ✅ Implemented
+- **Authentication**
+  - Sign up dengan email, password, full name, dan username (unique)
+  - Login dengan email dan password
+  - Logout
+  - Real-time username availability check
+  - Auth state persistence
+  
+- **Auth Guards**
+  - Proteksi fitur: Order, Chat, Favorite, Orders, Notifications
+  - Auto redirect ke login page untuk fitur yang memerlukan authentication
+
+- **Profile Management**
+  - Conditional UI (logged in vs logged out)
+  - Display user info (full name, username)
+  - Logout functionality
+
+- **Book Management**
+  - Browse books (tanpa perlu login)
+  - Search books
+  - View book details
+  - Order books (requires auth)
+  - Add to favorites (requires auth)
+
+### 🚧 In Progress
+- Google Sign-In
+- Password reset
+- Profile image upload
+- Chat functionality
+- Order management
+
+## 📂 Project Structure
+
+```
+lib/
+├── components/        # Reusable UI components
+├── controllers/       # GetX controllers
+├── di/               # Dependency injection
+├── resources/        # Constants and resources
+├── routes/           # App routes configuration
+├── screens/          # UI screens
+├── services/         # Business logic and API services
+│   └── auth/        # Authentication service
+├── styles/          # App styling
+└── utils/           # Utility functions
+```
+
+## 🔥 Firebase Setup
+
+Untuk setup lengkap Firebase, silakan baca [FIREBASE_SETUP.md](FIREBASE_SETUP.md).
 
 ## Getting started
 

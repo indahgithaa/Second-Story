@@ -9,6 +9,7 @@ import '../../components/button/custom_social_auth_button.dart';
 import '../../resources/constants/app_constants.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/text_styles.dart';
+import '../../controllers/auth/auth_controller.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -21,12 +22,22 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final authController = Get.find<AuthController>();
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  void _handleLogin() {
+    if (_formKey.currentState!.validate()) {
+      authController.signIn(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      );
+    }
   }
 
   @override
@@ -105,10 +116,11 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                     const SizedBox(height: 32),
-                    CustomButtonPrimary(
+                    Obx(() => CustomButtonPrimary(
                       text: AppConstants.ACTION_LOGIN,
-                      onPressed: (){},
-                    ),
+                      onPressed: authController.isLoading.value ? null : _handleLogin,
+                      isLoading: authController.isLoading.value,
+                    )),
                     const SizedBox(height: 16),
                     Row(
                       children: [

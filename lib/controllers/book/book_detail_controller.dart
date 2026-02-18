@@ -3,9 +3,11 @@ import '../../di/application_module.dart';
 import '../../routes/app_routes.dart';
 import '../../services/book/book_repository.dart';
 import '../../services/book/model/book_model.dart';
+import '../auth/auth_controller.dart';
 
 class BookDetailController extends GetxController {
   final BookRepository _bookRepository = locator<BookRepository>();
+  final AuthController _authController = Get.find<AuthController>();
 
   final RxBool isLoading = true.obs;
   final RxBool isAddingToWishlist = false.obs;
@@ -50,6 +52,11 @@ class BookDetailController extends GetxController {
   Future<void> toggleWishlist() async {
     if (book.value == null) return;
 
+    // Check authentication
+    if (!_authController.requireAuth()) {
+      return;
+    }
+
     isAddingToWishlist.value = true;
 
     await Future.delayed(const Duration(milliseconds: 500));
@@ -71,11 +78,21 @@ class BookDetailController extends GetxController {
   void openChat() {
     if (book.value == null) return;
 
+    // Check authentication
+    if (!_authController.requireAuth()) {
+      return;
+    }
+
     print('Open chat with seller: ${book.value!.sellerId}');
   }
 
   void buyNow() {
     if (book.value == null) return;
+
+    // Check authentication
+    if (!_authController.requireAuth()) {
+      return;
+    }
 
     Get.toNamed(AppRoutes.checkout, arguments: book.value);
   }

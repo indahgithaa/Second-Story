@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:second_story/routes/app_routes.dart';
 
 import '../../controllers/profile/profile_controller.dart';
+import '../../controllers/auth/auth_controller.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/app_sizes.dart';
 import '../../styles/text_styles.dart';
@@ -18,6 +19,7 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   final profileController = Get.put(ProfileController());
+  final authController = Get.find<AuthController>();
 
   @override
   Widget build(BuildContext context) {
@@ -36,32 +38,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildBody() {
-    if (profileController.isLoadingUser.value) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
-    final user = profileController.currentUser.value;
-    if (user == null) {
-      return const Center(child: Text('User not found'));
-    }
+    final isAuthenticated = authController.isAuthenticated.value;
+    final authUser = authController.currentUser.value;
 
     return SingleChildScrollView(
       child: Column(
         children: [
-          _buildHeader(user),
+          _buildHeader(isAuthenticated, authUser),
           const SizedBox(height: AppSpacing.s),
-          _buildBalanceSection(),
+          _buildBalanceSection(isAuthenticated),
           const SizedBox(height: AppSpacing.s),
-          _buildActivitySection(),
-          const SizedBox(height: AppSpacing.s),
+          if (isAuthenticated) _buildActivitySection(),
+          if (isAuthenticated) const SizedBox(height: AppSpacing.s),
           _buildHelpSection(),
+          if (isAuthenticated) const SizedBox(height: AppSpacing.s),
+          if (isAuthenticated) _buildLogoutButton(),
           const SizedBox(height: AppSpacing.xxl),
         ],
       ),
     );
   }
 
-  Widget _buildHeader(user) {
+  Widget _buildHeader(bool isAuthenticated, authUser) {
     return Container(
       decoration: const BoxDecoration(
         color: AppColors.colorPrimary,
@@ -94,7 +92,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           bottomRight: Radius.circular(AppRadius.large),
                         ),
                         child: InkWell(
-                          onTap: () => profileController.navigateToSellBooks(),
+                          onTap: () {
+                            if (isAuthenticated) {
+                              profileController.navigateToSellBooks();
+                            } else {
+                              authController.requireAuth();
+                            }
+                          },
                           borderRadius: BorderRadius.circular(AppRadius.large),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
@@ -130,101 +134,98 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         Icons.settings,
                         color: AppColors.colorWhite,
                       ),
-                      onPressed: () {},
+                      onPressed: () {
+                        if (!isAuthenticated) {
+                          authController.requireAuth();
+                        }
+                      },
                     ),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.l),
                 Row(
                   children: [
-                    Stack(
-                      children: [
-                        Container(
-                          width: 80,
-                          height: 80,
-                          decoration: BoxDecoration(
-                            color: AppColors.colorLightGrey,
-                            shape: BoxShape.circle,
-                          ),
-                          child: user.profileImageUrl != null
-                              ? ClipOval(
-                                  child: Image.network(
-                                    user.profileImageUrl!,
-                                    fit: BoxFit.cover,
-                                  ),
-                                )
-                              : const Icon(
-                                  Icons.person,
-                                  size: 40,
-                                  color: AppColors.colorGrey,
-                                ),
-                        ),
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                      ],
+                    Container(
+                      width: 80,
+                      height: 80,
+                      decoration: BoxDecoration(
+                        color: AppColors.colorLightGrey,
+                        shape: BoxShape.circle,
+                      ),
+                      child: isAuthenticated && authUser?.profileImageUrl != null
+                          ? ClipOval(
+                              child: Image.network(
+                                authUser!.profileImageUrl!,
+                                fit: BoxFit.cover,
+                              ),
+                            )
+                          : const Icon(
+                              Icons.person,
+                              size: 40,
+                              color: AppColors.colorGrey,
+                            ),
                     ),
                     const SizedBox(width: AppSpacing.m),
                     Expanded(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          ElevatedButton(
-                            onPressed: () => Get.toNamed(AppRoutes.login),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.colorTransparent,
-                              elevation: 0,
-                              side: BorderSide(color: AppColors.colorWhite),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(AppRadius.medium),
-                              ),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.m,
-                                vertical: AppSpacing.s,
-                              ),
+                      child: isAuthenticated && authUser != null
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  authUser.fullName,
+                                  style: TextStyles.white16Bold,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  '@${authUser.username}',
+                                  style: TextStyles.white14Regular,
+                                ),
+                              ],
+                            )
+                          : Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                ElevatedButton(
+                                  onPressed: () => Get.toNamed(AppRoutes.login),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.colorTransparent,
+                                    elevation: 0,
+                                    side: BorderSide(color: AppColors.colorWhite),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(AppRadius.medium),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: AppSpacing.m,
+                                      vertical: AppSpacing.s,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    'Masuk',
+                                    style: TextStyles.white14Regular,
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpacing.s),
+                                ElevatedButton(
+                                  onPressed: () => Get.toNamed(AppRoutes.signup),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.colorWhite,
+                                    elevation: 0,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(AppRadius.medium),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: AppSpacing.m,
+                                      vertical: AppSpacing.s,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    'Daftar',
+                                    style: TextStyles.primary14Regular,
+                                  ),
+                                ),
+                              ],
                             ),
-                            child: Text(
-                              'Masuk',
-                              style: TextStyles.white14Regular,
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.s),
-                          ElevatedButton(
-                            onPressed: () => Get.toNamed(AppRoutes.signup),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.colorWhite,
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(AppRadius.medium),
-                              ),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.m,
-                                vertical: AppSpacing.s,
-                              ),
-                            ),
-                            child: Text(
-                              'Daftar',
-                              style: TextStyles.primary14Regular,
-                            ),
-                          ),
-                        ],
-                      ),
                     ),
                   ],
                 ),
@@ -237,7 +238,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildBalanceSection() {
+  Widget _buildBalanceSection(bool isAuthenticated) {
     return Container(
       color: AppColors.colorWhite,
       child: Padding(
@@ -251,7 +252,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             const SizedBox(height: AppSpacing.s),
             InkWell(
-              onTap: () => profileController.navigateToBalanceDetail(),
+              onTap: () {
+                if (isAuthenticated) {
+                  profileController.navigateToBalanceDetail();
+                } else {
+                  authController.requireAuth();
+                }
+              },
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
                 child: Row(
@@ -272,17 +279,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                              'Masuk untuk melihat saldo',
-                              style: TextStyles.coolGrey12Regular,
+                            isAuthenticated 
+                                ? 'Rp ${profileController.userBalance.value.toStringAsFixed(0)}'
+                                : 'Masuk untuk melihat saldo',
+                            style: isAuthenticated 
+                                ? TextStyles.primary16Medium
+                                : TextStyles.coolGrey12Regular,
                           ),
-
-
-
-
-
-
-
-
                         ],
                       ),
                     ),
@@ -345,7 +348,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     required VoidCallback onTap,
   }) {
     return InkWell(
-      onTap: onTap,
+      onTap: () {
+        if (authController.isAuthenticated.value) {
+          onTap();
+        } else {
+          authController.requireAuth();
+        }
+      },
       borderRadius: BorderRadius.circular(AppRadius.medium),
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.m),
@@ -453,6 +462,59 @@ class _ProfileScreenState extends State<ProfileScreen> {
             color: AppColors.colorBackground,
           ),
       ],
+    );
+  }
+
+  Widget _buildLogoutButton() {
+    return Container(
+      color: AppColors.colorWhite,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.m),
+        child: SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            onPressed: () {
+              Get.dialog(
+                AlertDialog(
+                  title: const Text('Konfirmasi Keluar'),
+                  content: const Text('Apakah Anda yakin ingin keluar?'),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Get.back(),
+                      child: const Text('Batal'),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        Get.back();
+                        authController.signOut();
+                      },
+                      child: const Text('Keluar', style: TextStyle(color: Colors.red)),
+                    ),
+                  ],
+                ),
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red.shade50,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.medium),
+              ),
+              padding: const EdgeInsets.symmetric(
+                vertical: AppSpacing.m,
+              ),
+            ),
+            child: const Text(
+              'Keluar',
+              style: TextStyle(
+                color: Colors.red,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 

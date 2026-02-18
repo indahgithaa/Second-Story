@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'dart:async';
 import 'package:second_story/routes/app_routes.dart';
 import '../../components/input/custom_text_field.dart';
 import '../../components/input/custom_password_field.dart';
@@ -9,6 +10,7 @@ import '../../components/button/custom_social_auth_button.dart';
 import '../../resources/constants/app_constants.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/text_styles.dart';
+import '../../controllers/auth/auth_controller.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -20,16 +22,59 @@ class SignupScreen extends StatefulWidget {
 class _SignupScreenState extends State<SignupScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
+  final _usernameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final authController = Get.find<AuthController>();
+  
   bool _agreedToTerms = false;
+  bool _isCheckingUsername = false;
+  bool _isUsernameAvailable = false;
+  Timer? _debounceTimer;
 
   @override
   void dispose() {
     _nameController.dispose();
+    _usernameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+    _debounceTimer?.cancel();
     super.dispose();
+  }
+
+  void _checkUsernameAvailability(String username) {
+    if (_debounceTimer?.isActive ?? false) _debounceTimer!.cancel();
+    
+    if (username.length < 3) {
+      setState(() {
+        _isCheckingUsername = false;
+        _isUsernameAvailable = false;
+      });
+      return;
+    }
+
+    setState(() {
+      _isCheckingUsername = true;
+    });
+
+    _debounceTimer = Timer(const Duration(milliseconds: 500), () async {
+      final isAvailable = await authController.checkUsernameAvailability(username);
+      setState(() {
+        _isCheckingUsername = false;
+        _isUsernameAvailable = isAvailable;
+      });
+    });
+  }
+
+  void _handleSignup() {
+    if (_formKey.currentState!.validate() && _agreedToTerms) {
+      authController.signUp(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+        fullName: _nameController.text.trim(),
+        username: _usernameController.text.trim().toLowerCase(),
+      );
+    }
   }
 
   @override
@@ -74,6 +119,47 @@ class _SignupScreenState extends State<SignupScreen> {
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return 'Nama tidak boleh kosong';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 10),
+                    CustomTextField(
+                      label: 'Username',
+                      hint: 'Masukkan username',
+                      controller: _usernameController,
+                      keyboardType: TextInputType.text,
+                      prefixIcon: const Icon(Icons.alternate_email),
+                      suffixIcon: _isCheckingUsername
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: Padding(
+                                padding: EdgeInsets.all(12.0),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                            )
+                          : _usernameController.text.length >= 3
+                              ? Icon(
+                                  _isUsernameAvailable ? Icons.check_circle : Icons.cancel,
+                                  color: _isUsernameAvailable ? Colors.green : Colors.red,
+                                )
+                              : null,
+                      onChanged: _checkUsernameAvailability,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Username tidak boleh kosong';
+                        }
+                        if (value.length < 3) {
+                          return 'Username minimal 3 karakter';
+                        }
+                        if (!RegExp(r'^[a-zA-Z0-9_]+$').hasMatch(value)) {
+                          return 'Username hanya boleh huruf, angka, dan underscore';
+                        }
+                        if (!_isUsernameAvailable) {
+                          return 'Username sudah digunakan';
                         }
                         return null;
                       },
@@ -153,10 +239,11 @@ class _SignupScreenState extends State<SignupScreen> {
                       ],
                     ),
                     const SizedBox(height: 32),
-                    CustomButtonPrimary(
+                    Obx(() => CustomButtonPrimary(
                       text: AppConstants.ACTION_SIGNUP,
-                      onPressed: (){},
-                    ),
+                      onPressed: authController.isLoading.value ? null : _handleSignup,
+                      isLoading: authController.isLoading.value,
+                    )),
                     const SizedBox(height: 16),
                     Row(
                       children: [

@@ -1,31 +1,58 @@
 import 'package:dartz/dartz.dart';
+import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../lib/model/error_response.dart';
 import 'model/user_model.dart';
 
 class ProfileDataSource {
+  final firebase_auth.FirebaseAuth _firebaseAuth;
+  final FirebaseFirestore _firestore;
+
+  ProfileDataSource({
+    required firebase_auth.FirebaseAuth firebaseAuth,
+    required FirebaseFirestore firestore,
+  })  : _firebaseAuth = firebaseAuth,
+        _firestore = firestore;
 
   Future<Either<ErrorResponse, UserModel>> getCurrentUser() async {
     try {
-      await Future.delayed(const Duration(milliseconds: 500));
+      final currentUser = _firebaseAuth.currentUser;
+      if (currentUser == null) {
+        return Left(ErrorResponse(code: 401, message: 'User not authenticated'));
+      }
 
-      final now = DateTime.now();
+      final userDoc = await _firestore
+          .collection('users')
+          .doc(currentUser.uid)
+          .get();
+
+      if (!userDoc.exists) {
+        return Left(ErrorResponse(code: 404, message: 'User data not found'));
+      }
+
+      final data = userDoc.data() as Map<String, dynamic>;
+      
       final user = UserModel(
-        id: 'user123',
-        fullname: 'Putu Indah Githa Cahyani',
-        email: 'indahgitha99@gmail.com',
-        phone: '+62 812-3456-7890',
-        role: 'buyer',
-        sellerVerificationLevel: 0,
-        trustScore: 4.5,
-        totalTransactions: 12,
-        unresolvedComplaints: 0,
-        profileCompleted: true,
-        emailVerified: true,
-        phoneVerified: true,
-        createdAt: now.subtract(const Duration(days: 365)),
-        updatedAt: now,
-        balance: 30000,
-        profileImageUrl: null,
+        id: currentUser.uid,
+        fullname: data['fullName'] ?? '',
+        email: data['email'] ?? currentUser.email ?? '',
+        phone: data['phone'],
+        role: data['role'] ?? 'buyer',
+        sellerVerificationLevel: data['sellerVerificationLevel'] ?? 0,
+        trustScore: (data['trustScore'] ?? 0).toDouble(),
+        totalTransactions: data['totalTransactions'] ?? 0,
+        unresolvedComplaints: data['unresolvedComplaints'] ?? 0,
+        profileCompleted: data['profileCompleted'] ?? false,
+        emailVerified: currentUser.emailVerified,
+        phoneVerified: data['phoneVerified'] ?? false,
+        createdAt: data['createdAt'] != null
+            ? DateTime.fromMillisecondsSinceEpoch(data['createdAt'])
+            : DateTime.now(),
+        updatedAt: data['updatedAt'] != null
+            ? DateTime.fromMillisecondsSinceEpoch(data['updatedAt'])
+            : DateTime.now(),
+        balance: (data['balance'] ?? 0).toDouble(),
+        profileImageUrl: data['profileImageUrl'],
       );
 
       return Right(user);
@@ -40,21 +67,32 @@ class ProfileDataSource {
     String? profileImageUrl,
   }) async {
     try {
-      await Future.delayed(const Duration(milliseconds: 800));
+      final currentUser = _firebaseAuth.currentUser;
+      if (currentUser == null) {
+        return Left(ErrorResponse(code: 401, message: 'User not authenticated'));
+      }
 
-      final currentUser = await getCurrentUser();
-      return currentUser.fold(
-        (error) => Left(error),
-        (user) {
-          final updatedUser = user.copyWith(
-            fullname: fullname,
-            phone: phone,
-            profileImageUrl: profileImageUrl,
-            updatedAt: DateTime.now(),
-          );
-          return Right(updatedUser);
-        },
-      );
+      final updates = <String, dynamic>{
+        'updatedAt': DateTime.now().millisecondsSinceEpoch,
+      };
+
+      if (fullname != null) {
+        updates['fullName'] = fullname;
+        await currentUser.updateDisplayName(fullname);
+      }
+      if (phone != null) {
+        updates['phone'] = phone;
+      }
+      if (profileImageUrl != null) {
+        updates['profileImageUrl'] = profileImageUrl;
+      }
+
+      await _firestore
+          .collection('users')
+          .doc(currentUser.uid)
+          .update(updates);
+
+      return await getCurrentUser();
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));
     }
@@ -62,9 +100,24 @@ class ProfileDataSource {
 
   Future<Either<ErrorResponse, double>> getUserBalance() async {
     try {
-      await Future.delayed(const Duration(milliseconds: 300));
+      final currentUser = _firebaseAuth.currentUser;
+      if (currentUser == null) {
+        return Left(ErrorResponse(code: 401, message: 'User not authenticated'));
+      }
 
-      return const Right(30000);
+      final userDoc = await _firestore
+          .collection('users')
+          .doc(currentUser.uid)
+          .get();
+
+      if (!userDoc.exists) {
+        return Left(ErrorResponse(code: 404, message: 'User data not found'));
+      }
+
+      final data = userDoc.data() as Map<String, dynamic>;
+      final balance = (data['balance'] ?? 0).toDouble();
+
+      return Right(balance);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));
     }
@@ -72,9 +125,17 @@ class ProfileDataSource {
 
   Future<Either<ErrorResponse, int>> getFavoriteCount() async {
     try {
-      await Future.delayed(const Duration(milliseconds: 300));
+      final currentUser = _firebaseAuth.currentUser;
+      if (currentUser == null) {
+        return Left(ErrorResponse(code: 401, message: 'User not authenticated'));
+      }
 
-      return const Right(5);
+      final favoritesSnapshot = await _firestore
+          .collection('favorites')
+          .where('userId', isEqualTo: currentUser.uid)
+          .get();
+
+      return Right(favoritesSnapshot.docs.length);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));
     }
@@ -82,9 +143,17 @@ class ProfileDataSource {
 
   Future<Either<ErrorResponse, int>> getReviewsCount() async {
     try {
-      await Future.delayed(const Duration(milliseconds: 300));
+      final currentUser = _firebaseAuth.currentUser;
+      if (currentUser == null) {
+        return Left(ErrorResponse(code: 401, message: 'User not authenticated'));
+      }
 
-      return const Right(3);
+      final reviewsSnapshot = await _firestore
+          .collection('reviews')
+          .where('userId', isEqualTo: currentUser.uid)
+          .get();
+
+      return Right(reviewsSnapshot.docs.length);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));
     }
