@@ -122,13 +122,10 @@ class ProfileController extends GetxController {
   void navigateToSellBooks() {
     if (currentUser.value == null) return;
 
-    // Check if user has store first
     checkIfUserHasStore().then((_) {
       if (hasStore.value) {
-        // Navigate to seller dashboard
         Get.toNamed(AppRoutes.sellerDashboard, arguments: currentUser.value!.id);
       } else {
-        // Navigate to seller onboarding
         Get.toNamed(AppRoutes.sellerOnboarding, arguments: currentUser.value!.id);
       }
     });

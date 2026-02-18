@@ -7,12 +7,10 @@ import 'model/book_image_model.dart';
 class BookDataSource {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  // Fetch books from products collection
   Future<Either<ErrorResponse, List<BookModel>>> getBooks({String? genre}) async {
     try {
       Query query = _firestore.collection('products');
 
-      // Filter by genre/category if provided
       if (genre != null && genre.isNotEmpty) {
         query = query.where('category', isEqualTo: genre);
       }
@@ -23,13 +21,11 @@ class BookDataSource {
         return const Right([]);
       }
 
-      // Convert products to books
       List<BookModel> books = [];
       for (var doc in querySnapshot.docs) {
         try {
           final data = doc.data() as Map<String, dynamic>;
           
-          // Get store info for seller data
           String? storeId = data['store_id'];
           SellerInfo? sellerInfo;
           
@@ -40,7 +36,7 @@ class BookDataSource {
               sellerInfo = SellerInfo(
                 id: storeId,
                 fullname: storeData['store_name'] ?? 'Unknown Seller',
-                location: 'Indonesia', // TODO: Get from address
+                location: 'Indonesia',
                 trustScore: (storeData['rating'] as num?)?.toDouble() ?? 0.0,
                 totalTransactions: storeData['total_sales'] as int? ?? 0,
                 sellerVerificationLevel: _getBadgeVerificationLevel(storeData['badge_level'] as String?),
@@ -48,7 +44,6 @@ class BookDataSource {
             }
           }
 
-          // Convert product to book model
           final book = BookModel(
             id: doc.id,
             sellerId: storeId ?? '',
@@ -73,7 +68,7 @@ class BookDataSource {
           books.add(book);
         } catch (e) {
           print('Error parsing book: $e');
-          continue; // Skip this book if there's an error
+          continue;
         }
       }
 
@@ -104,7 +99,6 @@ class BookDataSource {
 
       final data = doc.data()!;
       
-      // Get store info for seller data
       String? storeId = data['store_id'];
       SellerInfo? sellerInfo;
       
@@ -123,7 +117,6 @@ class BookDataSource {
         }
       }
 
-      // Get images if they exist
       List<BookImageModel>? images;
       if (data['images'] != null && data['images'] is List) {
         images = (data['images'] as List).asMap().entries.map((entry) {

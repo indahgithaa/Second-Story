@@ -8,18 +8,15 @@ class SellerVerificationController extends GetxController {
   final SellerRepository sellerRepository = locator();
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  // Form fields
   RxString fullName = ''.obs;
   RxString birthDate = ''.obs;
   RxString email = ''.obs;
   RxString phoneNumber = ''.obs;
   RxBool agreedToTerms = false.obs;
 
-  // Loading and error states
   RxBool isLoading = false.obs;
   RxString errorMessage = ''.obs;
   
-  // User verification status
   RxBool isEmailVerified = false.obs;
   RxBool isPhoneVerified = false.obs;
   RxBool canEditEmail = true.obs;
@@ -30,7 +27,6 @@ class SellerVerificationController extends GetxController {
     _loadUserData();
   }
 
-  // Load user data from AuthController
   Future<void> _loadUserData() async {
     final authController = Get.find<AuthController>();
     final currentUser = authController.currentUser.value;
@@ -42,7 +38,6 @@ class SellerVerificationController extends GetxController {
       isEmailVerified.value = currentUser.emailVerified;
       isPhoneVerified.value = currentUser.phoneVerified;
       
-      // Email can only be changed if phone is verified
       canEditEmail.value = isPhoneVerified.value;
     }
   }
@@ -115,7 +110,6 @@ class SellerVerificationController extends GetxController {
     errorMessage.value = '';
 
     try {
-      // Update user's phone number if it was just added
       final authController = Get.find<AuthController>();
       final currentUser = authController.currentUser.value;
       
@@ -125,7 +119,6 @@ class SellerVerificationController extends GetxController {
         });
       }
 
-      // Submit verification
       final result = await sellerRepository.submitVerification(
         userId: userId,
         businessType: 'perorangan',

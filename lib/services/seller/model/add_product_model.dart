@@ -5,7 +5,7 @@ class AddProductModel {
   final String description;
   final double price;
   final int stock;
-  final double weight; // in grams
+  final double weight; 
   final String category;
   final List<String> images;
   final DateTime? createdAt;

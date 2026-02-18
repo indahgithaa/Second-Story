@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../di/application_module.dart';
 import '../../routes/app_routes.dart';
 import '../../services/seller/product/seller_product_repository.dart';
@@ -134,7 +133,6 @@ class SellerProductController extends GetxController {
   }
 
   void editProduct(String productId) {
-    // Navigate to edit product screen
     Get.toNamed(AppRoutes.sellerEditProduct, arguments: productId);
   }
 
@@ -149,7 +147,6 @@ class SellerProductController extends GetxController {
     }
 
     try {
-      // Get store information to check quota
       final storeResult = await _sellerRepository.getStore(storeId!);
       
       await storeResult.fold(
@@ -163,17 +160,14 @@ class SellerProductController extends GetxController {
         (store) async {
           final productListingQuota = store.productListingQuota;
           
-          // Check if quota is unlimited
           if (productListingQuota == -1) {
             Get.toNamed(AppRoutes.sellerAddProduct, arguments: storeId);
             return;
           }
           
-          // Check current product count
           final currentProductCount = products.length;
           
           if (currentProductCount >= productListingQuota) {
-            // Show limit reached dialog
             Get.dialog(
               AlertDialog(
                 title: const Text('Batas Produk Tercapai'),
@@ -189,7 +183,6 @@ class SellerProductController extends GetxController {
                   TextButton(
                     onPressed: () {
                       Get.back();
-                      // Navigate to verification/profile screen
                       Get.until((route) => route.isFirst);
                       Get.toNamed(AppRoutes.main);
                     },
@@ -199,7 +192,6 @@ class SellerProductController extends GetxController {
               ),
             );
           } else {
-            // Allow adding product
             Get.toNamed(AppRoutes.sellerAddProduct, arguments: storeId);
           }
         },
@@ -211,9 +203,5 @@ class SellerProductController extends GetxController {
         snackPosition: SnackPosition.BOTTOM,
       );
     }
-  }
-
-  void promoteProduct(String productId) {
-    // TODO: Implement product promotion
   }
 }

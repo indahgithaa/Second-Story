@@ -3,7 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
-import '../lib/model/error_response.dart';
+import 'package:second_story/services/lib/model/error_response.dart';
 import 'model/seller_verification_model.dart';
 import 'model/store_model.dart';
 import 'model/add_product_model.dart';
@@ -31,19 +31,17 @@ class SellerDataSource {
         fullName: fullName,
         nik: nik,
         agreedToTerms: agreedToTerms,
-        verificationStatus: 'approved', // Auto-approve for now
+        verificationStatus: 'approved',
         submittedAt: now,
         verifiedAt: now,
       );
 
-      // Save to Firestore
       final docRef = await _firestore
           .collection('seller_verifications')
           .add(verification.toJson());
       
       final savedVerification = verification.copyWith(id: docRef.id);
       
-      // Update the document with the ID
       await docRef.update({'id': docRef.id});
 
       return Right(savedVerification);
@@ -60,7 +58,6 @@ class SellerDataSource {
     required String storeAddressId,
   }) async {
     try {
-      // Check if verification exists
       final verificationQuery = await _firestore
           .collection('seller_verifications')
           .where('user_id', isEqualTo: userId)
@@ -82,7 +79,6 @@ class SellerDataSource {
       final now = DateTime.now();
 
       if (existingStoreQuery.docs.isNotEmpty) {
-        // Update existing store
         final docRef = existingStoreQuery.docs.first.reference;
         final existingStore = StoreModel.fromJson({
           ...existingStoreQuery.docs.first.data(),
@@ -101,7 +97,6 @@ class SellerDataSource {
         return Right(updatedStore);
       }
 
-      // Get user data to determine badge level
       final userDoc = await _firestore.collection('users').doc(userId).get();
       bool emailVerified = false;
       bool phoneVerified = false;
@@ -112,16 +107,14 @@ class SellerDataSource {
         phoneVerified = userData?['phoneVerified'] ?? false;
       }
 
-      // Determine badge level and quota based on verification
       String badgeLevel = 'unverified';
-      int productListingQuota = 3; // Default for unverified
+      int productListingQuota = 3;
       
       if (emailVerified && phoneVerified) {
         badgeLevel = 'verified';
-        productListingQuota = -1; // Unlimited
+        productListingQuota = -1;
       }
 
-      // Create new store
       final store = StoreModel(
         userId: userId,
         storeName: storeName,
@@ -139,7 +132,6 @@ class SellerDataSource {
       final docRef = await _firestore.collection('stores').add(store.toJson());
       final savedStore = store.copyWith(id: docRef.id);
       
-      // Update the document with the ID
       await docRef.update({'id': docRef.id});
 
       return Right(savedStore);
@@ -192,7 +184,6 @@ class SellerDataSource {
 
   Future<Either<ErrorResponse, List<ShippingServiceModel>>> getAvailableShippingServices() async {
     try {
-      // Return static list of shipping services
       final services = [
         ShippingServiceModel(
           id: 'jne_reg',
@@ -305,7 +296,6 @@ class SellerDataSource {
     required bool isEnabled,
   }) async {
     try {
-      // Check if store exists
       final storeDoc = await _firestore.collection('stores').doc(storeId).get();
       if (!storeDoc.exists) {
         return Left(ErrorResponse(code: 404, message: 'Toko tidak ditemukan'));
@@ -313,7 +303,6 @@ class SellerDataSource {
 
       final now = DateTime.now();
 
-      // Check if setting already exists
       final existingQuery = await _firestore
           .collection('store_shipping_settings')
           .where('store_id', isEqualTo: storeId)
@@ -321,7 +310,6 @@ class SellerDataSource {
           .get();
 
       if (existingQuery.docs.isNotEmpty) {
-        // Update existing setting
         final docRef = existingQuery.docs.first.reference;
         final existingSetting = StoreShippingSettingModel.fromJson({
           ...existingQuery.docs.first.data(),
@@ -337,7 +325,6 @@ class SellerDataSource {
         return Right(updatedSetting);
       }
 
-      // Create new setting
       final setting = StoreShippingSettingModel(
         storeId: storeId,
         shippingServiceId: shippingServiceId,
@@ -352,7 +339,6 @@ class SellerDataSource {
 
       final savedSetting = setting.copyWith(id: docRef.id);
       
-      // Update the document with the ID
       await docRef.update({'id': docRef.id});
 
       return Right(savedSetting);
@@ -371,18 +357,15 @@ class SellerDataSource {
     required List<String> imageUrls,
   }) async {
     try {
-      // Verify store exists
       final storeDoc = await _firestore.collection('stores').doc(storeId).get();
       if (!storeDoc.exists) {
         return Left(ErrorResponse(code: 404, message: 'Toko tidak ditemukan'));
       }
 
-      // Check product limit
       final storeData = storeDoc.data()!;
       final productListingQuota = storeData['product_listing_quota'] as int?;
       
       if (productListingQuota != null && productListingQuota != -1) {
-        // Check current product count
         final productsQuery = await _firestore
             .collection('products')
             .where('store_id', isEqualTo: storeId)
@@ -404,7 +387,7 @@ class SellerDataSource {
         description: description,
         price: price,
         stock: stock,
-        weight: 0, // Default weight if not provided
+        weight: 0, 
         category: category,
         images: imageUrls,
         createdAt: now,
@@ -413,7 +396,6 @@ class SellerDataSource {
       final docRef = await _firestore.collection('products').add(product.toJson());
       final savedProduct = product.copyWith(id: docRef.id);
       
-      // Update the document with the ID
       await docRef.update({'id': docRef.id});
 
       return Right(savedProduct);
@@ -448,10 +430,8 @@ class SellerDataSource {
       final fileName = '${DateTime.now().millisecondsSinceEpoch}_${imageFile.name}';
       final storageRef = _storage.ref().child('product_images/$fileName');
 
-      // Upload file
       final uploadTask = await storageRef.putFile(File(imageFile.path));
       
-      // Get download URL
       final downloadUrl = await uploadTask.ref.getDownloadURL();
 
       return Right(downloadUrl);

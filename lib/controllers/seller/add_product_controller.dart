@@ -89,7 +89,6 @@ class AddProductController extends GetxController {
 
 
   bool get isFormValid {
-    // Validate all required fields
     final hasValidName = title.value.isNotEmpty || productName.value.isNotEmpty;
     final hasAuthor = author.value.isNotEmpty;
     final hasCondition = selectedCondition.value.isNotEmpty;

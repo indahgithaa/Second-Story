@@ -314,7 +314,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final isPhoneVerified = authUser.phoneVerified;
     final isFullyVerified = isEmailVerified && isPhoneVerified;
     
-    // Don't show if already fully verified
     if (isFullyVerified) return const SizedBox.shrink();
     
     return Container(
@@ -396,12 +395,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     width: double.infinity,
                     child: ElevatedButton(
                       onPressed: () {
-                        // TODO: Navigate to verification screen
-                        Get.snackbar(
-                          'Info',
-                          'Fitur verifikasi akan segera hadir',
-                          snackPosition: SnackPosition.BOTTOM,
-                        );
+                        
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.colorPrimary,
