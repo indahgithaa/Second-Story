@@ -14,19 +14,21 @@ class SellerRepository {
 
   Future<Either<ErrorResponse, SellerVerificationModel>> submitVerification({
     required String userId,
-    required String businessType,
-    required String ktpImageUrl,
     required String fullName,
-    required String nik,
-    required bool agreedToTerms,
+    required String birthDate,
+    required String email,
+    required String phoneNumber,
+    String? storeAddressId,
+    List<String>? shippingTypes,
   }) async {
     return await _dataSource.submitVerification(
       userId: userId,
-      businessType: businessType,
-      ktpImageUrl: ktpImageUrl,
       fullName: fullName,
-      nik: nik,
-      agreedToTerms: agreedToTerms,
+      birthDate: birthDate,
+      email: email,
+      phoneNumber: phoneNumber,
+      storeAddressId: storeAddressId,
+      shippingTypes: shippingTypes,
     );
   }
 
@@ -100,5 +102,21 @@ class SellerRepository {
 
   Future<Either<ErrorResponse, String>> uploadImage(XFile imageFile) async {
     return await _dataSource.uploadImage(imageFile);
+  }
+
+  /// Update gambar produk (replace gambar lama dengan baru)
+  Future<Either<ErrorResponse, String>> updateImage({
+    required String oldImageUrl,
+    required XFile newImageFile,
+  }) async {
+    return await _dataSource.updateImage(
+      oldImageUrl: oldImageUrl,
+      newImageFile: newImageFile,
+    );
+  }
+
+  /// Delete gambar produk dari storage
+  Future<Either<ErrorResponse, bool>> deleteImage(String imageUrl) async {
+    return await _dataSource.deleteImage(imageUrl);
   }
 }

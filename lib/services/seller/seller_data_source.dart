@@ -1,9 +1,8 @@
 import 'package:dartz/dartz.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
-import 'dart:io';
 import 'package:second_story/services/lib/model/error_response.dart';
+import '../storage/supabase_storage_service.dart';
 import 'model/seller_verification_model.dart';
 import 'model/store_model.dart';
 import 'model/add_product_model.dart';
@@ -11,26 +10,28 @@ import 'model/store_shipping_setting_model.dart';
 
 class SellerDataSource {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  final FirebaseStorage _storage = FirebaseStorage.instance;
+  final SupabaseStorageService _storageService = SupabaseStorageService();
 
   Future<Either<ErrorResponse, SellerVerificationModel>> submitVerification({
     required String userId,
-    required String businessType,
-    required String ktpImageUrl,
     required String fullName,
-    required String nik,
-    required bool agreedToTerms,
+    required String birthDate,
+    required String email,
+    required String phoneNumber,
+    String? storeAddressId,
+    List<String>? shippingTypes,
   }) async {
     try {
       final now = DateTime.now();
       
       final verification = SellerVerificationModel(
         userId: userId,
-        businessType: businessType,
-        ktpImageUrl: ktpImageUrl,
         fullName: fullName,
-        nik: nik,
-        agreedToTerms: agreedToTerms,
+        birthDate: birthDate,
+        email: email,
+        phoneNumber: phoneNumber,
+        storeAddressId: storeAddressId ?? '',
+        shippingTypes: shippingTypes ?? [],
         verificationStatus: 'approved',
         submittedAt: now,
         verifiedAt: now,
@@ -67,7 +68,7 @@ class SellerDataSource {
       if (verificationQuery.docs.isEmpty) {
         return Left(ErrorResponse(
           code: 403,
-          message: 'Verifikasi penjual belum disetujui',
+          message: 'Pendaftaran penjual belum disetujui',
         ));
       }
 
@@ -425,18 +426,25 @@ class SellerDataSource {
     }
   }
 
+  /// Upload image menggunakan Supabase Storage
+  /// Firebase Auth & Firestore tetap digunakan, hanya storage yang pindah ke Supabase
   Future<Either<ErrorResponse, String>> uploadImage(XFile imageFile) async {
-    try {
-      final fileName = '${DateTime.now().millisecondsSinceEpoch}_${imageFile.name}';
-      final storageRef = _storage.ref().child('product_images/$fileName');
+    return await _storageService.uploadProductImage(imageFile);
+  }
 
-      final uploadTask = await storageRef.putFile(File(imageFile.path));
-      
-      final downloadUrl = await uploadTask.ref.getDownloadURL();
+  /// Update/Replace gambar produk yang sudah ada
+  Future<Either<ErrorResponse, String>> updateImage({
+    required String oldImageUrl,
+    required XFile newImageFile,
+  }) async {
+    return await _storageService.updateProductImage(
+      oldImageUrl: oldImageUrl,
+      newImageFile: newImageFile,
+    );
+  }
 
-      return Right(downloadUrl);
-    } catch (e) {
-      return Left(ErrorResponse(code: 500, message: 'Gagal mengunggah gambar: ${e.toString()}'));
-    }
+  /// Delete gambar produk dari storage
+  Future<Either<ErrorResponse, bool>> deleteImage(String imageUrl) async {
+    return await _storageService.deleteProductImage(imageUrl);
   }
 }

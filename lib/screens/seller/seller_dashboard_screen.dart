@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import '../../components/badge/seller_badge.dart';
+import '../../components/verification/verification_banner.dart';
 import '../../controllers/seller/seller_dashboard_controller.dart';
 import '../../screens/main_screen.dart';
 import '../../styles/app_colors.dart';
@@ -220,44 +221,9 @@ class SellerDashboardScreen extends StatelessWidget {
   }
 
   Widget _buildVerificationBanner(SellerDashboardController controller) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
-      padding: const EdgeInsets.all(AppSpacing.m),
-      decoration: BoxDecoration(
-        color: AppColors.colorWhite,
-        borderRadius: BorderRadius.circular(AppRadius.large),
-        border: Border.all(color: AppColors.colorOrangeShade200),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.s),
-            decoration: BoxDecoration(
-              color: AppColors.colorOrangeShade50,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(Icons.verified_user, color: AppColors.colorOrangeShade700, size: 24),
-          ),
-          const SizedBox(width: AppSpacing.m),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Verifikasi Akun',
-                  style: TextStyles.dark14Semibold,
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  controller.verificationMessage,
-                  style: TextStyles.grey12Regular,
-                ),
-              ],
-            ),
-          ),
-          Icon(Icons.chevron_right, color: AppColors.colorOrangeShade700),
-        ],
-      ),
+    return VerificationBanner(
+      message: controller.verificationMessage,
+      onTap: controller.navigateToVerification,
     );
   }
 

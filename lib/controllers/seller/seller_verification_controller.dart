@@ -2,29 +2,43 @@ import 'package:get/get.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../di/application_module.dart';
 import '../../services/seller/seller_repository.dart';
+import '../../services/checkout/checkout_repository.dart';
+import '../../services/checkout/model/shipping_address_model.dart';
+import '../../services/shipping/shipping_repository.dart';
+import '../../services/shipping/models/shipping_service_model.dart';
 import '../auth/auth_controller.dart';
 
 class SellerVerificationController extends GetxController {
   final SellerRepository sellerRepository = locator();
+  final CheckoutRepository checkoutRepository = locator();
+  final ShippingRepository shippingRepository = locator();
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   RxString fullName = ''.obs;
   RxString birthDate = ''.obs;
   RxString email = ''.obs;
   RxString phoneNumber = ''.obs;
-  RxBool agreedToTerms = false.obs;
+  Rx<ShippingAddressModel?> selectedAddress = Rx<ShippingAddressModel?>(null);
+  RxList<String> selectedShippingTypes = <String>[].obs;
+  RxList<ShippingAddressModel> availableAddresses = <ShippingAddressModel>[].obs;
+  RxList<ShippingServiceModel> availableShippingServices = <ShippingServiceModel>[].obs;
 
   RxBool isLoading = false.obs;
+  RxBool isLoadingAddresses = false.obs;
+  RxBool isLoadingShippingServices = false.obs;
   RxString errorMessage = ''.obs;
   
   RxBool isEmailVerified = false.obs;
   RxBool isPhoneVerified = false.obs;
   RxBool canEditEmail = true.obs;
+  RxBool agreedToTerms = false.obs;
 
   @override
   void onInit() {
     super.onInit();
     _loadUserData();
+    loadAddresses();
+    loadShippingServices();
   }
 
   Future<void> _loadUserData() async {
@@ -33,7 +47,7 @@ class SellerVerificationController extends GetxController {
     
     if (currentUser != null) {
       email.value = currentUser.email;
-      fullName.value = currentUser.fullName;
+      fullName.value = currentUser.username; // Use username as default full name
       phoneNumber.value = currentUser.phoneNumber ?? '';
       isEmailVerified.value = currentUser.emailVerified;
       isPhoneVerified.value = currentUser.phoneVerified;
@@ -78,12 +92,66 @@ class SellerVerificationController extends GetxController {
     phoneNumber.value = value;
   }
 
-  void toggleAgreedToTerms(bool value) {
-    agreedToTerms.value = value;
-  }
-
   void toggleTermsAgreement(bool? value) {
     agreedToTerms.value = value ?? false;
+  }
+
+  void selectAddress(ShippingAddressModel? address) {
+    selectedAddress.value = address;
+  }
+
+  void toggleShippingType(String shippingTypeId, bool selected) {
+    if (selected) {
+      if (!selectedShippingTypes.contains(shippingTypeId)) {
+        selectedShippingTypes.add(shippingTypeId);
+      }
+    } else {
+      selectedShippingTypes.remove(shippingTypeId);
+    }
+  }
+
+  Future<void> loadAddresses() async {
+    final authController = Get.find<AuthController>();
+    final userId = authController.currentUser.value?.uid;
+    
+    if (userId == null) return;
+
+    isLoadingAddresses.value = true;
+    
+    final result = await checkoutRepository.getUserAddresses();
+    
+    result.fold(
+      (failure) {
+        print('Error loading addresses: ${failure.message}');
+        isLoadingAddresses.value = false;
+      },
+      (addresses) {
+        availableAddresses.assignAll(addresses);
+        
+        if (selectedAddress.value == null && addresses.isNotEmpty) {
+          final defaultAddress = addresses.firstWhereOrNull((addr) => addr.isDefault);
+          selectedAddress.value = defaultAddress ?? addresses.first;
+        }
+        
+        isLoadingAddresses.value = false;
+      },
+    );
+  }
+
+  Future<void> loadShippingServices() async {
+    isLoadingShippingServices.value = true;
+    
+    try {
+      final services = await shippingRepository.getActiveShippingServices();
+      availableShippingServices.assignAll(services);
+      
+      print('SellerVerificationController: Loaded ${services.length} shipping services');
+      
+      isLoadingShippingServices.value = false;
+    } catch (e) {
+      print('SellerVerificationController: Error loading shipping services: $e');
+      isLoadingShippingServices.value = false;
+    }
   }
 
   Future<bool> submitVerification(String userId) async {
@@ -99,7 +167,7 @@ class SellerVerificationController extends GetxController {
       } else if (phoneNumber.value.isEmpty) {
         errorMessage.value = 'Nomor HP tidak boleh kosong';
       } else if (!agreedToTerms.value) {
-        errorMessage.value = 'Anda harus menyetujui syarat & ketentuan';
+        errorMessage.value = 'Anda harus menyetujui syarat dan ketentuan';
       } else {
         errorMessage.value = 'Mohon lengkapi semua data yang diperlukan';
       }
@@ -118,14 +186,19 @@ class SellerVerificationController extends GetxController {
           'phoneNumber': phoneNumber.value,
         });
       }
+      
+      if (currentUser?.email != email.value) {
+        await _firestore.collection('users').doc(userId).update({
+          'email': email.value,
+        });
+      }
 
       final result = await sellerRepository.submitVerification(
         userId: userId,
-        businessType: 'perorangan',
-        ktpImageUrl: '',
         fullName: fullName.value,
-        nik: '',
-        agreedToTerms: agreedToTerms.value,
+        birthDate: birthDate.value,
+        email: email.value,
+        phoneNumber: phoneNumber.value,
       );
 
       isLoading.value = false;
@@ -151,7 +224,8 @@ class SellerVerificationController extends GetxController {
     birthDate.value = '';
     email.value = '';
     phoneNumber.value = '';
-    agreedToTerms.value = false;
+    selectedAddress.value = null;
+    selectedShippingTypes.clear();
     errorMessage.value = '';
   }
 

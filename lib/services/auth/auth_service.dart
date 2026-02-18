@@ -38,7 +38,6 @@ class AuthService {
   Future<Either<String, app_user.User>> signUp({
     required String email,
     required String password,
-    required String fullName,
     required String username,
   }) async {
     try {
@@ -59,14 +58,13 @@ class AuthService {
       final appUser = app_user.User(
         uid: userCredential.user!.uid,
         email: email,
-        fullName: fullName,
         username: username.toLowerCase(),
         createdAt: DateTime.now(),
       );
 
       await _firestore.collection('users').doc(appUser.uid).set(appUser.toMap());
 
-      await userCredential.user!.updateDisplayName(fullName);
+      await userCredential.user!.updateDisplayName(username);
 
       await _prefs.setBool('isLoggedIn', true);
       await _prefs.setString('userId', appUser.uid);

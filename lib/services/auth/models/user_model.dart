@@ -1,7 +1,6 @@
 class User {
   final String uid;
   final String email;
-  final String fullName;
   final String username;
   final String? profileImageUrl;
   final String? phoneNumber;
@@ -9,10 +8,12 @@ class User {
   final bool phoneVerified;
   final DateTime createdAt;
 
+  // Computed property for display name
+  String get fullName => username;
+
   User({
     required this.uid,
     required this.email,
-    required this.fullName,
     required this.username,
     this.profileImageUrl,
     this.phoneNumber,
@@ -25,7 +26,6 @@ class User {
     return User(
       uid: uid,
       email: map['email'] ?? '',
-      fullName: map['fullName'] ?? '',
       username: map['username'] ?? '',
       profileImageUrl: map['profileImageUrl'],
       phoneNumber: map['phoneNumber'],
@@ -40,7 +40,6 @@ class User {
   Map<String, dynamic> toMap() {
     return {
       'email': email,
-      'fullName': fullName,
       'username': username,
       'profileImageUrl': profileImageUrl,
       'phoneNumber': phoneNumber,
@@ -53,7 +52,6 @@ class User {
   User copyWith({
     String? uid,
     String? email,
-    String? fullName,
     String? username,
     String? profileImageUrl,
     String? phoneNumber,
@@ -64,7 +62,6 @@ class User {
     return User(
       uid: uid ?? this.uid,
       email: email ?? this.email,
-      fullName: fullName ?? this.fullName,
       username: username ?? this.username,
       profileImageUrl: profileImageUrl ?? this.profileImageUrl,
       phoneNumber: phoneNumber ?? this.phoneNumber,

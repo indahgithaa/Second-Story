@@ -73,7 +73,7 @@ class SellerOnboardingScreen extends StatelessWidget {
       ),
       child: Row(
         children: [
-          _buildStep(0, currentStep, 'Verifikasi Data Diri'),
+          _buildStep(0, currentStep, 'Pendaftaran Penjual'),
           _buildStepLine(currentStep >= 1),
           _buildStep(1, currentStep, 'Informasi Toko'),
           _buildStepLine(currentStep >= 2),

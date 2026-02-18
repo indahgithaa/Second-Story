@@ -1,0 +1,74 @@
+{
+  "shipping_services": {
+    "jne_reg": {
+      "code": "JNE_REG",
+      "name": "JNE Regular",
+      "provider": "JNE",
+      "type": "regular",
+      "description": "Layanan reguler JNE",
+      "estimated_days": 2,
+      "is_active": true,
+      "display_order": 1
+    },
+    "jne_yes": {
+      "code": "JNE_YES",
+      "name": "JNE YES",
+      "provider": "JNE",
+      "type": "express",
+      "description": "Layanan kilat JNE, pengiriman 1 hari",
+      "estimated_days": 1,
+      "is_active": true,
+      "display_order": 2
+    },
+    "jnt_reg": {
+      "code": "JT_REG",
+      "name": "J&T Regular",
+      "provider": "J&T",
+      "type": "regular",
+      "description": "Layanan reguler J&T Express",
+      "estimated_days": 2,
+      "is_active": true,
+      "display_order": 3
+    },
+    "jnt_express": {
+      "code": "JT_EXPRESS",
+      "name": "J&T Express",
+      "provider": "J&T",
+      "type": "express",
+      "description": "Layanan kilat J&T, pengiriman 1 hari",
+      "estimated_days": 1,
+      "is_active": true,
+      "display_order": 4
+    },
+    "sicepat_reg": {
+      "code": "SICEPAT_REG",
+      "name": "SiCepat Regular",
+      "provider": "SiCepat",
+      "type": "regular",
+      "description": "Layanan reguler SiCepat",
+      "estimated_days": 2,
+      "is_active": true,
+      "display_order": 5
+    },
+    "sicepat_best": {
+      "code": "SICEPAT_BEST",
+      "name": "SiCepat BEST",
+      "provider": "SiCepat",
+      "type": "express",
+      "description": "Layanan kilat SiCepat, pengiriman 1 hari",
+      "estimated_days": 1,
+      "is_active": true,
+      "display_order": 6
+    },
+    "anteraja_reg": {
+      "code": "ANTERAJA_REG",
+      "name": "Anteraja Regular",
+      "provider": "Anteraja",
+      "type": "regular",
+      "description": "Layanan reguler Anteraja",
+      "estimated_days": 2,
+      "is_active": true,
+      "display_order": 7
+    }
+  }
+}

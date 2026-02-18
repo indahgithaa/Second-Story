@@ -5,6 +5,7 @@ import 'package:second_story/routes/app_routes.dart';
 
 import '../../controllers/profile/profile_controller.dart';
 import '../../controllers/auth/auth_controller.dart';
+import '../../components/verification/verification_status_card.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/app_sizes.dart';
 import '../../styles/text_styles.dart';
@@ -147,25 +148,57 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: AppSpacing.l),
                 Row(
                   children: [
-                    Container(
-                      width: 80,
-                      height: 80,
-                      decoration: BoxDecoration(
-                        color: AppColors.colorLightGrey,
-                        shape: BoxShape.circle,
-                      ),
-                      child: isAuthenticated && authUser?.profileImageUrl != null
-                          ? ClipOval(
-                              child: Image.network(
-                                authUser!.profileImageUrl!,
-                                fit: BoxFit.cover,
+                    Stack(
+                      children: [
+                        Container(
+                          width: 80,
+                          height: 80,
+                          decoration: BoxDecoration(
+                            color: AppColors.colorLightGrey,
+                            shape: BoxShape.circle,
+                          ),
+                          child: isAuthenticated && authUser?.profileImageUrl != null
+                              ? ClipOval(
+                                  child: Image.network(
+                                    authUser!.profileImageUrl!,
+                                    fit: BoxFit.cover,
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.person,
+                                  size: 40,
+                                  color: AppColors.colorGrey,
+                                ),
+                        ),
+                        if (isAuthenticated)
+                          Positioned(
+                            bottom: 0,
+                            right: 0,
+                            child: GestureDetector(
+                              onTap: () {
+                                // TODO: Add profile photo edit functionality
+                                profileController.navigateToEditProfile();
+                              },
+                              child: Container(
+                                width: 28,
+                                height: 28,
+                                decoration: BoxDecoration(
+                                  color: AppColors.colorPrimary,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: AppColors.colorWhite,
+                                    width: 2,
+                                  ),
+                                ),
+                                child: const Icon(
+                                  Icons.edit,
+                                  size: 14,
+                                  color: AppColors.colorWhite,
+                                ),
                               ),
-                            )
-                          : const Icon(
-                              Icons.person,
-                              size: 40,
-                              color: AppColors.colorGrey,
                             ),
+                          ),
+                      ],
                     ),
                     const SizedBox(width: AppSpacing.m),
                     Expanded(
@@ -174,14 +207,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  authUser.fullName,
+                                  '${authUser.username}',
                                   style: TextStyles.white16Bold,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  '@${authUser.username}',
-                                  style: TextStyles.white14Regular,
+                                  authUser.email,
+                                  style: TextStyles.white14Regular.copyWith(
+                                    fontSize: 12,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ],
                             )
@@ -310,112 +346,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final authUser = authController.currentUser.value;
     if (authUser == null) return const SizedBox.shrink();
     
-    final isEmailVerified = authUser.emailVerified;
-    final isPhoneVerified = authUser.phoneVerified;
-    final isFullyVerified = isEmailVerified && isPhoneVerified;
-    
-    if (isFullyVerified) return const SizedBox.shrink();
-    
-    return Container(
-      color: AppColors.colorWhite,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.m),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(
-                  Icons.verified_user,
-                  color: AppColors.colorPrimary,
-                  size: 20,
-                ),
-                const SizedBox(width: AppSpacing.s),
-                Expanded(
-                  child: Text(
-                    'Verifikasi Akun',
-                    style: TextStyles.dark14Medium,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.s),
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.m),
-              decoration: BoxDecoration(
-                color: AppColors.colorBackground,
-                borderRadius: BorderRadius.circular(AppRadius.medium),
-                border: Border.all(
-                  color: AppColors.colorPrimary.withOpacity(0.2),
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        isEmailVerified ? Icons.check_circle : Icons.cancel,
-                        color: isEmailVerified ? Colors.green : AppColors.colorGrey,
-                        size: 18,
-                      ),
-                      const SizedBox(width: AppSpacing.s),
-                      Expanded(
-                        child: Text(
-                          'Email ${isEmailVerified ? 'Terverifikasi' : 'Belum Terverifikasi'}',
-                          style: TextStyles.dark12Regular,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.s),
-                  Row(
-                    children: [
-                      Icon(
-                        isPhoneVerified ? Icons.check_circle : Icons.cancel,
-                        color: isPhoneVerified ? Colors.green : AppColors.colorGrey,
-                        size: 18,
-                      ),
-                      const SizedBox(width: AppSpacing.s),
-                      Expanded(
-                        child: Text(
-                          'No. HP ${isPhoneVerified ? 'Terverifikasi' : 'Belum Terverifikasi'}',
-                          style: TextStyles.dark12Regular,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.m),
-                  Text(
-                    'Verifikasi Email dan No. HP untuk meningkatkan keamanan akun dan mendapat akses fitur lengkap',
-                    style: TextStyles.grey12Regular,
-                  ),
-                  const SizedBox(height: AppSpacing.m),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.colorPrimary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.medium),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
-                      ),
-                      child: Text(
-                        'Verifikasi Sekarang',
-                        style: TextStyles.white14Regular,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+    return VerificationStatusCard(
+      isEmailVerified: authUser.emailVerified,
+      isPhoneVerified: authUser.phoneVerified,
+      onVerifyPressed: () {
+        
+      },
     );
   }
 

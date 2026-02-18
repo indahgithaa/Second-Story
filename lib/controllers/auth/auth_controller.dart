@@ -74,7 +74,6 @@ class AuthController extends GetxController {
   Future<void> signUp({
     required String email,
     required String password,
-    required String fullName,
     required String username,
   }) async {
     try {
@@ -84,7 +83,6 @@ class AuthController extends GetxController {
       final result = await _authService.signUp(
         email: email,
         password: password,
-        fullName: fullName,
         username: username,
       );
 
