@@ -26,11 +26,15 @@ class AuthController extends GetxController {
         final result = await _authService.getUserData(user.uid);
         result.fold(
           (error) {
-            print('Error loading user data: $error');
+            print('❌ Error loading user data: $error');
             isAuthenticated.value = false;
             currentUser.value = null;
           },
           (appUser) {
+            print('✅ User authenticated: ${appUser.email}');
+            print('   - isAdmin: ${appUser.isAdmin}');
+            print('   - isAdminField: ${appUser.isAdminField}');
+            print('   - role: ${appUser.role.value}');
             isAuthenticated.value = true;
             currentUser.value = appUser;
           },
@@ -121,7 +125,19 @@ class AuthController extends GetxController {
         (user) {
           currentUser.value = user;
           isAuthenticated.value = true;
-          Get.offAllNamed(AppRoutes.main);
+          
+          print('🔐 Login successful for: ${user.email}');
+          print('   - isAdmin: ${user.isAdmin}');
+          print('   - isAdminField: ${user.isAdminField}');
+          print('   - role: ${user.role.value}');
+          
+          if (user.isAdmin || user.isSuperAdmin) {
+            print('👑 Redirecting to Admin Dashboard');
+            Get.offAllNamed(AppRoutes.adminMain);
+          } else {
+            print('👤 Redirecting to User Dashboard');
+            Get.offAllNamed(AppRoutes.main);
+          }
         },
       );
     } finally {

@@ -1,5 +1,6 @@
 import 'book_image_model.dart';
 import 'book_condition_model.dart';
+import 'book_approval_status.dart';
 
 class BookModel {
   final String id;
@@ -15,6 +16,11 @@ class BookModel {
   final int viewsCount;
   final DateTime createdAt;
   final DateTime updatedAt;
+
+  final BookApprovalStatus approvalStatus;
+  final String? reviewedByAdminId;
+  final DateTime? reviewedAt;
+  final String? rejectionReason;
 
   final String? coverImageUrl;
   final SellerInfo? sellerInfo;
@@ -36,6 +42,10 @@ class BookModel {
     this.viewsCount = 0,
     required this.createdAt,
     required this.updatedAt,
+    this.approvalStatus = BookApprovalStatus.pending,
+    this.reviewedByAdminId,
+    this.reviewedAt,
+    this.rejectionReason,
     this.coverImageUrl,
     this.sellerInfo,
     this.images,
@@ -54,6 +64,14 @@ class BookModel {
       conditionLevel: json['condition_level'] as String,
       genre: json['genre'] as String?,
       status: json['status'] as String? ?? 'Available',
+      approvalStatus: json['approval_status'] != null
+          ? BookApprovalStatus.fromString(json['approval_status'] as String)
+          : BookApprovalStatus.pending,
+      reviewedByAdminId: json['reviewed_by_admin_id'] as String?,
+      reviewedAt: json['reviewed_at'] != null
+          ? DateTime.parse(json['reviewed_at'] as String)
+          : null,
+      rejectionReason: json['rejection_reason'] as String?,
       isActive: json['is_active'] as bool? ?? true,
       viewsCount: json['views_count'] as int? ?? 0,
       createdAt: DateTime.parse(json['created_at'] as String),
@@ -81,6 +99,10 @@ class BookModel {
       'title': title,
       'author': author,
       'description': description,
+      'approval_status': approvalStatus.value,
+      'reviewed_by_admin_id': reviewedByAdminId,
+      'reviewed_at': reviewedAt?.toIso8601String(),
+      'rejection_reason': rejectionReason,
       'price': price,
       'condition_level': conditionLevel,
       'genre': genre,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'dart:async';
+import '../../controllers/auth/auth_controller.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/text_styles.dart';
 import '../../routes/app_routes.dart';
@@ -16,9 +17,28 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    Timer(const Duration(seconds: 3), () {
+    _initialize();
+  }
+
+  Future<void> _initialize() async {
+    await Future.delayed(const Duration(seconds: 2));
+    
+    final authController = Get.find<AuthController>();
+    
+    await Future.delayed(const Duration(milliseconds: 500));
+    
+    if (authController.isAuthenticated.value && authController.currentUser.value != null) {
+      final user = authController.currentUser.value!;
+      print('User logged in: ${user.email}, isAdmin: ${user.isAdmin}, role: ${user.role.value}');
+      
+      if (user.isAdmin || user.isSuperAdmin) {
+        Get.offAllNamed(AppRoutes.adminMain);
+      } else {
+        Get.offAllNamed(AppRoutes.main);
+      }
+    } else {
       Get.offNamed(AppRoutes.onboarding);
-    });
+    }
   }
 
   @override

@@ -20,6 +20,8 @@ import 'package:second_story/screens/seller/seller_shipping_selection_screen.dar
 import 'package:second_story/screens/address/address_selection_screen.dart';
 import 'package:second_story/screens/payment_method/payment_method_screen.dart';
 import 'package:second_story/screens/voucher/voucher_screen.dart';
+import 'package:second_story/screens/admin/admin_main_screen.dart';
+import 'package:second_story/screens/admin/admin_dashboard_screen.dart';
 
 class AppRoutes {
   static const String splash = "/";
@@ -58,6 +60,9 @@ class AppRoutes {
   static const String sellerOrderDetail = "/seller/order-detail";
   static const String storeDetail = "/store";
 
+  static const String adminMain = "/admin/main";
+  static const String adminDashboard = "/admin/dashboard";
+
   static final routes = [
     GetPage(name: AppRoutes.splash, page: () => const SplashScreen()),
     GetPage(name: AppRoutes.onboarding, page: () => const OnboardingScreen()),
@@ -76,6 +81,8 @@ class AppRoutes {
     GetPage(name: AppRoutes.sellerOnboarding, page: () => const SellerOnboardingScreen()),
     GetPage(name: AppRoutes.sellerDashboard, page: () => const SellerDashboardScreen()),
     GetPage(name: AppRoutes.sellerOrders, page: () => const SellerOrdersScreen()),
+    GetPage(name: AppRoutes.adminMain, page: () => const AdminMainScreen()),
+    GetPage(name: AppRoutes.adminDashboard, page: () => const AdminDashboardScreen()),
     GetPage(name: AppRoutes.sellerProducts, page: () => const SellerProductsScreen()),
     GetPage(name: AppRoutes.shippingSettings, page: () => const ShippingSettingsScreen()),
     GetPage(name: AppRoutes.sellerAddressSelection, page: () => const SellerAddressSelectionScreen()),

@@ -8,6 +8,7 @@ import 'package:second_story/config/supabase_config.dart';
 import 'package:second_story/routes/app_routes.dart';
 import 'package:second_story/styles/app_colors.dart';
 import 'package:second_story/controllers/auth/auth_controller.dart';
+import 'package:second_story/services/admin/admin_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,6 +25,7 @@ void main() async {
   await di.init();
   
   Get.put(AuthController());
+  Get.put(AdminService());
   
   runApp(const MyApp());
 }

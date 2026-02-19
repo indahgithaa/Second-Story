@@ -326,5 +326,47 @@ class TextStyles {
     fontFamily: 'Plus Jakarta Sans',
   );
 
+  static TextStyle white20Bold = TextStyle(
+    fontSize: FontSize.s20,
+    color: AppColors.colorWhite,
+    fontWeight: FontWeight.w700,
+    fontFamily: 'Plus Jakarta Sans',
+  );
+
+  static TextStyle white24Bold = TextStyle(
+    fontSize: FontSize.s24,
+    color: AppColors.colorWhite,
+    fontWeight: FontWeight.w700,
+    fontFamily: 'Plus Jakarta Sans',
+  );
+
+  static TextStyle white12Regular = TextStyle(
+    fontSize: FontSize.s12,
+    color: AppColors.colorWhite,
+    fontWeight: FontWeight.w400,
+    fontFamily: 'Plus Jakarta Sans',
+  );
+
+  static TextStyle dark16Bold = TextStyle(
+    fontSize: FontSize.s16,
+    color: AppColors.colorDark,
+    fontWeight: FontWeight.w700,
+    fontFamily: 'Plus Jakarta Sans',
+  );
+
+  static TextStyle dark18Bold = TextStyle(
+    fontSize: FontSize.s18,
+    color: AppColors.colorDark,
+    fontWeight: FontWeight.w700,
+    fontFamily: 'Plus Jakarta Sans',
+  );
+
+  static TextStyle dark14Bold = TextStyle(
+    fontSize: FontSize.s14,
+    color: AppColors.colorDark,
+    fontWeight: FontWeight.w700,
+    fontFamily: 'Plus Jakarta Sans',
+  );
+
   
 }

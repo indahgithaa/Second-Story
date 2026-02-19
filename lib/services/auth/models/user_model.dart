@@ -1,3 +1,5 @@
+import 'user_role.dart';
+
 class User {
   final String uid;
   final String email;
@@ -7,8 +9,14 @@ class User {
   final bool emailVerified;
   final bool phoneVerified;
   final DateTime createdAt;
-
+  final UserRole role;
+  final bool isTrustedSeller;
+  final bool isAdminField;
   String get fullName => username;
+  
+  bool get isAdmin => role.isAdmin || isAdminField;
+  bool get isSuperAdmin => role.isSuperAdmin;
+  bool get isSeller => role.isSeller;
 
   User({
     required this.uid,
@@ -19,6 +27,9 @@ class User {
     this.emailVerified = false,
     this.phoneVerified = false,
     required this.createdAt,
+    this.role = UserRole.buyer,
+    this.isTrustedSeller = false,
+    this.isAdminField = false,
   });
 
   factory User.fromMap(Map<String, dynamic> map, String uid) {
@@ -33,6 +44,11 @@ class User {
       createdAt: map['createdAt'] != null 
           ? DateTime.fromMillisecondsSinceEpoch(map['createdAt'])
           : DateTime.now(),
+      role: map['role'] != null 
+          ? UserRole.fromString(map['role'] as String)
+          : UserRole.buyer,
+      isTrustedSeller: map['isTrustedSeller'] ?? false,
+      isAdminField: map['isAdmin'] ?? false,
     );
   }
 
@@ -41,6 +57,9 @@ class User {
       'email': email,
       'username': username,
       'profileImageUrl': profileImageUrl,
+      'role': role.value,
+      'isTrustedSeller': isTrustedSeller,
+      'isAdmin': isAdminField,
       'phoneNumber': phoneNumber,
       'emailVerified': emailVerified,
       'phoneVerified': phoneVerified,
@@ -57,6 +76,9 @@ class User {
     bool? emailVerified,
     bool? phoneVerified,
     DateTime? createdAt,
+    UserRole? role,
+    bool? isTrustedSeller,
+    bool? isAdminField,
   }) {
     return User(
       uid: uid ?? this.uid,
@@ -67,6 +89,9 @@ class User {
       emailVerified: emailVerified ?? this.emailVerified,
       phoneVerified: phoneVerified ?? this.phoneVerified,
       createdAt: createdAt ?? this.createdAt,
+      role: role ?? this.role,
+      isTrustedSeller: isTrustedSeller ?? this.isTrustedSeller,
+      isAdminField: isAdminField ?? this.isAdminField,
     );
   }
 }
