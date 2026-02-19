@@ -7,17 +7,44 @@ import 'model/book_image_model.dart';
 class BookDataSource {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
+  DateTime _parseDate(dynamic value) {
+    if (value == null) return DateTime.now();
+    
+    if (value is Timestamp) {
+      return value.toDate();
+    } else if (value is String) {
+      try {
+        return DateTime.parse(value);
+      } catch (e) {
+        return DateTime.now();
+      }
+    }
+    return DateTime.now();
+  }
+
   Future<Either<ErrorResponse, List<BookModel>>> getBooks({String? genre}) async {
     try {
-      Query query = _firestore.collection('products');
+      print('Fetching books from Firestore collection: books');
+      if (genre != null) print('   Filter by genre: $genre');
+      
+      Query query = _firestore.collection('books');
 
       if (genre != null && genre.isNotEmpty) {
         query = query.where('category', isEqualTo: genre);
       }
 
-      final querySnapshot = await query.orderBy('created_at', descending: true).get();
+      QuerySnapshot querySnapshot;
+      try {
+        querySnapshot = await query.orderBy('created_at', descending: true).get();
+      } catch (e) {
+        print('OrderBy failed (missing index?), fetching without order: $e');
+        querySnapshot = await query.get();
+      }
+
+      print('   Found ${querySnapshot.docs.length} documents');
 
       if (querySnapshot.docs.isEmpty) {
+        print('No books found in collection');
         return const Right([]);
       }
 
@@ -25,6 +52,7 @@ class BookDataSource {
       for (var doc in querySnapshot.docs) {
         try {
           final data = doc.data() as Map<String, dynamic>;
+          print('   Processing book: ${doc.id} - ${data['product_name']}');
           
           String? storeId = data['store_id'];
           SellerInfo? sellerInfo;
@@ -56,8 +84,8 @@ class BookDataSource {
             status: 'Available',
             isActive: true,
             viewsCount: data['views_count'] ?? 0,
-            createdAt: (data['created_at'] as Timestamp?)?.toDate() ?? DateTime.now(),
-            updatedAt: (data['updated_at'] as Timestamp?)?.toDate() ?? DateTime.now(),
+            createdAt: _parseDate(data['created_at']),
+            updatedAt: _parseDate(data['updated_at']),
             coverImageUrl: (data['images'] as List?)?.isNotEmpty == true 
                 ? data['images'][0] 
                 : null,
@@ -66,12 +94,14 @@ class BookDataSource {
           );
 
           books.add(book);
+          print('Added: ${book.title} - Rp ${book.price}');
         } catch (e) {
-          print('Error parsing book: $e');
+          print('Error parsing book ${doc.id}: $e');
           continue;
         }
       }
 
+      print('Successfully loaded ${books.length} books');
       return Right(books);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));
@@ -91,7 +121,7 @@ class BookDataSource {
 
   Future<Either<ErrorResponse, BookModel>> getBookById(String id) async {
     try {
-      final doc = await _firestore.collection('products').doc(id).get();
+      final doc = await _firestore.collection('books').doc(id).get();
 
       if (!doc.exists) {
         return Left(ErrorResponse(code: 404, message: 'Book not found'));
@@ -143,8 +173,8 @@ class BookDataSource {
         status: 'Available',
         isActive: true,
         viewsCount: data['views_count'] ?? 0,
-        createdAt: (data['created_at'] as Timestamp?)?.toDate() ?? DateTime.now(),
-        updatedAt: (data['updated_at'] as Timestamp?)?.toDate() ?? DateTime.now(),
+        createdAt: _parseDate(data['created_at']),
+        updatedAt: _parseDate(data['updated_at']),
         coverImageUrl: (data['images'] as List?)?.isNotEmpty == true 
             ? data['images'][0] 
             : null,

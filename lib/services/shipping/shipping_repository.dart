@@ -5,15 +5,11 @@ import 'models/shipping_service_model.dart';
 class ShippingRepository extends GetxService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   
-  // Cache untuk menghindari fetch berulang
   final RxList<ShippingServiceModel> _cachedServices = <ShippingServiceModel>[].obs;
   final RxBool _isCached = false.obs;
 
-  /// Fetch all active shipping services from Firestore
-  /// Returns cached data if available
   Future<List<ShippingServiceModel>> getActiveShippingServices() async {
     try {
-      // Return cache if available
       if (_isCached.value && _cachedServices.isNotEmpty) {
         print('ShippingRepository: Returning ${_cachedServices.length} cached services');
         return _cachedServices;
@@ -36,7 +32,6 @@ class ShippingRepository extends GetxService {
         return ShippingServiceModel.fromMap(doc.data(), doc.id);
       }).toList();
 
-      // Update cache
       _cachedServices.value = services;
       _isCached.value = true;
 
@@ -49,21 +44,17 @@ class ShippingRepository extends GetxService {
     } catch (e) {
       print('ShippingRepository: Error fetching shipping services: $e');
       
-      // Return cached data if fetch fails
       if (_cachedServices.isNotEmpty) {
         print('ShippingRepository: Returning ${_cachedServices.length} cached services due to error');
         return _cachedServices;
       }
       
-      // Return fallback hardcoded services
       return _getFallbackServices();
     }
   }
 
-  /// Get shipping service by ID
   Future<ShippingServiceModel?> getShippingServiceById(String id) async {
     try {
-      // Check cache first
       if (_cachedServices.isNotEmpty) {
         final cached = _cachedServices.firstWhereOrNull((s) => s.id == id);
         if (cached != null) return cached;
@@ -83,12 +74,10 @@ class ShippingRepository extends GetxService {
     }
   }
 
-  /// Get multiple shipping services by IDs
   Future<List<ShippingServiceModel>> getShippingServicesByIds(List<String> ids) async {
     if (ids.isEmpty) return [];
 
     try {
-      // Check cache first
       if (_cachedServices.isNotEmpty) {
         final cached = _cachedServices.where((s) => ids.contains(s.id)).toList();
         if (cached.length == ids.length) {
@@ -98,7 +87,6 @@ class ShippingRepository extends GetxService {
 
       final services = <ShippingServiceModel>[];
       
-      // Firestore 'in' query has limit of 10 items
       for (var i = 0; i < ids.length; i += 10) {
         final batch = ids.skip(i).take(10).toList();
         
@@ -121,20 +109,17 @@ class ShippingRepository extends GetxService {
     }
   }
 
-  /// Force refresh cache from Firestore
   Future<void> refreshCache() async {
     _isCached.value = false;
     _cachedServices.clear();
     await getActiveShippingServices();
   }
 
-  /// Clear cache (useful for testing)
   void clearCache() {
     _cachedServices.clear();
     _isCached.value = false;
   }
 
-  /// Fallback hardcoded services if Firestore fails
   List<ShippingServiceModel> _getFallbackServices() {
     print('ShippingRepository: Using fallback hardcoded shipping services');
     return [

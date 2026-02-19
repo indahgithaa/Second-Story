@@ -6,6 +6,7 @@ import '../../styles/app_colors.dart';
 import '../../styles/app_sizes.dart';
 import '../../styles/text_styles.dart';
 import '../../utils/formatter_util.dart';
+import '../../utils/image_util.dart';
 
 class CustomBookCard extends StatelessWidget {
   final BookModel book;
@@ -46,15 +47,11 @@ class CustomBookCard extends StatelessWidget {
                     Container(
                       width: double.infinity,
                       color: AppColors.colorLightGrey,
-                      child: book.coverImageUrl != null
-                          ? Image.network(
-                              book.coverImageUrl!,
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) {
-                                return _buildPlaceholder();
-                              },
-                            )
-                          : _buildPlaceholder(),
+                      child: ImageUtil.buildNetworkImage(
+                        book.coverImageUrl,
+                        fit: BoxFit.cover,
+                        errorWidget: _buildPlaceholder(),
+                      ),
                     ),
                     Positioned(
                       top: 8,

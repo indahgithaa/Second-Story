@@ -104,7 +104,6 @@ class SellerRepository {
     return await _dataSource.uploadImage(imageFile);
   }
 
-  /// Update gambar produk (replace gambar lama dengan baru)
   Future<Either<ErrorResponse, String>> updateImage({
     required String oldImageUrl,
     required XFile newImageFile,
@@ -115,7 +114,6 @@ class SellerRepository {
     );
   }
 
-  /// Delete gambar produk dari storage
   Future<Either<ErrorResponse, bool>> deleteImage(String imageUrl) async {
     return await _dataSource.deleteImage(imageUrl);
   }

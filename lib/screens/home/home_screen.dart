@@ -9,6 +9,7 @@ import '../../routes/app_routes.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/app_sizes.dart';
 import '../../styles/text_styles.dart';
+import '../../utils/image_util.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -150,28 +151,49 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                       )
-                    : Padding(
-                        padding: const EdgeInsets.all(AppSpacing.m),
-                        child: GridView.builder(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            childAspectRatio: 0.65,
-                            crossAxisSpacing: AppSpacing.m,
-                            mainAxisSpacing: AppSpacing.m,
-                          ),
-                          itemCount: homeController.bookList.length,
-                          itemBuilder: (context, index) {
-                            return CustomBookCard(
-                              book: homeController.bookList[index],
-                              onTap: () => homeController.onBookTapped(
-                                homeController.bookList[index],
+                    : homeController.bookList.isEmpty
+                        ? Padding(
+                            padding: const EdgeInsets.all(AppSpacing.xl),
+                            child: Center(
+                              child: Column(
+                                children: [
+                                  Icon(
+                                    Icons.book_outlined,
+                                    size: 64,
+                                    color: AppColors.colorGrey.withOpacity(0.3),
+                                  ),
+                                  const SizedBox(height: AppSpacing.m),
+                                  Text(
+                                    'Belum ada buku',
+                                    style: TextStyles.grey16Medium,
+                                  ),
+                                  const SizedBox(height: AppSpacing.s),
+                                ],
                               ),
-                            );
-                          },
-                        ),
-                      ),
+                            ),
+                          )
+                        : Padding(
+                            padding: const EdgeInsets.all(AppSpacing.m),
+                            child: GridView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                childAspectRatio: 0.65,
+                                crossAxisSpacing: AppSpacing.m,
+                                mainAxisSpacing: AppSpacing.m,
+                              ),
+                              itemCount: homeController.bookList.length,
+                              itemBuilder: (context, index) {
+                                return CustomBookCard(
+                                  book: homeController.bookList[index],
+                                  onTap: () => homeController.onBookTapped(
+                                    homeController.bookList[index],
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
               ],
             ),
           ),
@@ -217,21 +239,19 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      Image.network(
+                      ImageUtil.buildNetworkImage(
                         carousel.imageUrl,
                         fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Container(
-                            color: AppColors.colorPrimary.withOpacity(0.3),
-                            child: const Center(
-                              child: Icon(
-                                Icons.image,
-                                size: 48,
-                                color: AppColors.colorGrey,
-                              ),
+                        errorWidget: Container(
+                          color: AppColors.colorPrimary.withOpacity(0.3),
+                          child: const Center(
+                            child: Icon(
+                              Icons.image,
+                              size: 48,
+                              color: AppColors.colorGrey,
                             ),
-                          );
-                        },
+                          ),
+                        ),
                       ),
                     ],
                   ),

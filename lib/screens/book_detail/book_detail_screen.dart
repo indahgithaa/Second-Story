@@ -11,6 +11,7 @@ import '../../styles/app_colors.dart';
 import '../../styles/app_sizes.dart';
 import '../../styles/text_styles.dart';
 import '../../utils/formatter_util.dart';
+import '../../utils/image_util.dart';
 
 class BookDetailScreen extends StatelessWidget {
   const BookDetailScreen({super.key});
@@ -146,17 +147,15 @@ class BookDetailScreen extends StatelessWidget {
                 ? displayImages[index]['url']
                 : displayImages[index].imageUrl;
 
-              return Image.network(
+              return ImageUtil.buildNetworkImage(
                 imageUrl,
                 fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    color: AppColors.colorLightGrey,
-                    child: const Center(
-                      child: Icon(Icons.broken_image, size: 64, color: AppColors.colorGrey),
-                    ),
-                  );
-                },
+                errorWidget: Container(
+                  color: AppColors.colorLightGrey,
+                  child: const Center(
+                    child: Icon(Icons.broken_image, size: 64, color: AppColors.colorGrey),
+                  ),
+                ),
               );
             },
           ),

@@ -8,7 +8,6 @@ class User {
   final bool phoneVerified;
   final DateTime createdAt;
 
-  // Computed property for display name
   String get fullName => username;
 
   User({

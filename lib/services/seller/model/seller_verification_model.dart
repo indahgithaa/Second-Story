@@ -6,7 +6,7 @@ class SellerVerificationModel {
   final String email;
   final String phoneNumber;
   final String storeAddressId;
-  final List<String> shippingTypes; // Store shipping service IDs
+  final List<String> shippingTypes;
   final String verificationStatus;
   final DateTime? submittedAt;
   final DateTime? verifiedAt;

@@ -88,29 +88,32 @@ class SearchController extends GetxController {
       return;
     }
 
+    print('🔍 SearchController: Searching for "$query"');
     isLoadingResults.value = true;
 
     try {
       final result = await homeRepository.getBooks();
       result.fold(
         (failure) {
-          print('Error loading search results: ${failure.message}');
+          print('❌ SearchController: Error loading search results: ${failure.message}');
           searchResults.clear();
           isLoadingResults.value = false;
         },
         (books) {
+          print('📚 SearchController: Got ${books.length} books, filtering...');
           final filteredBooks = books.where((book) {
             final titleMatch = book.title.toLowerCase().contains(query.toLowerCase());
             final authorMatch = book.author.toLowerCase().contains(query.toLowerCase());
             return titleMatch || authorMatch;
           }).toList();
 
+          print('✅ SearchController: Found ${filteredBooks.length} matching books');
           searchResults.assignAll(filteredBooks);
           isLoadingResults.value = false;
         },
       );
     } catch (e) {
-      print('Error: $e');
+      print('❌ SearchController: Exception: $e');
       searchResults.clear();
       isLoadingResults.value = false;
     }

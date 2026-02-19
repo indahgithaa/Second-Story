@@ -368,7 +368,7 @@ class SellerDataSource {
       
       if (productListingQuota != null && productListingQuota != -1) {
         final productsQuery = await _firestore
-            .collection('products')
+            .collection('books')
             .where('store_id', isEqualTo: storeId)
             .get();
         
@@ -394,7 +394,7 @@ class SellerDataSource {
         createdAt: now,
       );
 
-      final docRef = await _firestore.collection('products').add(product.toJson());
+      final docRef = await _firestore.collection('books').add(product.toJson());
       final savedProduct = product.copyWith(id: docRef.id);
       
       await docRef.update({'id': docRef.id});
@@ -408,7 +408,7 @@ class SellerDataSource {
   Future<Either<ErrorResponse, List<AddProductModel>>> getStoreProducts(String storeId) async {
     try {
       final query = await _firestore
-          .collection('products')
+          .collection('books')
           .where('store_id', isEqualTo: storeId)
           .orderBy('created_at', descending: true)
           .get();
@@ -426,13 +426,10 @@ class SellerDataSource {
     }
   }
 
-  /// Upload image menggunakan Supabase Storage
-  /// Firebase Auth & Firestore tetap digunakan, hanya storage yang pindah ke Supabase
   Future<Either<ErrorResponse, String>> uploadImage(XFile imageFile) async {
     return await _storageService.uploadProductImage(imageFile);
   }
 
-  /// Update/Replace gambar produk yang sudah ada
   Future<Either<ErrorResponse, String>> updateImage({
     required String oldImageUrl,
     required XFile newImageFile,
@@ -443,7 +440,6 @@ class SellerDataSource {
     );
   }
 
-  /// Delete gambar produk dari storage
   Future<Either<ErrorResponse, bool>> deleteImage(String imageUrl) async {
     return await _storageService.deleteProductImage(imageUrl);
   }

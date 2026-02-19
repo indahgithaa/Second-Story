@@ -176,7 +176,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             right: 0,
                             child: GestureDetector(
                               onTap: () {
-                                // TODO: Add profile photo edit functionality
                                 profileController.navigateToEditProfile();
                               },
                               child: Container(

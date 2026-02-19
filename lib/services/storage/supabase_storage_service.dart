@@ -13,8 +13,8 @@ class SupabaseStorageService {
     try {
       final timestamp = DateTime.now().millisecondsSinceEpoch;
       final extension = imageFile.name.split('.').last;
-      final fileName = 'product_$timestamp.$extension';
-      final filePath = 'products/$fileName';
+      final fileName = 'book_$timestamp.$extension';
+      final filePath = 'books/$fileName';
 
       final file = File(imageFile.path);
       final bytes = await file.readAsBytes();
@@ -94,7 +94,7 @@ class SupabaseStorageService {
       final bytes = await file.readAsBytes();
       final extension = newImageFile.name.split('.').last;
       
-      print('🔄 Updating file: $oldFilePath');
+      print('Updating file: $oldFilePath');
       
       await _supabase.storage
           .from(productImagesBucket)
@@ -134,7 +134,7 @@ class SupabaseStorageService {
         message: 'Gagal update gambar: ${e.message}',
       ));
     } catch (e) {
-      print('❌ Update Error: $e');
+      print('Update Error: $e');
       return Left(ErrorResponse(
         code: 500,
         message: 'Kesalahan update gambar: ${e.toString()}',

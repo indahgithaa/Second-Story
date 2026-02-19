@@ -54,14 +54,16 @@ class HomeController extends GetxController {
   }
 
   Future<void> loadBooks() async {
+    print('🏠 HomeController: Loading books...');
     isLoadingBooks.value = true;
     final result = await homeRepository.getBooks(genre: selectedGenre.value);
     result.fold(
       (failure) {
-        print('Error loading books: ${failure.message}');
+        print('❌ HomeController: Error loading books: ${failure.message}');
         isLoadingBooks.value = false;
       },
       (success) {
+        print('✅ HomeController: Loaded ${success.length} books');
         bookList.assignAll(success);
         isLoadingBooks.value = false;
       },
