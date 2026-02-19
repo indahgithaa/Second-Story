@@ -4,7 +4,6 @@ import 'package:get/get.dart';
 import 'package:second_story/routes/app_routes.dart';
 import '../../components/badge/seller_badge.dart';
 import '../../controllers/checkout/checkout_controller.dart';
-import '../../services/checkout/model/payment_method_model.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/app_sizes.dart';
 import '../../styles/text_styles.dart';
@@ -340,188 +339,64 @@ class CheckoutScreen extends StatelessWidget {
   }
 
   Widget _buildPaymentMethodSection(CheckoutController controller) {
-    return Obx(() {
-      final paymentMethod = controller.selectedPaymentMethod.value;
-
-      List<dynamic> displayedMethods = [];
-
-      final allMethods = controller.paymentMethods;
-
-      PaymentMethodModel? saldo;
-      PaymentMethodModel? qris;
-      PaymentMethodModel? cod;
-
-      for (var method in allMethods) {
-        final name = method.name.toLowerCase();
-        if (name == 'saldo') saldo = method;
-        else if (name == 'qris') qris = method;
-        else if (name == 'cod') cod = method;
-      }
-
-      if (paymentMethod?.type.toLowerCase() == 'bank_transfer') {
-        displayedMethods.add(paymentMethod);
-        if (qris != null) displayedMethods.add(qris);
-        if (cod != null) displayedMethods.add(cod);
-      } else {
-        if (saldo != null) displayedMethods.add(saldo);
-        if (qris != null) displayedMethods.add(qris);
-        if (cod != null) displayedMethods.add(cod);
-      }
-
-      return Container(
-        color: AppColors.colorWhite,
-        padding: const EdgeInsets.all(AppSpacing.m),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Container(
+      color: AppColors.colorWhite,
+      padding: const EdgeInsets.all(AppSpacing.m),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Metode Pembayaran',
+            style: TextStyles.dark14Semibold,
+          ),
+          const SizedBox(height: AppSpacing.m),
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.m),
+            decoration: BoxDecoration(
+              color: AppColors.colorOrange.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(AppRadius.medium),
+              border: Border.all(
+                color: AppColors.colorOrange.withOpacity(0.3),
+                width: 1,
+              ),
+            ),
+            child: Row(
               children: [
-                Text(
-                  'Metode Pembayaran',
-                  style: TextStyles.dark14Semibold,
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.s),
+                  decoration: BoxDecoration(
+                    color: AppColors.colorOrange.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(AppRadius.small),
+                  ),
+                  child: const Icon(
+                    Icons.local_shipping,
+                    color: AppColors.colorOrange,
+                    size: 24,
+                  ),
                 ),
-                InkWell(
-                  onTap: () => Get.toNamed(AppRoutes.paymentMethod),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
+                const SizedBox(width: AppSpacing.m),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Lihat Semua',
+                        'Pembayaran Cash (COD)',
+                        style: TextStyles.dark14Semibold,
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        'Saat ini kami hanya menerima pembayaran tunai di tempat',
                         style: TextStyles.grey12Regular,
                       ),
-                      const SizedBox(width: AppSpacing.xs),
-                      const Icon(Icons.chevron_right, color: AppColors.colorGrey, size: 16),
                     ],
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.m),
-            ...displayedMethods.map((method) {
-              final isSelected = paymentMethod?.id == method.id;
-              final isBankTransfer = method.type?.toLowerCase() == 'bank_transfer';
-
-              return InkWell(
-                onTap: () => controller.selectPaymentMethod(method),
-                child: Container(
-                  margin: const EdgeInsets.only(bottom: AppSpacing.s),
-                  padding: const EdgeInsets.all(AppSpacing.m),
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      color: isSelected ? AppColors.colorPrimary : AppColors.colorLightGrey,
-                      width: isSelected ? 2 : 1,
-                    ),
-                    borderRadius: BorderRadius.circular(AppRadius.medium),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 32,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          color: isBankTransfer ? AppColors.colorPrimary.withOpacity(0.1) : AppColors.colorWhite,
-                          borderRadius: isBankTransfer ? null : BorderRadius.circular(AppRadius.small),
-                          shape: isBankTransfer ? BoxShape.circle : BoxShape.rectangle,
-                        ),
-                        child: isBankTransfer
-                            ? const Icon(
-                                Icons.account_balance,
-                                color: AppColors.colorPrimary,
-                                size: 18,
-                              )
-                            : ClipRRect(
-                                borderRadius: BorderRadius.circular(AppRadius.small),
-                                child: _buildPaymentIcon(method.name),
-                              ),
-                      ),
-                      const SizedBox(width: AppSpacing.m),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              isBankTransfer ? 'Transfer Bank' : method.name,
-                              style: TextStyles.dark14Semibold,
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                            if (isBankTransfer) ...[
-                              Text(
-                                method.name,
-                                style: TextStyles.grey12Regular,
-                              ),
-                            ] else if (method.balance != null) ...[
-                              Text(
-                                '(${FormatterUtil.formatPrice(method.balance!)})',
-                                style: TextStyles.coolGrey12Regular,
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      Radio<String>(
-                        value: method.id,
-                        groupValue: paymentMethod?.id,
-                        onChanged: (value) => controller.selectPaymentMethod(method),
-                        activeColor: AppColors.colorPrimary,
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }),
-          ],
-        ),
-      );
-    });
-  }
-
-  Widget _buildPaymentIcon(String methodName) {
-    if (methodName.toLowerCase() == 'saldo') {
-      return Image.asset(
-        'assets/images/wallet.png',
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) {
-          return Container(
-            color: AppColors.colorPrimary.withOpacity(0.1),
-            child: const Icon(
-              Icons.account_balance_wallet,
-              color: AppColors.colorPrimary,
-              size: 20,
-            ),
-          );
-        },
-      );
-    } else if (methodName.toLowerCase() == 'qris') {
-      return Container(
-        color: AppColors.colorPrimary.withOpacity(0.1),
-        padding: const EdgeInsets.all(4),
-        child: const Icon(
-          Icons.qr_code,
-          color: AppColors.colorPrimary,
-          size: 20,
-        ),
-      );
-    } else if (methodName.toLowerCase() == 'cod') {
-      return Container(
-        color: AppColors.colorOrange.withOpacity(0.1),
-        padding: const EdgeInsets.all(4),
-        child: const Icon(
-          Icons.local_shipping,
-          color: AppColors.colorOrange,
-          size: 20,
-        ),
-      );
-    } else {
-      return Container(
-        color: AppColors.colorPrimary.withOpacity(0.1),
-        child: const Icon(
-          Icons.account_balance_wallet,
-          color: AppColors.colorPrimary,
-          size: 20,
-        ),
-      );
-    }
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildVoucherSection(CheckoutController controller) {
