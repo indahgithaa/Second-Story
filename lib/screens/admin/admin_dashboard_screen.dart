@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../controllers/admin/admin_controller.dart';
 import '../../styles/app_colors.dart';
-import 'book_approval_screen.dart';
+import 'admin_books_screen.dart';
 import 'complaints_screen.dart';
 import 'seller_verification_screen.dart';
 import 'user_management_screen.dart';
@@ -45,7 +45,7 @@ class AdminDashboardScreen extends StatelessWidget {
                             count: stats['pending_books'] ?? 0,
                             icon: Icons.book_outlined,
                             color: Colors.orange,
-                            onTap: () => Get.to(() => const BookApprovalScreen()),
+                            onTap: () => Get.to(() => const AdminBooksScreen()),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -103,7 +103,7 @@ class AdminDashboardScreen extends StatelessWidget {
                 icon: Icons.approval,
                 title: 'Book Approvals',
                 subtitle: 'Review pending book listings',
-                onTap: () => Get.to(() => const BookApprovalScreen()),
+                onTap: () => Get.to(() => const AdminBooksScreen()),
               ),
               const SizedBox(height: 8),
 

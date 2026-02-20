@@ -9,6 +9,7 @@ class AddProductModel {
   final String category;
   final List<String> images;
   final DateTime? createdAt;
+  final String approvalStatus;
 
   AddProductModel({
     this.id,
@@ -21,6 +22,7 @@ class AddProductModel {
     required this.category,
     required this.images,
     this.createdAt,
+    this.approvalStatus = 'pending',
   });
 
   factory AddProductModel.fromJson(Map<String, dynamic> json) {
@@ -40,6 +42,7 @@ class AddProductModel {
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'] as String)
           : null,
+      approvalStatus: json['approval_status'] as String? ?? 'pending',
     );
   }
 
@@ -55,6 +58,7 @@ class AddProductModel {
       'category': category,
       'images': images,
       'created_at': createdAt?.toIso8601String(),
+      'approval_status': approvalStatus,
     };
   }
 
@@ -69,6 +73,7 @@ class AddProductModel {
     String? category,
     List<String>? images,
     DateTime? createdAt,
+    String? approvalStatus,
   }) {
     return AddProductModel(
       id: id ?? this.id,
@@ -81,6 +86,7 @@ class AddProductModel {
       category: category ?? this.category,
       images: images ?? this.images,
       createdAt: createdAt ?? this.createdAt,
+      approvalStatus: approvalStatus ?? this.approvalStatus,
     );
   }
 }

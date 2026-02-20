@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'book_image_model.dart';
 import 'book_condition_model.dart';
 import 'book_approval_status.dart';
@@ -54,14 +55,29 @@ class BookModel {
   });
 
   factory BookModel.fromJson(Map<String, dynamic> json) {
+    DateTime _parseDateTime(dynamic value, DateTime fallback) {
+      if (value == null) return fallback;
+      try {
+        if (value is String) {
+          return DateTime.parse(value);
+        }
+        if (value is Timestamp) {
+          return value.toDate();
+        }
+      } catch (e) {
+        print('⚠️ Error parsing datetime: $e');
+      }
+      return fallback;
+    }
+
     return BookModel(
-      id: json['id'] as String,
-      sellerId: json['seller_id'] as String,
-      title: json['title'] as String,
-      author: json['author'] as String,
+      id: json['id'] as String? ?? '',
+      sellerId: json['seller_id'] as String? ?? '',
+      title: json['title'] as String? ?? 'Untitled',
+      author: json['author'] as String? ?? 'Unknown',
       description: json['description'] as String?,
-      price: (json['price'] as num).toDouble(),
-      conditionLevel: json['condition_level'] as String,
+      price: (json['price'] as num?)?.toDouble() ?? 0.0,
+      conditionLevel: json['condition_level'] as String? ?? 'C',
       genre: json['genre'] as String?,
       status: json['status'] as String? ?? 'Available',
       approvalStatus: json['approval_status'] != null
@@ -69,13 +85,13 @@ class BookModel {
           : BookApprovalStatus.pending,
       reviewedByAdminId: json['reviewed_by_admin_id'] as String?,
       reviewedAt: json['reviewed_at'] != null
-          ? DateTime.parse(json['reviewed_at'] as String)
+          ? _parseDateTime(json['reviewed_at'], DateTime.now())
           : null,
       rejectionReason: json['rejection_reason'] as String?,
       isActive: json['is_active'] as bool? ?? true,
       viewsCount: json['views_count'] as int? ?? 0,
-      createdAt: DateTime.parse(json['created_at'] as String),
-      updatedAt: DateTime.parse(json['updated_at'] as String),
+      createdAt: _parseDateTime(json['created_at'], DateTime.now()),
+      updatedAt: _parseDateTime(json['updated_at'], DateTime.now()),
       coverImageUrl: json['cover_image_url'] as String?,
       sellerInfo: json['seller_info'] != null
           ? SellerInfo.fromJson(json['seller_info'] as Map<String, dynamic>)

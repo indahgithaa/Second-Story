@@ -1,16 +1,19 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
-import 'package:second_story/services/admin/supabase_admin_service.dart';
 import 'package:second_story/services/book/model/book_model.dart';
+import '../../di/application_module.dart';
+import '../../services/admin/admin_repository.dart';
 import '../../screens/admin/admin_books_screen.dart';
 
 class BookManagementController extends GetxController {
-  final SupabaseAdminService _adminService = SupabaseAdminService();
-
+  final AdminRepository _adminRepository = locator<AdminRepository>();
   final RxList<BookModel> books = <BookModel>[].obs;
-  final Rx<BookFilterStatus> selectedFilter = BookFilterStatus.all.obs;
+  final Rx<BookFilterStatus> selectedFilter = BookFilterStatus.pending.obs;
   final RxBool isLoading = false.obs;
+  final RxBool isInitialLoad = true.obs;
   final RxString errorMessage = ''.obs;
+  final RxBool isSearchVisible = false.obs;
+  final RxString searchQuery = ''.obs;
 
   @override
   void onInit() {
@@ -19,61 +22,84 @@ class BookManagementController extends GetxController {
   }
 
   Future<void> loadBooks() async {
-    isLoading.value = true;
+    if (isInitialLoad.value) {
+    } else {
+      isLoading.value = true;
+    }
+    
     errorMessage.value = '';
 
-    final result = await _adminService.getAllBooks(
-      statusFilter: _getStatusString(),
-    );
-
-    result.fold(
-      (error) => errorMessage.value = error,
-      (bookList) {
-        books.value = bookList.map((map) => _mapToBookModel(map)).toList();
-      },
-    );
-
-    isLoading.value = false;
-  }
-
-  String _getStatusString() {
-    switch (selectedFilter.value) {
-      case BookFilterStatus.pending:
-        return 'pending';
-      case BookFilterStatus.approved:
-        return 'approved';
-      case BookFilterStatus.rejected:
-        return 'rejected';
-      case BookFilterStatus.all:
-        return '';
+    try {
+      final result = await _adminRepository.getAllBooks();
+      
+      result.fold(
+        (error) {
+          if (books.isEmpty) {
+            errorMessage.value = error;
+          }
+          print('Error loading books: $error');
+        },
+        (loadedBooks) {
+          books.value = loadedBooks;
+          print('Loaded ${books.length} books from Firestore');
+          print('Stats - Pending: $pendingCount, Approved: $approvedCount, Rejected: $rejectedCount');
+          
+          errorMessage.value = '';
+        },
+      );
+    } catch (e) {
+      if (books.isEmpty) {
+        errorMessage.value = 'Terjadi kesalahan: ${e.toString()}';
+      }
+      print('Exception loading books: $e');
+    } finally {
+      isLoading.value = false;
+      isInitialLoad.value = false;
     }
-  }
-
-  BookModel _mapToBookModel(Map<String, dynamic> map) {
-    return BookModel.fromJson(map);
   }
 
   void setFilter(BookFilterStatus status) {
     selectedFilter.value = status;
-    loadBooks();
+  }
+
+  void toggleSearchVisibility() {
+    isSearchVisible.value = !isSearchVisible.value;
+    if (!isSearchVisible.value) {
+      searchQuery.value = '';
+    }
+  }
+
+  void searchBooks(String query) {
+    searchQuery.value = query;
   }
 
   List<BookModel> get filteredBooks {
-    if (selectedFilter.value == BookFilterStatus.all) {
-      return books;
+    List<BookModel> filtered = books.toList();
+
+    if (selectedFilter.value != BookFilterStatus.all) {
+      filtered = filtered.where((book) {
+        switch (selectedFilter.value) {
+          case BookFilterStatus.pending:
+            return book.approvalStatus.isPending;
+          case BookFilterStatus.approved:
+            return book.approvalStatus.isApproved;
+          case BookFilterStatus.rejected:
+            return book.approvalStatus.isRejected;
+          case BookFilterStatus.all:
+            return true;
+        }
+      }).toList();
     }
-    return books.where((book) {
-      switch (selectedFilter.value) {
-        case BookFilterStatus.pending:
-          return book.approvalStatus.isPending;
-        case BookFilterStatus.approved:
-          return book.approvalStatus.isApproved;
-        case BookFilterStatus.rejected:
-          return book.approvalStatus.isRejected;
-        case BookFilterStatus.all:
-          return true;
-      }
-    }).toList();
+
+    if (searchQuery.value.isNotEmpty) {
+      final query = searchQuery.value.toLowerCase();
+      filtered = filtered.where((book) {
+        return book.title.toLowerCase().contains(query) ||
+               book.author.toLowerCase().contains(query);
+      }).toList();
+    }
+
+    return filtered;
   }
 
   int get pendingCount => books.where((b) => b.approvalStatus.isPending).length;
@@ -85,53 +111,71 @@ class BookManagementController extends GetxController {
   }
 
   Future<void> approveBook(String bookId, [String? notes]) async {
-    isLoading.value = true;
-    final result = await _adminService.approveBook(
-      bookId: bookId,
-      notes: notes,
-    );
-
-    result.fold(
-      (error) {
-        Get.snackbar('Error', error, snackPosition: SnackPosition.BOTTOM);
-      },
-      (response) {
-        Get.snackbar(
-          'Success',
-          'Buku berhasil disetujui',
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.green,
-          colorText: Colors.white,
-        );
-        loadBooks();
-      },
-    );
-    isLoading.value = false;
+    try {
+      final result = await _adminRepository.approveBook(bookId, 'admin_id');
+      
+      result.fold(
+        (error) {
+          Get.snackbar(
+            'Error',
+            error,
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: Colors.red,
+            colorText: Colors.white,
+          );
+        },
+        (_) {
+          Get.snackbar(
+            'Berhasil',
+            'Buku berhasil disetujui',
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: Colors.green,
+            colorText: Colors.white,
+          );
+          loadBooks();
+        },
+      );
+    } catch (e) {
+      Get.snackbar(
+        'Error',
+        'Gagal menyetujui buku: ${e.toString()}',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
   }
 
   Future<void> rejectBook(String bookId, String reason) async {
-    isLoading.value = true;
-    final result = await _adminService.rejectBook(
-      bookId: bookId,
-      rejectionReason: reason,
-    );
-
-    result.fold(
-      (error) {
-        Get.snackbar('Error', error, snackPosition: SnackPosition.BOTTOM);
-      },
-      (response) {
-        Get.snackbar(
-          'Success',
-          'Buku ditolak',
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.orange,
-          colorText: Colors.white,
-        );
-        loadBooks();
-      },
-    );
-    isLoading.value = false;
+    try {
+      final result = await _adminRepository.rejectBook(bookId, 'admin_id', reason);
+      
+      result.fold(
+        (error) {
+          Get.snackbar(
+            'Error',
+            error,
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: Colors.red,
+            colorText: Colors.white,
+          );
+        },
+        (_) {
+          Get.snackbar(
+            'Berhasil',
+            'Buku ditolak',
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: Colors.orange,
+            colorText: Colors.white,
+          );
+          loadBooks();
+        },
+      );
+    } catch (e) {
+      Get.snackbar(
+        'Error',
+        'Gagal menolak buku: ${e.toString()}',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
   }
 }
 

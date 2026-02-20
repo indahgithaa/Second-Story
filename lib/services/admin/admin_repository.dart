@@ -12,6 +12,45 @@ class AdminRepository {
     required FirebaseFirestore firestore,
   }) : _firestore = firestore;
 
+  Future<Either<String, List<BookModel>>> getAllBooks({int limit = 100}) async {
+    try {
+      final querySnapshot = await _firestore
+          .collection('books')
+          .orderBy('created_at', descending: true)
+          .limit(limit)
+          .get();
+
+      final books = <BookModel>[];
+      
+      for (final doc in querySnapshot.docs) {
+        try {
+          final data = doc.data();
+          data['id'] = doc.id;
+          
+          if (data['seller_id'] == null || 
+              data['title'] == null || 
+              data['author'] == null ||
+              data['condition_level'] == null) {
+            print('Skipping book ${doc.id}: Missing required fields');
+            continue;
+          }
+          
+          final book = BookModel.fromJson(data);
+          books.add(book);
+        } catch (e) {
+          print('Error parsing book ${doc.id}: $e');
+          continue;
+        }
+      }
+
+      print('Successfully loaded ${books.length} books from Firestore');
+      return Right(books);
+    } catch (e) {
+      print('Failed to fetch books collection: ${e.toString()}');
+      return Left('Failed to fetch books: ${e.toString()}');
+    }
+  }
+
   Future<Either<String, List<BookModel>>> getPendingBooks({int limit = 50}) async {
     try {
       final querySnapshot = await _firestore

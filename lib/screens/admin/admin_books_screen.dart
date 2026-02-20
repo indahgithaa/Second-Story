@@ -6,6 +6,7 @@ import '../../services/book/model/book_model.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/app_sizes.dart';
 import '../../styles/text_styles.dart';
+import 'admin_book_detail_screen.dart';
 
 class AdminBooksScreen extends StatelessWidget {
   const AdminBooksScreen({super.key});
@@ -16,67 +17,153 @@ class AdminBooksScreen extends StatelessWidget {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        statusBarColor: AppColors.colorPrimary,
-        statusBarIconBrightness: Brightness.light,
+        statusBarColor: AppColors.colorWhite,
+        statusBarIconBrightness: Brightness.dark,
       ),
       child: Scaffold(
         backgroundColor: AppColors.colorBackground,
-        body: SafeArea(
-          child: Column(
-            children: [
-              _buildHeader(controller),
-              _buildFilterChips(controller),
-              Expanded(
-                child: _buildBooksList(controller),
-              ),
-            ],
+        appBar: AppBar(
+          backgroundColor: AppColors.colorWhite,
+          surfaceTintColor: AppColors.colorWhite,
+          scrolledUnderElevation: 0,
+          shadowColor: AppColors.colorTransparent,
+          elevation: 0,
+          leading: IconButton(
+            icon: const Icon(
+              Icons.arrow_back,
+              color: AppColors.colorPrimary,
+            ),
+            onPressed: () => Get.back(),
+          ),
+          toolbarHeight: 56,
+          title: Obx(() {
+            if (controller.isSearchVisible.value) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Container(
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: AppColors.colorWhite,
+                          borderRadius: BorderRadius.circular(AppRadius.large),
+                          border: Border.all(
+                            color: AppColors.colorPrimary,
+                            width: 1,
+                          ),
+                        ),
+                        child: TextField(
+                          autofocus: true,
+                          onChanged: (value) => controller.searchBooks(value),
+                          textAlignVertical: TextAlignVertical.center,
+                          decoration: InputDecoration(
+                            hintText: 'Cari buku...',
+                            hintStyle: TextStyles.grey14Regular,
+                            isDense: true,
+                            prefixIcon: const Icon(
+                              Icons.search,
+                              color: AppColors.colorPrimary,
+                              size: 20,
+                            ),
+                            border: InputBorder.none,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.m,
+                            ),
+                          ),
+                          style: TextStyles.dark14Regular,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.s),
+                    IconButton(
+                      icon: const Icon(
+                        Icons.close,
+                        color: AppColors.colorPrimary,
+                      ),
+                      onPressed: () => controller.toggleSearchVisibility(),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                    ),
+                  ],
+                ),
+              );
+            } else {
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Kelola Buku',
+                    style: TextStyles.dark18Semibold,
+                  ),
+                  Row(
+                    children: [
+                      IconButton(
+                        icon: const Icon(
+                          Icons.search,
+                          color: AppColors.colorPrimary,
+                        ),
+                        onPressed: () => controller.toggleSearchVisibility(),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                      ),
+                      const SizedBox(width: AppSpacing.s),
+                      IconButton(
+                        icon: const Icon(
+                          Icons.more_vert,
+                          color: AppColors.colorPrimary,
+                        ),
+                        onPressed: () {
+                          _showOptionsMenu(context, controller);
+                        },
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                      ),
+                    ],
+                  ),
+                ],
+              );
+            }
+          }),
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(44),
+            child: _buildFilterTabs(controller),
           ),
         ),
+        body: AdminBooksScreenBody.buildBooksList(controller),
       ),
     );
   }
 
-  Widget _buildHeader(BookManagementController controller) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.colorPrimary,
-        borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(AppRadius.xl),
-          bottomRight: Radius.circular(AppRadius.xl),
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.m),
+  void _showOptionsMenu(BuildContext context, BookManagementController controller) {
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => Container(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Kelola Buku',
-                      style: TextStyles.white24Bold,
-                    ),
-                    const SizedBox(height: 4),
-                    Obx(() => Text(
-                          '${controller.books.length} Buku',
-                          style: TextStyles.white14Regular.copyWith(
-                            color: AppColors.colorWhite.withOpacity(0.9),
-                          ),
-                        )),
-                  ],
-                ),
-                IconButton(
-                  onPressed: controller.refresh,
-                  icon: const Icon(
-                    Icons.refresh,
-                    color: AppColors.colorWhite,
-                  ),
-                ),
-              ],
+            ListTile(
+              leading: const Icon(Icons.filter_list),
+              title: const Text('Filter'),
+              onTap: () {
+                Get.back();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.sort),
+              title: const Text('Urutkan'),
+              onTap: () {
+                Get.back();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.refresh),
+              title: const Text('Muat Ulang'),
+              onTap: () {
+                Get.back();
+                controller.refresh();
+              },
             ),
           ],
         ),
@@ -84,156 +171,263 @@ class AdminBooksScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildFilterChips(BookManagementController controller) {
-    return Padding(
-      padding: const EdgeInsets.all(AppSpacing.m),
-      child: Obx(() => SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                _FilterChip(
-                  label: 'Semua',
-                  isSelected: controller.selectedFilter.value == BookFilterStatus.all,
-                  onTap: () => controller.setFilter(BookFilterStatus.all),
-                ),
-                const SizedBox(width: AppSpacing.s),
-                _FilterChip(
-                  label: 'Pending',
-                  isSelected: controller.selectedFilter.value == BookFilterStatus.pending,
-                  count: controller.pendingCount,
-                  onTap: () => controller.setFilter(BookFilterStatus.pending),
-                ),
-                const SizedBox(width: AppSpacing.s),
-                _FilterChip(
-                  label: 'Approved',
-                  isSelected: controller.selectedFilter.value == BookFilterStatus.approved,
-                  count: controller.approvedCount,
-                  onTap: () => controller.setFilter(BookFilterStatus.approved),
-                ),
-                const SizedBox(width: AppSpacing.s),
-                _FilterChip(
-                  label: 'Rejected',
-                  isSelected: controller.selectedFilter.value == BookFilterStatus.rejected,
-                  count: controller.rejectedCount,
-                  onTap: () => controller.setFilter(BookFilterStatus.rejected),
-                ),
-              ],
-            ),
-          )),
+  Widget _buildFilterTabs(BookManagementController controller) {
+    return Container(
+      height: 44,
+      decoration: const BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color: AppColors.colorLightGrey,
+            width: 1,
+          ),
+        ),
+      ),
+      child: _TabsWidget(controller: controller),
     );
   }
+}
 
-  Widget _buildBooksList(BookManagementController controller) {
+class _TabsWidget extends StatefulWidget {
+  final BookManagementController controller;
+
+  const _TabsWidget({required this.controller});
+
+  @override
+  State<_TabsWidget> createState() => _TabsWidgetState();
+}
+
+class _TabsWidgetState extends State<_TabsWidget> {
+  BookFilterStatus _selectedTab = BookFilterStatus.pending;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedTab = widget.controller.selectedFilter.value;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final filters = [
+      {'status': BookFilterStatus.all, 'label': 'Semua'},
+      {'status': BookFilterStatus.pending, 'label': 'Pending'},
+      {'status': BookFilterStatus.approved, 'label': 'Disetujui'},
+      {'status': BookFilterStatus.rejected, 'label': 'Ditolak'},
+    ];
+
+    return ListView.builder(
+      physics: const ClampingScrollPhysics(),
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s),
+      itemCount: filters.length,
+      itemBuilder: (context, index) {
+        final filter = filters[index];
+        final status = filter['status'] as BookFilterStatus;
+        final label = filter['label'] as String;
+        final isSelected = _selectedTab == status;
+
+        int count = 0;
+        switch (status) {
+          case BookFilterStatus.all:
+            count = widget.controller.books.length;
+            break;
+          case BookFilterStatus.pending:
+            count = widget.controller.pendingCount;
+            break;
+          case BookFilterStatus.approved:
+            count = widget.controller.approvedCount;
+            break;
+          case BookFilterStatus.rejected:
+            count = widget.controller.rejectedCount;
+            break;
+        }
+
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            setState(() {
+              _selectedTab = status;
+            });
+            widget.controller.selectedFilter.value = status;
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: isSelected
+                      ? AppColors.colorPrimary
+                      : AppColors.colorTransparent,
+                  width: 2,
+                ),
+              ),
+            ),
+            child: RichText(
+              text: TextSpan(
+                children: [
+                  TextSpan(
+                    text: label,
+                    style: isSelected
+                        ? TextStyles.primary14Semibold
+                        : TextStyles.grey14Regular,
+                  ),
+                  TextSpan(
+                    text: ' ($count)',
+                    style: isSelected
+                        ? TextStyles.primary14Semibold
+                        : TextStyles.grey14Regular,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class AdminBooksScreenBody {
+  static Widget buildBooksList(BookManagementController controller) {
     return Obx(() {
-      if (controller.isLoading.value) {
-        return const Center(child: CircularProgressIndicator());
-      }
-
-      if (controller.filteredBooks.isEmpty) {
-        return Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.book_outlined,
-                size: 64,
-                color: AppColors.colorGrey.withOpacity(0.5),
-              ),
-              const SizedBox(height: AppSpacing.m),
-              Text(
-                'Tidak ada buku',
-                style: TextStyles.grey14Regular,
-              ),
-            ],
+      final ctrl = controller;
+      
+      if (ctrl.isInitialLoad.value) {
+        return Container(
+          color: AppColors.colorBackground,
+          child: const Center(
+            child: CircularProgressIndicator(),
           ),
         );
       }
 
-      return RefreshIndicator(
-        onRefresh: controller.refresh,
-        child: ListView.separated(
-          padding: const EdgeInsets.all(AppSpacing.m),
-          itemCount: controller.filteredBooks.length,
-          separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.s),
-          itemBuilder: (context, index) {
-            final book = controller.filteredBooks[index];
-            return _BookCard(
-              book: book,
-              controller: controller,
-            );
-          },
-        ),
-      );
-    });
-  }
-}
-
-class _FilterChip extends StatelessWidget {
-  final String label;
-  final bool isSelected;
-  final int? count;
-  final VoidCallback onTap;
-
-  const _FilterChip({
-    required this.label,
-    required this.isSelected,
-    this.count,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.large),
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.m,
-          vertical: AppSpacing.s,
-        ),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.colorPrimary : AppColors.colorWhite,
-          borderRadius: BorderRadius.circular(AppRadius.large),
-          border: Border.all(
-            color: isSelected ? AppColors.colorPrimary : AppColors.colorLightGrey,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              label,
-              style: TextStyles.dark14Semibold.copyWith(
-                color: isSelected ? AppColors.colorWhite : AppColors.colorDark,
+      if (ctrl.errorMessage.value.isNotEmpty && ctrl.books.isEmpty) {
+          return RefreshIndicator(
+            onRefresh: () => ctrl.loadBooks(),
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: Container(
+                height: Get.height * 0.6,
+                alignment: Alignment.center,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.error_outline,
+                      size: 64,
+                      color: AppColors.colorGrey,
+                    ),
+                    const SizedBox(height: AppSpacing.m),
+                    Text(
+                      ctrl.errorMessage.value,
+                      style: TextStyles.dark16Regular,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: AppSpacing.m),
+                    ElevatedButton(
+                      onPressed: () => controller.loadBooks(),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.colorPrimary,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.l,
+                          vertical: AppSpacing.m,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.medium),
+                        ),
+                      ),
+                      child: Text('Coba Lagi', style: TextStyles.white14SemiBold),
+                    ),
+                  ],
+                ),
               ),
             ),
-            if (count != null && count! > 0) ...[
-              const SizedBox(width: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 2,
+          );
+        }
+
+        if (ctrl.filteredBooks.isEmpty) {
+          return RefreshIndicator(
+            onRefresh: ctrl.refresh,
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: Container(
+                height: Get.height * 0.6,
+                alignment: Alignment.center,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.book_outlined,
+                      size: 64,
+                      color: AppColors.colorGrey,
+                    ),
+                    const SizedBox(height: AppSpacing.m),
+                    Text(
+                      'Belum ada buku',
+                      style: TextStyles.dark18Semibold,
+                    ),
+                    const SizedBox(height: AppSpacing.s),
+                    Text(
+                      controller.searchQuery.value.isNotEmpty
+                          ? 'Tidak ada hasil untuk "${controller.searchQuery.value}"'
+                          : 'Buku yang diupload seller akan muncul di sini',
+                      style: TextStyles.grey14Regular,
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ),
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? AppColors.colorWhite.withOpacity(0.3)
-                      : AppColors.colorPrimary.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(AppRadius.small),
-                ),
-                child: Text(
-                  count.toString(),
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: isSelected ? AppColors.colorWhite : AppColors.colorPrimary,
+              ),
+            ),
+          );
+        }
+
+        return Stack(
+          children: [
+            RefreshIndicator(
+              onRefresh: ctrl.refresh,
+              child: ListView.separated(
+                padding: const EdgeInsets.all(AppSpacing.m),
+                itemCount: ctrl.filteredBooks.length,
+                separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.m),
+                itemBuilder: (context, index) {
+                  final book = ctrl.filteredBooks[index];
+                  return _BookCard(
+                    book: book,
+                    controller: ctrl,
+                  );
+                },
+              ),
+            ),
+            if (ctrl.isLoading.value && !ctrl.isInitialLoad.value)
+              Positioned(
+                bottom: 16,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppColors.colorWhite,
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.colorBlack.withOpacity(0.1),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
                   ),
                 ),
               ),
-            ],
           ],
-        ),
-      ),
-    );
+        );
+      });
   }
 }
 
@@ -248,130 +442,85 @@ class _BookCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.colorWhite,
-        borderRadius: BorderRadius.circular(AppRadius.large),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.colorBlack.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(AppSpacing.m),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 80,
-                  height: 100,
-                  decoration: BoxDecoration(
-                    color: AppColors.colorLightGrey,
-                    borderRadius: BorderRadius.circular(AppRadius.medium),
-                  ),
-                  child: book.coverImageUrl != null
-                      ? ClipRRect(
-                          borderRadius: BorderRadius.circular(AppRadius.medium),
-                          child: Image.network(
-                            book.coverImageUrl!,
-                            fit: BoxFit.cover,
-                          ),
-                        )
-                      : const Icon(
-                          Icons.book,
-                          color: AppColors.colorGrey,
-                          size: 40,
-                        ),
-                ),
-                const SizedBox(width: AppSpacing.s),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        book.title,
-                        style: TextStyles.dark14Bold,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        book.author,
-                        style: TextStyles.grey12Regular,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          _buildStatusBadge(book.approvalStatus.value),
-                          const SizedBox(width: AppSpacing.s),
-                          Expanded(
-                            child: Text(
-                              'Rp ${book.price.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]}.')}',
-                              style: TextStyles.dark14Semibold.copyWith(
-                                color: AppColors.colorPrimary,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+    return InkWell(
+      onTap: () async {
+        final result = await Get.to(() => AdminBookDetailScreen(bookId: book.id));
+        if (result == true) {
+          controller.loadBooks();
+        }
+      },
+      borderRadius: BorderRadius.circular(AppRadius.large),
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.colorWhite,
+          borderRadius: BorderRadius.circular(AppRadius.large),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.colorBlack.withOpacity(0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
             ),
-          ),
-          if (book.approvalStatus.isPending)
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.s),
-              decoration: BoxDecoration(
-                color: AppColors.colorBackground,
-                borderRadius: const BorderRadius.only(
-                  bottomLeft: Radius.circular(AppRadius.large),
-                  bottomRight: Radius.circular(AppRadius.large),
+          ],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.m),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 80,
+                height: 100,
+                decoration: BoxDecoration(
+                  color: AppColors.colorLightGrey,
+                  borderRadius: BorderRadius.circular(AppRadius.medium),
                 ),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => _showRejectDialog(context, book.id),
-                      icon: const Icon(Icons.close, size: 18),
-                      label: const Text('Tolak'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.colorRed,
-                        side: const BorderSide(color: AppColors.colorRed),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.medium),
+                child: book.coverImageUrl != null
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(AppRadius.medium),
+                        child: Image.network(
+                          book.coverImageUrl!,
+                          fit: BoxFit.cover,
                         ),
+                      )
+                    : const Icon(
+                        Icons.book,
+                        color: AppColors.colorGrey,
+                        size: 40,
+                      ),
+              ),
+              const SizedBox(width: AppSpacing.m),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      book.title,
+                      style: TextStyles.dark14Bold,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      book.author,
+                      style: TextStyles.grey12Regular,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 8),
+                    _buildStatusBadge(book.approvalStatus.value),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Rp ${book.price.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]}.')}',
+                      style: TextStyles.dark14Semibold.copyWith(
+                        color: AppColors.colorPrimary,
                       ),
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.s),
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      onPressed: () => controller.approveBook(book.id),
-                      icon: const Icon(Icons.check, size: 18),
-                      label: const Text('Setujui'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.colorGreen,
-                        foregroundColor: AppColors.colorWhite,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.medium),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -418,53 +567,6 @@ class _BookCard extends StatelessWidget {
               fontWeight: FontWeight.w600,
               color: color,
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showRejectDialog(BuildContext context, String bookId) {
-    final reasonController = TextEditingController();
-
-    Get.dialog(
-      AlertDialog(
-        title: const Text('Tolak Buku'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Berikan alasan penolakan:'),
-            const SizedBox(height: AppSpacing.s),
-            TextField(
-              controller: reasonController,
-              maxLines: 3,
-              decoration: const InputDecoration(
-                hintText: 'Alasan penolakan...',
-                border: OutlineInputBorder(),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: const Text('Batal'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              if (reasonController.text.trim().isEmpty) {
-                Get.snackbar('Error', 'Alasan penolakan harus diisi');
-                return;
-              }
-              controller.rejectBook(bookId, reasonController.text.trim());
-              Get.back();
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.colorRed,
-              foregroundColor: AppColors.colorWhite,
-            ),
-            child: const Text('Tolak'),
           ),
         ],
       ),

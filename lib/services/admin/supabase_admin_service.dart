@@ -164,6 +164,26 @@ class SupabaseAdminService {
     }
   }
 
+  Future<Either<String, Map<String, dynamic>>> getBookById(String bookId) async {
+    try {
+      final response = await _supabase
+          .from('books')
+          .select('''
+            *,
+            seller:profiles!seller_id(id, full_name, email),
+            approver:profiles!approved_by(id, full_name)
+          ''')
+          .eq('id', bookId)
+          .single();
+
+      return Right(response);
+    } on PostgrestException catch (e) {
+      return Left('Database error: ${e.message}');
+    } catch (e) {
+      return Left('Error: ${e.toString()}');
+    }
+  }
+
   Future<Either<String, Map<String, dynamic>>> approveBook({
     required String bookId,
     String? notes,

@@ -59,11 +59,11 @@ class HomeController extends GetxController {
     final result = await homeRepository.getBooks(genre: selectedGenre.value);
     result.fold(
       (failure) {
-        print('❌ HomeController: Error loading books: ${failure.message}');
+        print('HomeController: Error loading books: ${failure.message}');
         isLoadingBooks.value = false;
       },
       (success) {
-        print('✅ HomeController: Loaded ${success.length} books');
+        print('HomeController: Loaded ${success.length} books');
         bookList.assignAll(success);
         isLoadingBooks.value = false;
       },

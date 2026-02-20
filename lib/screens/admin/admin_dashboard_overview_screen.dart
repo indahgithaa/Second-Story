@@ -6,7 +6,7 @@ import '../../controllers/auth/auth_controller.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/app_sizes.dart';
 import '../../styles/text_styles.dart';
-import 'book_approval_screen.dart';
+import 'admin_books_screen.dart';
 import 'seller_verification_screen.dart';
 import 'complaints_screen.dart';
 import 'user_management_screen.dart';
@@ -96,7 +96,7 @@ class AdminDashboardOverviewScreen extends StatelessWidget {
                     count: controller.pendingBooks,
                     icon: Icons.book_outlined,
                     color: AppColors.colorOrange,
-                    onTap: () => Get.to(() => const BookApprovalScreen()),
+                    onTap: () => Get.to(() => const AdminBooksScreen()),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.s),
@@ -171,7 +171,7 @@ class AdminDashboardOverviewScreen extends StatelessWidget {
                   icon: Icons.library_books_outlined,
                   title: 'Kelola Buku',
                   subtitle: 'Review dan approval buku',
-                  onTap: () => Get.to(() => const BookApprovalScreen()),
+                  onTap: () => Get.to(() => const AdminBooksScreen()),
                 ),
                 const Divider(height: 24),
                 _QuickActionItem(

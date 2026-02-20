@@ -29,6 +29,8 @@ class BookDataSource {
       
       Query query = _firestore.collection('books');
 
+      query = query.where('approval_status', isEqualTo: 'approved');
+
       if (genre != null && genre.isNotEmpty) {
         query = query.where('category', isEqualTo: genre);
       }
