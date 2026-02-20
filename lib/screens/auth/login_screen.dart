@@ -35,7 +35,6 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _handleLogin() async {
-    // Clear previous errors
     setState(() {
       _emailError = null;
       _passwordError = null;
@@ -47,7 +46,6 @@ class _LoginScreenState extends State<LoginScreen> {
         password: _passwordController.text,
       );
       
-      // Check for errors after sign in attempt
       if (authController.errorMessage.value.isNotEmpty) {
         final error = authController.errorMessage.value.toLowerCase();
         setState(() {
@@ -56,7 +54,6 @@ class _LoginScreenState extends State<LoginScreen> {
           } else if (error.contains('password') || error.contains('salah')) {
             _passwordError = authController.errorMessage.value;
           } else {
-            // Generic error - show in both fields or as a snackbar
             _passwordError = authController.errorMessage.value;
           }
         });

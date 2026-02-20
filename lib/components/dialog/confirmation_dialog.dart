@@ -129,7 +129,6 @@ class ConfirmationDialog extends StatelessWidget {
   }
 }
 
-/// Helper function to show confirmation dialog
 void showConfirmationDialog({
   required String title,
   required String message,

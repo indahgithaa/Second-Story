@@ -1,8 +1,11 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../components/modal/text_input_modal.dart';
 import '../../di/application_module.dart';
 import '../../routes/app_routes.dart';
 import '../../services/seller/order/seller_order_repository.dart';
 import '../../services/order/model/order_model.dart';
+import '../../styles/app_colors.dart';
 
 class SellerOrderController extends GetxController {
   final SellerOrderRepository _repository = locator();
@@ -10,7 +13,7 @@ class SellerOrderController extends GetxController {
 
   final RxList<OrderModel> orders = <OrderModel>[].obs;
   final RxList<OrderModel> filteredOrders = <OrderModel>[].obs;
-  final Rx<OrderStatus?> selectedStatus = Rx<OrderStatus?>(OrderStatus.pending);
+  final Rx<OrderStatus?> selectedStatus = Rx<OrderStatus?>(OrderStatus.ordered);
   final RxBool isLoading = false.obs;
   final RxString errorMessage = ''.obs;
   final RxString searchQuery = ''.obs;
@@ -42,7 +45,7 @@ class SellerOrderController extends GetxController {
   OrderStatus? _getStatusFromParam(String param) {
     switch (param) {
       case 'needs_confirmation':
-        return OrderStatus.pending;
+        return OrderStatus.ordered;
       case 'needs_shipment':
         return OrderStatus.packing;
       case 'cancelled':
@@ -129,23 +132,127 @@ class SellerOrderController extends GetxController {
     await loadOrders();
   }
 
-
   void contactBuyer(String orderId) {
 
   }
 
-  void confirmOrder(String orderId) {
+  Future<void> confirmOrder(String orderId) async {
+    try {
+      if (storeId == null) return;
 
-    loadOrders();
+      Get.dialog(
+        AlertDialog(
+          title: const Text('Konfirmasi Pesanan'),
+          content: const Text('Apakah Anda yakin ingin menerima pesanan ini?'),
+          actions: [
+            TextButton(
+              onPressed: () => Get.back(),
+              child: const Text('Batal'),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                Get.back();
+                
+                isLoading.value = true;
+                final result = await _repository.confirmOrder(
+                  storeId: storeId!,
+                  orderId: orderId,
+                );
+
+                result.fold(
+                  (error) {
+                    Get.snackbar(
+                      'Error',
+                      error.message,
+                      backgroundColor: AppColors.colorRed,
+                      colorText: AppColors.colorWhite,
+                    );
+                  },
+                  (_) {
+                    Get.snackbar(
+                      'Berhasil',
+                      'Pesanan berhasil dikonfirmasi',
+                      backgroundColor: AppColors.colorGreen,
+                      colorText: AppColors.colorWhite,
+                    );
+                    loadOrders();
+                  },
+                );
+                isLoading.value = false;
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.colorPrimary,
+              ),
+              child: const Text('Konfirmasi'),
+            ),
+          ],
+        ),
+      );
+    } catch (e) {
+      Get.snackbar(
+        'Error',
+        'Gagal mengkonfirmasi pesanan: ${e.toString()}',
+        backgroundColor: AppColors.colorRed,
+        colorText: AppColors.colorWhite,
+      );
+    }
+  }
+
+  Future<void> rejectOrder(String orderId) async {
+    try {
+      if (storeId == null) return;
+
+      showTextInputModal(
+        title: 'Tolak Pesanan',
+        hint: 'Jelaskan alasan penolakan pesanan...',
+        confirmText: 'Tolak Pesanan',
+        confirmColor: AppColors.colorRed,
+        required: true,
+        onConfirm: (reason) async {
+          isLoading.value = true;
+          final result = await _repository.cancelOrderBySeller(
+            storeId: storeId!,
+            orderId: orderId,
+            reason: reason,
+          );
+
+          result.fold(
+            (error) {
+              Get.snackbar(
+                'Error',
+                error.message,
+                backgroundColor: AppColors.colorRed,
+                colorText: AppColors.colorWhite,
+              );
+            },
+            (_) {
+              Get.snackbar(
+                'Berhasil',
+                'Pesanan berhasil ditolak',
+                backgroundColor: AppColors.colorGreen,
+                colorText: AppColors.colorWhite,
+              );
+              loadOrders();
+            },
+          );
+          isLoading.value = false;
+        },
+      );
+    } catch (e) {
+      Get.snackbar(
+        'Error',
+        'Gagal menolak pesanan: ${e.toString()}',
+        backgroundColor: AppColors.colorRed,
+        colorText: AppColors.colorWhite,
+      );
+    }
   }
 
   void arrangeShipping(String orderId) {
-
     Get.toNamed(AppRoutes.sellerArrangeShipping, arguments: orderId);
   }
 
   void checkDetails(String orderId) {
-
     Get.toNamed(AppRoutes.sellerOrderDetail, arguments: orderId);
   }
 }

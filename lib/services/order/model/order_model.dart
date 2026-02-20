@@ -2,8 +2,7 @@ import '../../book/model/book_model.dart';
 import '../../checkout/model/shipping_address_model.dart';
 
 enum OrderStatus {
-  unpaid('Belum Bayar'),
-  pending('Dibuat'),
+  ordered('Dipesan'),
   packing('Dikemas'),
   shipped('Dikirim'),
   completed('Selesai'),
@@ -14,10 +13,9 @@ enum OrderStatus {
 
   static OrderStatus fromString(String status) {
     switch (status.toLowerCase()) {
-      case 'unpaid':
-        return OrderStatus.unpaid;
-      case 'pending':
-        return OrderStatus.pending;
+      case 'ordered':
+        return OrderStatus.ordered;
+      case 'confirmed':
       case 'packing':
         return OrderStatus.packing;
       case 'shipped':
@@ -27,7 +25,7 @@ enum OrderStatus {
       case 'cancelled':
         return OrderStatus.cancelled;
       default:
-        return OrderStatus.pending;
+        return OrderStatus.ordered;
     }
   }
 }
@@ -68,6 +66,7 @@ class OrderItemModel {
 
 class OrderModel {
   final String id;
+  final String orderNumber;
   final String userId;
   final String sellerId;
   final String? sellerName;
@@ -83,6 +82,9 @@ class OrderModel {
   final double discount;
   final double total;
   final String? messageForSeller;
+  final String? voucherId;
+  final String? voucherCode;
+  final String? cancellationReason;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? completedAt;
@@ -91,6 +93,7 @@ class OrderModel {
 
   OrderModel({
     required this.id,
+    required this.orderNumber,
     required this.userId,
     required this.sellerId,
     this.sellerName,
@@ -106,6 +109,9 @@ class OrderModel {
     required this.discount,
     required this.total,
     this.messageForSeller,
+    this.voucherId,
+    this.voucherCode,
+    this.cancellationReason,
     required this.createdAt,
     required this.updatedAt,
     this.completedAt,
@@ -116,6 +122,7 @@ class OrderModel {
   factory OrderModel.fromJson(Map<String, dynamic> json) {
     return OrderModel(
       id: json['id'] as String,
+      orderNumber: json['order_number'] as String? ?? '',
       userId: json['user_id'] as String,
       sellerId: json['seller_id'] as String,
       sellerName: json['seller_name'] as String?,
@@ -134,6 +141,9 @@ class OrderModel {
       discount: (json['discount'] as num).toDouble(),
       total: (json['total'] as num).toDouble(),
       messageForSeller: json['message_for_seller'] as String?,
+      voucherId: json['voucher_id'] as String?,
+      voucherCode: json['voucher_code'] as String?,
+      cancellationReason: json['cancellation_reason'] as String?,
       createdAt: DateTime.parse(json['created_at'] as String),
       updatedAt: DateTime.parse(json['updated_at'] as String),
       completedAt: json['completed_at'] != null
@@ -149,6 +159,7 @@ class OrderModel {
   Map<String, dynamic> toJson() {
     return {
       'id': id,
+      'order_number': orderNumber,
       'user_id': userId,
       'seller_id': sellerId,
       'seller_name': sellerName,
@@ -164,6 +175,9 @@ class OrderModel {
       'discount': discount,
       'total': total,
       'message_for_seller': messageForSeller,
+      'voucher_id': voucherId,
+      'voucher_code': voucherCode,
+      'cancellation_reason': cancellationReason,
       'created_at': createdAt.toIso8601String(),
       'updated_at': updatedAt.toIso8601String(),
       'completed_at': completedAt?.toIso8601String(),

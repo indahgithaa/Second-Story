@@ -163,11 +163,11 @@ class OrdersScreen extends StatelessWidget {
   Widget _buildFilterTabs(OrderController controller) {
     final filters = [
       {'status': null, 'label': 'Semua'},
-      {'status': OrderStatus.unpaid, 'label': 'Belum Bayar'},
-      {'status': OrderStatus.pending, 'label': 'Dibuat'},
+      {'status': OrderStatus.ordered, 'label': 'Dipesan'},
       {'status': OrderStatus.packing, 'label': 'Dikemas'},
       {'status': OrderStatus.shipped, 'label': 'Dikirim'},
       {'status': OrderStatus.completed, 'label': 'Selesai'},
+      {'status': OrderStatus.cancelled, 'label': 'Dibatalkan'},
     ];
 
     return Container(
@@ -273,13 +273,13 @@ class OrdersScreen extends StatelessWidget {
                     vertical: AppSpacing.xs,
                   ),
                   decoration: BoxDecoration(
-                    color: _getStatusColor(order.status).withOpacity(0.1),
+                    color: (_getStatusColor(order.status) ?? AppColors.colorGrey).withOpacity(0.1),
                     borderRadius: BorderRadius.circular(AppRadius.small),
                   ),
                   child: Text(
                     order.status.label,
                     style: TextStyles.dark12SemiBold.copyWith(
-                      color: _getStatusColor(order.status),
+                      color: _getStatusColor(order.status) ?? AppColors.colorGrey,
                     ),
                   ),
                 ),
@@ -356,6 +356,35 @@ class OrdersScreen extends StatelessWidget {
             ),
           ),
 
+          if (order.status == OrderStatus.cancelled && order.cancellationReason != null && order.cancellationReason!.isNotEmpty)
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
+              padding: const EdgeInsets.all(AppSpacing.m),
+              decoration: BoxDecoration(
+                color: AppColors.colorRed.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(AppRadius.medium),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.info_outline, size: 16, color: AppColors.colorRed),
+                      const SizedBox(width: AppSpacing.xs),
+                      Text(
+                        'Alasan Pembatalan',
+                        style: TextStyles.dark12SemiBold.copyWith(color: AppColors.colorRed),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.s),
+                  Text(
+                    order.cancellationReason!,
+                    style: TextStyles.dark12Regular,
+                  ),
+                ],
+              ),
+            ),
 
           Padding(
             padding: const EdgeInsets.fromLTRB(
@@ -397,29 +426,7 @@ class OrdersScreen extends StatelessWidget {
     List<Widget> buttons = [];
 
     switch (order.status) {
-      case OrderStatus.unpaid:
-        buttons.add(
-          OutlinedButton(
-            onPressed: () {
-
-            },
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.colorPrimary,
-              side: const BorderSide(color: AppColors.colorPrimary),
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.l,
-                vertical: AppSpacing.s,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.medium),
-              ),
-            ),
-            child: Text('Bayar', style: TextStyles.primary14Semibold),
-          ),
-        );
-        break;
-
-      case OrderStatus.pending:
+      case OrderStatus.ordered:
       case OrderStatus.packing:
         buttons.add(
           OutlinedButton(
@@ -512,11 +519,10 @@ class OrdersScreen extends StatelessWidget {
     return buttons;
   }
 
-  Color _getStatusColor(OrderStatus status) {
+  Color? _getStatusColor(OrderStatus? status) {
+    if (status == null) return null;
     switch (status) {
-      case OrderStatus.unpaid:
-        return AppColors.colorRed;
-      case OrderStatus.pending:
+      case OrderStatus.ordered:
         return AppColors.colorOrange;
       case OrderStatus.packing:
         return AppColors.colorBlue;

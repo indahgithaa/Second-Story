@@ -4,9 +4,12 @@ import '../../routes/app_routes.dart';
 import '../../services/seller/seller_repository.dart';
 import '../../services/seller/model/store_model.dart';
 import '../../services/seller/model/add_product_model.dart';
+import '../../services/order/model/order_model.dart';
+import '../../services/seller/order/seller_order_repository.dart';
 
 class SellerDashboardController extends GetxController {
   final SellerRepository sellerRepository = locator();
+  final SellerOrderRepository sellerOrderRepository = locator();
 
 
   Rx<StoreModel?> store = Rx<StoreModel?>(null);
@@ -120,12 +123,31 @@ class SellerDashboardController extends GetxController {
   }
 
   Future<void> loadOrderStatusCounts() async {
-
-
-    needsConfirmationCount.value = 1;
-    needsShipmentCount.value = 0;
-    cancelledCount.value = 0;
-    needsReviewReplyCount.value = 55;
+    if (store.value?.id == null) return;
+    
+    try {
+      final result = await sellerOrderRepository.getSellerOrders(storeId: store.value!.id!);
+      
+      result.fold(
+        (failure) {
+          print('Error loading order counts: ${failure.message}');
+        },
+        (ordersList) {
+          needsConfirmationCount.value = ordersList
+              .where((order) => order.status == OrderStatus.ordered)
+              .length;
+          needsShipmentCount.value = ordersList
+              .where((order) => order.status == OrderStatus.packing)
+              .length;
+          cancelledCount.value = ordersList
+              .where((order) => order.status == OrderStatus.cancelled)
+              .length;
+          needsReviewReplyCount.value = 0;
+        },
+      );
+    } catch (e) {
+      print('Error loading order counts: $e');
+    }
   }
 
   void navigateToProducts() {

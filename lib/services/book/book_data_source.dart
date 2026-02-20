@@ -54,6 +54,12 @@ class BookDataSource {
       for (var doc in querySnapshot.docs) {
         try {
           final data = doc.data() as Map<String, dynamic>;
+          
+          if (data['is_ordered'] == true) {
+            print('   Skipping ordered book: ${doc.id} - ${data['product_name']}');
+            continue;
+          }
+          
           print('   Processing book: ${doc.id} - ${data['product_name']}');
           
           String? storeId = data['store_id'];
@@ -183,6 +189,8 @@ class BookDataSource {
         sellerInfo: sellerInfo,
         images: images,
         notes: data['notes'],
+        isOrdered: data['is_ordered'] == true,
+        orderedBy: data['ordered_by'] as String?,
       );
 
       return Right(book);

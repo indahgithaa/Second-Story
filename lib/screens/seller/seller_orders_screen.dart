@@ -223,9 +223,8 @@ class SellerOrdersScreen extends StatelessWidget {
 
   Widget _buildFilterTabs(SellerOrderController controller) {
     final filters = [
-      {'status': OrderStatus.unpaid, 'label': 'Belum Bayar'},
-      {'status': OrderStatus.pending, 'label': 'Perlu Dikonfirmasi'},
-      {'status': OrderStatus.packing, 'label': 'Perlu Dikirim'},
+      {'status': OrderStatus.ordered, 'label': 'Perlu Dikonfirmasi'},
+      {'status': OrderStatus.packing, 'label': 'Dikemas'},
       {'status': OrderStatus.shipped, 'label': 'Dikirim'},
       {'status': OrderStatus.completed, 'label': 'Selesai'},
       {'status': OrderStatus.cancelled, 'label': 'Pembatalan'},
@@ -334,13 +333,13 @@ class SellerOrdersScreen extends StatelessWidget {
                     vertical: AppSpacing.xs,
                   ),
                   decoration: BoxDecoration(
-                    color: _getStatusColor(order.status).withOpacity(0.1),
+                    color: (_getStatusColor(order.status) ?? AppColors.colorGrey).withOpacity(0.1),
                     borderRadius: BorderRadius.circular(AppRadius.small),
                   ),
                   child: Text(
                     order.status.label,
                     style: TextStyles.dark12SemiBold.copyWith(
-                      color: _getStatusColor(order.status),
+                      color: _getStatusColor(order.status) ?? AppColors.colorGrey,
                     ),
                   ),
                 ),
@@ -482,7 +481,7 @@ class SellerOrdersScreen extends StatelessWidget {
                   ],
                 ),
 
-                _buildActionButton(order, controller),
+                _buildActionButtons(order, controller),
               ],
             ),
           ),
@@ -491,23 +490,49 @@ class SellerOrdersScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildActionButton(OrderModel order, SellerOrderController controller) {
+  Widget _buildActionButtons(OrderModel order, SellerOrderController controller) {
+    if (order.status == OrderStatus.ordered) {
+      return Row(
+        children: [
+          OutlinedButton(
+            onPressed: () => controller.rejectOrder(order.id),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.colorRed,
+              side: const BorderSide(color: AppColors.colorRed),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.m,
+                vertical: AppSpacing.s,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.medium),
+              ),
+            ),
+            child: Text('Tolak', style: TextStyles.dark14Semibold.copyWith(color: AppColors.colorRed)),
+          ),
+          const SizedBox(width: AppSpacing.s),
+          ElevatedButton(
+            onPressed: () => controller.confirmOrder(order.id),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.colorPrimary,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.l,
+                vertical: AppSpacing.s,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.medium),
+              ),
+            ),
+            child: Text('Konfirmasi', style: TextStyles.white14SemiBold),
+          ),
+        ],
+      );
+    }
+
     String buttonText;
     VoidCallback onPressed;
     bool isPrimary = false;
 
     switch (order.status) {
-      case OrderStatus.unpaid:
-        buttonText = 'Hubungi Pembeli';
-        onPressed = () => controller.contactBuyer(order.id);
-        break;
-
-      case OrderStatus.pending:
-        buttonText = 'Konfirmasi';
-        onPressed = () => controller.confirmOrder(order.id);
-        isPrimary = true;
-        break;
-
       case OrderStatus.packing:
         buttonText = 'Atur Pengiriman';
         onPressed = () => controller.arrangeShipping(order.id);
@@ -521,6 +546,11 @@ class SellerOrdersScreen extends StatelessWidget {
 
       case OrderStatus.completed:
       case OrderStatus.cancelled:
+        buttonText = 'Periksa Rincian';
+        onPressed = () => controller.checkDetails(order.id);
+        break;
+
+      default:
         buttonText = 'Periksa Rincian';
         onPressed = () => controller.checkDetails(order.id);
         break;
@@ -560,11 +590,10 @@ class SellerOrdersScreen extends StatelessWidget {
     }
   }
 
-  Color _getStatusColor(OrderStatus status) {
+  Color? _getStatusColor(OrderStatus? status) {
+    if (status == null) return null;
     switch (status) {
-      case OrderStatus.unpaid:
-        return AppColors.colorRed;
-      case OrderStatus.pending:
+      case OrderStatus.ordered:
         return AppColors.colorOrange;
       case OrderStatus.packing:
         return AppColors.colorBlue;

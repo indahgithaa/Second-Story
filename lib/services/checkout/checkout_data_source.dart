@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dartz/dartz.dart';
 import '../lib/model/error_response.dart';
 import 'model/shipping_address_model.dart';
@@ -6,6 +7,7 @@ import 'model/payment_method_model.dart';
 import 'model/voucher_model.dart';
 
 class CheckoutDataSource {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   Future<Either<ErrorResponse, ShippingAddressModel>> getDefaultAddress() async {
     try {
       await Future.delayed(const Duration(milliseconds: 500));
@@ -78,6 +80,18 @@ class CheckoutDataSource {
       await Future.delayed(const Duration(milliseconds: 600));
 
       final shippingOptions = [
+        ShippingOptionModel(
+          id: 'anteraja_reg',
+          sellerId: sellerId,
+          courierName: 'Anteraja',
+          serviceName: 'Anteraja Regular',
+          serviceType: 'regular',
+          price: 10000,
+          estimatedDaysMin: 2,
+          estimatedDaysMax: 2,
+          description: 'Layanan reguler Anteraja',
+          isAvailable: true,
+        ),
         ShippingOptionModel(
           id: 'shipping1',
           sellerId: sellerId,
@@ -176,54 +190,9 @@ class CheckoutDataSource {
 
       final paymentMethods = [
         PaymentMethodModel(
-          id: 'payment1',
-          name: 'Saldo',
-          type: 'wallet',
-          iconUrl: '',
-          accountNumber: null,
-          balance: 30000,
-          isActive: true,
-        ),
-        PaymentMethodModel(
-          id: 'payment2',
-          name: 'DANA',
-          type: 'e_wallet',
-          iconUrl: '',
-          accountNumber: null,
-          balance: null,
-          isActive: true,
-        ),
-        PaymentMethodModel(
-          id: 'payment3',
-          name: 'Gopay',
-          type: 'e_wallet',
-          iconUrl: '',
-          accountNumber: null,
-          balance: null,
-          isActive: true,
-        ),
-        PaymentMethodModel(
-          id: 'payment4',
-          name: 'OVO',
-          type: 'e_wallet',
-          iconUrl: '',
-          accountNumber: null,
-          balance: null,
-          isActive: true,
-        ),
-        PaymentMethodModel(
-          id: 'payment5',
-          name: 'ShopeePay',
-          type: 'e_wallet',
-          iconUrl: '',
-          accountNumber: null,
-          balance: null,
-          isActive: true,
-        ),
-        PaymentMethodModel(
-          id: 'payment6',
-          name: 'Transfer Bank',
-          type: 'bank_transfer',
+          id: 'payment_cod',
+          name: 'COD (Cash on Delivery)',
+          type: 'cod',
           iconUrl: '',
           accountNumber: null,
           balance: null,
@@ -244,6 +213,21 @@ class CheckoutDataSource {
       final now = DateTime.now();
 
       final vouchers = [
+        VoucherModel(
+          id: 'voucher_10persen',
+          code: 'HEMAT10',
+          title: 'Diskon 10%',
+          description: 'Diskon 10% untuk semua produk (maksimal Rp50.000)',
+          discountType: 'percentage',
+          discountValue: 10,
+          maxDiscount: 50000,
+          minPurchase: 100000,
+          validFrom: DateTime.parse('2025-01-01T00:00:00.000'),
+          validUntil: DateTime.parse('2025-12-31T23:59:59.000'),
+          isActive: true,
+          usedCount: 0,
+          maxUsage: 1000,
+        ),
         VoucherModel(
           id: 'voucher1',
           code: 'WELCOME10',
@@ -330,13 +314,29 @@ class CheckoutDataSource {
     required Map<String, dynamic> orderData,
   }) async {
     try {
-      await Future.delayed(const Duration(milliseconds: 1000));
+      final docRef = await _firestore.collection('orders').add({
+        ...orderData,
+        'created_at': FieldValue.serverTimestamp(),
+        'updated_at': FieldValue.serverTimestamp(),
+      });
 
-      final orderId = 'order_${DateTime.now().millisecondsSinceEpoch}';
+      final item = orderData['item'] as Map<String, dynamic>?;
+      if (item != null) {
+        final book = item['book'] as Map<String, dynamic>?;
+        if (book != null) {
+          final bookId = book['id'] as String?;
+          if (bookId != null && bookId.isNotEmpty) {
+            await _firestore.collection('books').doc(bookId).update({
+              'is_ordered': true,
+              'ordered_by': orderData['user_id'],
+            });
+          }
+        }
+      }
 
-      return Right(orderId);
+      return Right(docRef.id);
     } catch (e) {
-      return Left(ErrorResponse(code: 500, message: 'Gagal membuat pesanan'));
+      return Left(ErrorResponse(code: 500, message: 'Gagal membuat pesanan: ${e.toString()}'));
     }
   }
 }

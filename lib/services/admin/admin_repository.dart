@@ -18,12 +18,10 @@ class AdminRepository {
       
       Query query = _firestore.collection('books').limit(limit);
       
-      // Try to order by created_at, but fallback if index doesn't exist
       try {
         query = query.orderBy('created_at', descending: true);
       } catch (e) {
         print('Cannot order by created_at (index might be missing): $e');
-        // Continue without ordering
       }
       
       final querySnapshot = await query.get();
@@ -38,13 +36,10 @@ class AdminRepository {
           
           print('Processing book: ${doc.id}');
           
-          // BookModel.fromJson handles missing fields with defaults
-          // No need to skip - let it parse with fallbacks
           final book = BookModel.fromJson(data);
           books.add(book);
         } catch (e) {
           print('Error parsing book ${doc.id}: $e');
-          // Skip only if parsing completely fails
           continue;
         }
       }

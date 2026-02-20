@@ -1,336 +1,159 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dartz/dartz.dart';
 import '../lib/model/error_response.dart';
 import 'model/order_model.dart';
-import '../book/model/book_model.dart';
-import '../checkout/model/shipping_address_model.dart';
 
 class OrderDataSource {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
   Future<Either<ErrorResponse, List<OrderModel>>> getOrders({
     String? userId,
     OrderStatus? status,
   }) async {
     try {
-      await Future.delayed(const Duration(milliseconds: 800));
-
-      final now = DateTime.now();
-
-
-      final allOrders = [
-
-        OrderModel(
-          id: 'order1',
-          userId: userId ?? 'user1',
-          sellerId: 'seller1',
-          sellerName: 'Toko Buku Bekas',
-          sellerAvatar: null,
-          status: OrderStatus.completed,
-          item: OrderItemModel(
-            id: 'item1',
-            book: BookModel(
-              id: 'book1',
-              sellerId: 'seller1',
-              title: 'Harry Potter and the Philosopher\'s Stone',
-              author: 'J.K. Rowling',
-              description: 'Buku bekas kondisi baik',
-              price: 85000,
-              conditionLevel: 'B',
-              genre: 'Fantasy',
-              status: 'Sold',
-              viewsCount: 250,
-              createdAt: now.subtract(const Duration(days: 45)),
-              updatedAt: now.subtract(const Duration(days: 12)),
-              coverImageUrl: null,
-            ),
-            quantity: 1,
-            price: 85000,
-          ),
-          shippingAddress: ShippingAddressModel(
-            id: 'address1',
-            userId: userId ?? 'user1',
-            recipientName: 'Indah Githa',
-            phoneNumber: '(+62) 878-6353-3982',
-            address: 'BIGIO.ID, Jalan Soekarno Hatta Indah IV No. 6',
-            city: 'KOTA MALANG',
-            province: 'JAWA TIMUR',
-            postalCode: '65141',
-            isDefault: true,
-            createdAt: now.subtract(const Duration(days: 30)),
-            updatedAt: now.subtract(const Duration(days: 5)),
-          ),
-          shippingMethod: 'JNE Reguler',
-          shippingCost: 12000,
-          paymentMethod: 'DANA',
-          subtotal: 85000,
-          serviceFee: 1000,
-          discount: 5000,
-          total: 93000,
-          createdAt: now.subtract(const Duration(days: 12)),
-          updatedAt: now.subtract(const Duration(days: 5)),
-          completedAt: now.subtract(const Duration(days: 5)),
-          trackingNumber: 'JNE123456789',
-        ),
-
-
-        OrderModel(
-          id: 'order2',
-          userId: userId ?? 'user1',
-          sellerId: 'seller2',
-          sellerName: 'Pustaka Jaya',
-          sellerAvatar: null,
-          status: OrderStatus.shipped,
-          item: OrderItemModel(
-            id: 'item2',
-            book: BookModel(
-              id: 'book2',
-              sellerId: 'seller2',
-              title: 'The Great Gatsby',
-              author: 'F. Scott Fitzgerald',
-              description: 'Classic literature dalam kondisi sangat baik',
-              price: 65000,
-              conditionLevel: 'A',
-              genre: 'Classic',
-              status: 'Sold',
-              viewsCount: 180,
-              createdAt: now.subtract(const Duration(days: 30)),
-              updatedAt: now.subtract(const Duration(days: 3)),
-              coverImageUrl: null,
-            ),
-            quantity: 1,
-            price: 65000,
-          ),
-          shippingAddress: ShippingAddressModel(
-            id: 'address1',
-            userId: userId ?? 'user1',
-            recipientName: 'Indah Githa',
-            phoneNumber: '(+62) 878-6353-3982',
-            address: 'BIGIO.ID, Jalan Soekarno Hatta Indah IV No. 6',
-            city: 'KOTA MALANG',
-            province: 'JAWA TIMUR',
-            postalCode: '65141',
-            isDefault: true,
-            createdAt: now.subtract(const Duration(days: 30)),
-            updatedAt: now.subtract(const Duration(days: 5)),
-          ),
-          shippingMethod: 'SiCepat REG',
-          shippingCost: 10000,
-          paymentMethod: 'Saldo',
-          subtotal: 65000,
-          serviceFee: 1000,
-          discount: 0,
-          total: 76000,
-          createdAt: now.subtract(const Duration(days: 3)),
-          updatedAt: now.subtract(const Duration(days: 1)),
-          trackingNumber: 'SICEPAT987654321',
-        ),
-
-
-        OrderModel(
-          id: 'order3',
-          userId: userId ?? 'user1',
-          sellerId: 'seller3',
-          sellerName: 'Book Corner',
-          sellerAvatar: null,
-          status: OrderStatus.packing,
-          item: OrderItemModel(
-            id: 'item3',
-            book: BookModel(
-              id: 'book3',
-              sellerId: 'seller3',
-              title: '1984',
-              author: 'George Orwell',
-              description: 'Dystopian novel klasik',
-              price: 72000,
-              conditionLevel: 'B',
-              genre: 'Fiction',
-              status: 'Sold',
-              viewsCount: 320,
-              createdAt: now.subtract(const Duration(days: 20)),
-              updatedAt: now.subtract(const Duration(days: 2)),
-              coverImageUrl: null,
-            ),
-            quantity: 1,
-            price: 72000,
-          ),
-          shippingMethod: 'J&T Express',
-          shippingCost: 11000,
-          paymentMethod: 'E-Wallet',
-          subtotal: 72000,
-          serviceFee: 1000,
-          discount: 3000,
-          total: 81000,
-          createdAt: now.subtract(const Duration(days: 2)),
-          updatedAt: now.subtract(const Duration(hours: 6)),
-        ),
-
-
-        OrderModel(
-          id: 'order4',
-          userId: userId ?? 'user1',
-          sellerId: 'seller4',
-          sellerName: 'Novel Store',
-          sellerAvatar: null,
-          status: OrderStatus.pending,
-          item: OrderItemModel(
-            id: 'item4',
-            book: BookModel(
-              id: 'book4',
-              sellerId: 'seller4',
-              title: 'To Kill a Mockingbird',
-              author: 'Harper Lee',
-              description: 'Kondisi mulus seperti baru',
-              price: 78000,
-              conditionLevel: 'A',
-              genre: 'Classic',
-              status: 'Sold',
-              viewsCount: 210,
-              createdAt: now.subtract(const Duration(days: 15)),
-              updatedAt: now.subtract(const Duration(hours: 12)),
-              coverImageUrl: null,
-            ),
-            quantity: 1,
-            price: 78000,
-          ),
-          shippingMethod: 'Ninja Xpress',
-          shippingCost: 9000,
-          paymentMethod: 'Saldo',
-          subtotal: 78000,
-          serviceFee: 1000,
-          discount: 0,
-          total: 88000,
-          createdAt: now.subtract(const Duration(hours: 12)),
-          updatedAt: now.subtract(const Duration(hours: 12)),
-        ),
-
-
-        OrderModel(
-          id: 'order5',
-          userId: userId ?? 'user1',
-          sellerId: 'seller5',
-          sellerName: 'Gramedia Second',
-          sellerAvatar: null,
-          status: OrderStatus.unpaid,
-          item: OrderItemModel(
-            id: 'item5',
-            book: BookModel(
-              id: 'book5',
-              sellerId: 'seller5',
-              title: 'Pride and Prejudice',
-              author: 'Jane Austen',
-              description: 'Classic romance novel',
-              price: 55000,
-              conditionLevel: 'C',
-              genre: 'Romance',
-              status: 'Reserved',
-              viewsCount: 145,
-              createdAt: now.subtract(const Duration(days: 10)),
-              updatedAt: now.subtract(const Duration(hours: 2)),
-              coverImageUrl: null,
-            ),
-            quantity: 1,
-            price: 55000,
-          ),
-          shippingMethod: 'GoSend',
-          shippingCost: 15000,
-          paymentMethod: 'COD',
-          subtotal: 55000,
-          serviceFee: 1000,
-          discount: 2000,
-          total: 69000,
-          createdAt: now.subtract(const Duration(hours: 2)),
-          updatedAt: now.subtract(const Duration(hours: 2)),
-        ),
-
-
-        OrderModel(
-          id: 'order6',
-          userId: userId ?? 'user1',
-          sellerId: 'seller6',
-          sellerName: 'Second Hand Books',
-          sellerAvatar: null,
-          status: OrderStatus.cancelled,
-          item: OrderItemModel(
-            id: 'item6',
-            book: BookModel(
-              id: 'book6',
-              sellerId: 'seller6',
-              title: 'The Hobbit',
-              author: 'J.R.R. Tolkien',
-              description: 'Petualangan fantasi epik',
-              price: 92000,
-              conditionLevel: 'B',
-              genre: 'Fantasy',
-              status: 'Available',
-              viewsCount: 380,
-              createdAt: now.subtract(const Duration(days: 25)),
-              updatedAt: now.subtract(const Duration(days: 8)),
-              coverImageUrl: null,
-            ),
-            quantity: 1,
-            price: 92000,
-          ),
-          shippingMethod: 'JNE YES',
-          shippingCost: 18000,
-          paymentMethod: 'DANA',
-          subtotal: 92000,
-          serviceFee: 1000,
-          discount: 0,
-          total: 111000,
-          createdAt: now.subtract(const Duration(days: 8)),
-          updatedAt: now.subtract(const Duration(days: 8)),
-          cancelledAt: now.subtract(const Duration(days: 8)),
-        ),
-      ];
-
-
-      List<OrderModel> filteredOrders = allOrders;
-      if (status != null) {
-        filteredOrders = allOrders.where((order) => order.status == status).toList();
+      if (userId == null || userId.isEmpty) {
+        return const Right([]);
       }
 
+      Query query = _firestore.collection('orders')
+          .where('user_id', isEqualTo: userId);
 
-      filteredOrders.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      if (status != null) {
+        query = query.where('status', isEqualTo: status.name);
+      }
 
-      return Right(filteredOrders);
+      QuerySnapshot querySnapshot;
+      try {
+        querySnapshot = await query.orderBy('created_at', descending: true).get();
+      } catch (e) {
+        print('OrderBy failed (missing index?), fetching without order: $e');
+        querySnapshot = await query.get();
+      }
+
+      final List<OrderModel> orders = [];
+      for (var doc in querySnapshot.docs) {
+        try {
+          final data = doc.data() as Map<String, dynamic>;
+          final orderJson = _prepareOrderJson(doc.id, data);
+          orders.add(OrderModel.fromJson(orderJson));
+        } catch (e) {
+          print('Error parsing order ${doc.id}: $e');
+          continue;
+        }
+      }
+
+      return Right(orders);
     } catch (e) {
+      print('Error loading orders: $e');
       return Left(ErrorResponse(code: 500, message: 'Gagal memuat pesanan'));
     }
   }
 
   Future<Either<ErrorResponse, OrderModel>> getOrderById(String orderId) async {
     try {
-      await Future.delayed(const Duration(milliseconds: 500));
+      final doc = await _firestore.collection('orders').doc(orderId).get();
 
-      final ordersResult = await getOrders();
-      return ordersResult.fold(
-        (error) => Left(error),
-        (orders) {
-          final order = orders.firstWhere(
-            (o) => o.id == orderId,
-            orElse: () => throw Exception('Order not found'),
-          );
-          return Right(order);
-        },
-      );
+      if (!doc.exists) {
+        return Left(ErrorResponse(code: 404, message: 'Pesanan tidak ditemukan'));
+      }
+
+      final data = doc.data()!;
+      final orderJson = _prepareOrderJson(doc.id, data);
+      return Right(OrderModel.fromJson(orderJson));
     } catch (e) {
       return Left(ErrorResponse(code: 404, message: 'Pesanan tidak ditemukan'));
     }
   }
 
-  Future<Either<ErrorResponse, bool>> cancelOrder(String orderId) async {
+  Future<Either<ErrorResponse, bool>> cancelOrder(String orderId, {String? reason}) async {
     try {
-      await Future.delayed(const Duration(milliseconds: 600));
+      await _firestore.collection('orders').doc(orderId).update({
+        'status': 'cancelled',
+        'cancellation_reason': reason ?? 'Dibatalkan oleh pembeli',
+        'cancelled_at': FieldValue.serverTimestamp(),
+        'updated_at': FieldValue.serverTimestamp(),
+      });
+
+      await _unmarkBookAsOrdered(orderId);
+
       return const Right(true);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: 'Gagal membatalkan pesanan'));
     }
   }
 
-  Future<Either<ErrorResponse, bool>> confirmReceived(String orderId) async {
+  Future<Either<ErrorResponse, bool>> confirmOrder(String orderId) async {
     try {
-      await Future.delayed(const Duration(milliseconds: 600));
+      await _firestore.collection('orders').doc(orderId).update({
+        'status': 'confirmed',
+        'updated_at': FieldValue.serverTimestamp(),
+      });
       return const Right(true);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: 'Gagal mengkonfirmasi pesanan'));
     }
+  }
+
+  Future<Either<ErrorResponse, bool>> confirmReceived(String orderId) async {
+    try {
+      await _firestore.collection('orders').doc(orderId).update({
+        'status': 'completed',
+        'completed_at': FieldValue.serverTimestamp(),
+        'updated_at': FieldValue.serverTimestamp(),
+      });
+      return const Right(true);
+    } catch (e) {
+      return Left(ErrorResponse(code: 500, message: 'Gagal mengkonfirmasi pesanan'));
+    }
+  }
+
+  Future<void> _unmarkBookAsOrdered(String orderId) async {
+    try {
+      final orderDoc = await _firestore.collection('orders').doc(orderId).get();
+      if (orderDoc.exists) {
+        final data = orderDoc.data()!;
+        final item = data['item'] as Map<String, dynamic>?;
+        if (item != null) {
+          final book = item['book'] as Map<String, dynamic>?;
+          if (book != null) {
+            final bookId = book['id'] as String?;
+            if (bookId != null && bookId.isNotEmpty) {
+              await _firestore.collection('books').doc(bookId).update({
+                'is_ordered': false,
+                'ordered_by': null,
+              });
+            }
+          }
+        }
+      }
+    } catch (e) {
+      print('Error unmarking book as ordered: $e');
+    }
+  }
+
+  Map<String, dynamic> _prepareOrderJson(String docId, Map<String, dynamic> data) {
+    final orderJson = <String, dynamic>{
+      ...data,
+      'id': docId,
+    };
+
+    orderJson['created_at'] = _timestampToString(data['created_at']);
+    orderJson['updated_at'] = _timestampToString(data['updated_at'] ?? data['created_at']);
+
+    if (data['completed_at'] != null) {
+      orderJson['completed_at'] = _timestampToString(data['completed_at']);
+    }
+    if (data['cancelled_at'] != null) {
+      orderJson['cancelled_at'] = _timestampToString(data['cancelled_at']);
+    }
+
+    return orderJson;
+  }
+
+  String _timestampToString(dynamic value) {
+    if (value is Timestamp) {
+      return value.toDate().toIso8601String();
+    }
+    return value?.toString() ?? DateTime.now().toIso8601String();
   }
 }

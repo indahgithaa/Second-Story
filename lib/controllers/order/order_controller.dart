@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import '../../di/application_module.dart';
 import '../../services/order/order_repository.dart';
 import '../../services/order/model/order_model.dart';
+import '../auth/auth_controller.dart';
 
 class OrderController extends GetxController {
   final OrderRepository _orderRepository = locator<OrderRepository>();
@@ -24,7 +25,9 @@ class OrderController extends GetxController {
     isLoading.value = true;
     errorMessage.value = '';
 
-    final result = await _orderRepository.getOrders();
+    final authController = Get.find<AuthController>();
+    final userId = authController.currentUser.value?.uid ?? '';
+    final result = await _orderRepository.getOrders(userId: userId);
 
     result.fold(
       (error) {

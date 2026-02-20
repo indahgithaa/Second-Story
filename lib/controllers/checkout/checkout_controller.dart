@@ -10,6 +10,8 @@ import '../../services/checkout/model/voucher_model.dart';
 import '../../services/checkout/model/checkout_item_model.dart';
 import '../../services/book/model/book_model.dart';
 import '../../utils/payment_calculation_util.dart';
+import '../../utils/order_util.dart';
+import '../auth/auth_controller.dart';
 
 class CheckoutController extends GetxController {
   final CheckoutRepository _checkoutRepository = locator<CheckoutRepository>();
@@ -226,68 +228,121 @@ class CheckoutController extends GetxController {
   }
 
   Future<void> createOrder() async {
-    if (checkoutItem.value == null) return;
+    print('=== Creating Order ===');
+    if (checkoutItem.value == null) {
+      Get.snackbar(
+        'Error',
+        'Data pesanan tidak ditemukan',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
     if (shippingAddress.value == null) {
+      Get.snackbar(
+        'Alamat Pengiriman Belum Dipilih',
+        'Silakan pilih alamat pengiriman terlebih dahulu',
+        snackPosition: SnackPosition.BOTTOM,
+      );
       return;
     }
     if (selectedShipping.value == null) {
+      Get.snackbar(
+        'Metode Pengiriman Belum Dipilih',
+        'Silakan pilih metode pengiriman terlebih dahulu',
+        snackPosition: SnackPosition.BOTTOM,
+      );
       return;
     }
     if (selectedPaymentMethod.value == null) {
+      Get.snackbar(
+        'Metode Pembayaran Belum Dipilih',
+        'Silakan pilih metode pembayaran terlebih dahulu',
+        snackPosition: SnackPosition.BOTTOM,
+      );
       return;
-    }
-
-    if (selectedPaymentMethod.value!.name == 'Saldo') {
-      final balance = selectedPaymentMethod.value!.balance ?? 0.0;
-      if (balance < totalPayment.value) {
-        return;
-      }
     }
 
     isCreatingOrder.value = true;
 
-    final orderData = {
-      'item': checkoutItem.value!.toJson(),
-      'address_id': shippingAddress.value!.id,
-      'shipping_option_id': selectedShipping.value!.id,
-      'payment_method_id': selectedPaymentMethod.value!.id,
-      'voucher_id': appliedVoucher.value?.id,
-      'message_for_seller': messageForSeller.value,
-      'subtotal': subtotalOrder.value,
-      'shipping_cost': subtotalShipping.value,
-      'service_fee': serviceFee.value,
-      'discount': discount.value,
-      'total': totalPayment.value,
-      'created_at': DateTime.now().toIso8601String(),
-    };
+    try {
+      print('Generating order number...');
+      final orderNumber = OrderUtil.generateDetailedOrderNumber();
+      print('Order number generated: $orderNumber');
 
-    final result = await _checkoutRepository.createOrder(
-      addressId: shippingAddress.value!.id,
-      shippingOptionId: selectedShipping.value!.id,
-      paymentMethodId: selectedPaymentMethod.value!.id,
-      orderData: orderData,
-    );
+      print('Preparing order data...');
+      final authController = Get.find<AuthController>();
+      final userId = authController.currentUser.value?.uid ?? '';
+      final bookData = checkoutItem.value!.book;
+      
+      final orderData = {
+        'order_number': orderNumber,
+        'user_id': userId,
+        'seller_id': bookData.sellerId,
+        'seller_name': bookData.sellerInfo?.fullname ?? '',
+        'seller_avatar': '',
+        'item': checkoutItem.value!.toJson(),
+        'shipping_address': shippingAddress.value!.toJson(),
+        'shipping_method': selectedShipping.value != null 
+            ? '${selectedShipping.value!.courierName} - ${selectedShipping.value!.serviceName}'
+            : null,
+        'shipping_cost': subtotalShipping.value,
+        'payment_method': selectedPaymentMethod.value?.name,
+        'subtotal': subtotalOrder.value,
+        'service_fee': serviceFee.value,
+        'discount': discount.value,
+        'total': totalPayment.value,
+        'message_for_seller': messageForSeller.value,
+        'voucher_id': appliedVoucher.value?.id,
+        'voucher_code': appliedVoucher.value?.code,
+        'status': 'ordered',
+      };
+      print('Order data prepared');
 
-    isCreatingOrder.value = false;
+      print('Calling repository createOrder...');
+      final result = await _checkoutRepository.createOrder(
+        addressId: shippingAddress.value!.id,
+        shippingOptionId: selectedShipping.value!.id,
+        paymentMethodId: selectedPaymentMethod.value!.id,
+        orderData: orderData,
+      );
+      print('Repository call completed');
 
-    result.fold(
-      (error) {
+      isCreatingOrder.value = false;
 
-      },
-      (orderId) {
-
-        Get.off(() => SuccessScreen(
-              title: 'Pesanan Berhasil',
-              description:
-                  'Pesanan bukumu telah berhasil dibuat. Sambil menunggu, yuk cari buku favorit lainnya!',
-              buttonText: 'Kembali ke Beranda',
-              onButtonPressed: () {
-
-                Get.offAllNamed(AppRoutes.main);
-              },
-            ));
-      },
-    );
+      result.fold(
+        (error) {
+          print('Error creating order: ${error.message}');
+          Get.snackbar(
+            'Gagal Membuat Pesanan',
+            error.message,
+            snackPosition: SnackPosition.BOTTOM,
+            duration: const Duration(seconds: 3),
+          );
+        },
+        (orderId) {
+          print('Order created successfully: $orderId with order number: $orderNumber');
+          Get.off(() => SuccessScreen(
+                title: 'Pesanan Berhasil',
+                description:
+                    'Pesanan bukumu telah berhasil dibuat dengan nomor pesanan $orderNumber. Sambil menunggu konfirmasi seller, yuk cari buku favorit lainnya!',
+                buttonText: 'Kembali ke Beranda',
+                onButtonPressed: () {
+                  Get.offAllNamed(AppRoutes.main);
+                },
+              ));
+        },
+      );
+    } catch (e, stackTrace) {
+      print('Exception in createOrder: $e');
+      print('Stack trace: $stackTrace');
+      isCreatingOrder.value = false;
+      Get.snackbar(
+        'Error',
+        'Terjadi kesalahan: $e',
+        snackPosition: SnackPosition.BOTTOM,
+        duration: const Duration(seconds: 3),
+      );
+    }
   }
 
   void navigateToShippingOptions() {

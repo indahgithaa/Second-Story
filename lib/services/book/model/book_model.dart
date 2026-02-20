@@ -29,9 +29,10 @@ class BookModel {
   final BookConditionModel? conditionDetail;
   final String? notes;
   
-  // Additional book details
   final double? weight;
   final String? bookType;
+  final String? orderedBy;
+  final bool isOrdered;
 
   BookModel({
     required this.id,
@@ -58,6 +59,8 @@ class BookModel {
     this.notes,
     this.weight,
     this.bookType,
+    this.orderedBy,
+    this.isOrdered = false,
   });
 
   factory BookModel.fromJson(Map<String, dynamic> json) {
@@ -78,21 +81,17 @@ class BookModel {
       return fallback;
     }
 
-    // Handle both formats: 'title' and 'product_name'
     String title = json['title'] as String? ?? 
                    json['product_name'] as String? ?? 
                    'Untitled';
     
-    // Handle both formats: 'seller_id' and 'store_id'
     String sellerId = json['seller_id'] as String? ?? 
                       json['store_id'] as String? ?? 
                       '';
     
-    // Handle both formats: 'genre' and 'category'
     String? genre = json['genre'] as String? ?? 
                     json['category'] as String?;
 
-    // Handle images - can be array of strings or array of objects
     List<BookImageModel>? images;
     String? coverImageUrl;
     
@@ -100,7 +99,6 @@ class BookModel {
       final imagesData = json['images'];
       if (imagesData is List && imagesData.isNotEmpty) {
         if (imagesData[0] is String) {
-          // Array of strings - convert to BookImageModel
           images = imagesData.asMap().entries.map((entry) {
             return BookImageModel(
               id: '${json['id']}_img_${entry.key}',
@@ -113,7 +111,6 @@ class BookModel {
           }).toList();
           coverImageUrl = imagesData[0] as String;
         } else {
-          // Array of objects - parse as BookImageModel
           images = imagesData
               .map((img) => BookImageModel.fromJson(img as Map<String, dynamic>))
               .toList();
@@ -122,7 +119,6 @@ class BookModel {
       }
     }
     
-    // Fallback to cover_image_url if images not available
     coverImageUrl ??= json['cover_image_url'] as String?;
 
     print('Parsed: $title by ${json['author'] ?? "Unknown"} - ${images?.length ?? 0} images');
@@ -160,6 +156,8 @@ class BookModel {
       notes: json['notes'] as String?,
       weight: (json['weight'] as num?)?.toDouble(),
       bookType: json['book_type'] as String?,
+      orderedBy: json['ordered_by'] as String?,
+      isOrdered: json['is_ordered'] as bool? ?? false,
     );
   }
 
@@ -189,6 +187,8 @@ class BookModel {
       'notes': notes,
       'weight': weight,
       'book_type': bookType,
+      'ordered_by': orderedBy,
+      'is_ordered': isOrdered,
     };
   }
 

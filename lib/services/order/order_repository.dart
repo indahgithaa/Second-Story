@@ -19,8 +19,12 @@ class OrderRepository {
     return await _dataSource.getOrderById(orderId);
   }
 
-  Future<Either<ErrorResponse, bool>> cancelOrder(String orderId) async {
-    return await _dataSource.cancelOrder(orderId);
+  Future<Either<ErrorResponse, bool>> cancelOrder(String orderId, {String? reason}) async {
+    return await _dataSource.cancelOrder(orderId, reason: reason);
+  }
+
+  Future<Either<ErrorResponse, bool>> confirmOrder(String orderId) async {
+    return await _dataSource.confirmOrder(orderId);
   }
 
   Future<Either<ErrorResponse, bool>> confirmReceived(String orderId) async {

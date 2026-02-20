@@ -69,7 +69,6 @@ class _SignupScreenState extends State<SignupScreen> {
   }
 
   void _handleSignup() async {
-    // Clear previous errors
     setState(() {
       _usernameError = null;
       _emailError = null;
@@ -83,7 +82,6 @@ class _SignupScreenState extends State<SignupScreen> {
         username: _usernameController.text.trim().toLowerCase(),
       );
       
-      // Check for errors after sign up attempt
       if (authController.errorMessage.value.isNotEmpty) {
         final error = authController.errorMessage.value.toLowerCase();
         setState(() {
@@ -94,7 +92,6 @@ class _SignupScreenState extends State<SignupScreen> {
           } else if (error.contains('password') || error.contains('lemah')) {
             _passwordError = authController.errorMessage.value;
           } else {
-            // Generic error - show in password field
             _passwordError = authController.errorMessage.value;
           }
         });

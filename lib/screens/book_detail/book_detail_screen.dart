@@ -397,20 +397,24 @@ class BookDetailScreen extends StatelessWidget {
             )),
             const SizedBox(width: AppSpacing.s),
             Expanded(
-              child: ElevatedButton(
-                onPressed: controller.buyNow,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.colorPrimary,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.large),
+              child: Obx(() {
+                final isOrdered = controller.book.value?.isOrdered ?? false;
+                return ElevatedButton(
+                  onPressed: isOrdered ? null : controller.buyNow,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: isOrdered ? AppColors.colorGrey : AppColors.colorPrimary,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.large),
+                    ),
+                    disabledBackgroundColor: AppColors.colorGrey,
                   ),
-                ),
-                child: Text(
-                  'Pesan Sekarang',
-                  style: TextStyles.white14Bold,
-                ),
-              ),
+                  child: Text(
+                    isOrdered ? 'Sudah Dipesan' : 'Pesan Sekarang',
+                    style: TextStyles.white14Bold,
+                  ),
+                );
+              }),
             ),
           ],
         ),

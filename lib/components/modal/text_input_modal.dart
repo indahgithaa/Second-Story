@@ -130,7 +130,6 @@ class TextInputModal extends StatelessWidget {
   }
 }
 
-/// Helper function to show text input modal
 void showTextInputModal({
   required String title,
   required String hint,
