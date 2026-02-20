@@ -23,6 +23,9 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final authController = Get.find<AuthController>();
+  
+  String? _emailError;
+  String? _passwordError;
 
   @override
   void dispose() {
@@ -31,12 +34,34 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _handleLogin() {
+  void _handleLogin() async {
+    // Clear previous errors
+    setState(() {
+      _emailError = null;
+      _passwordError = null;
+    });
+    
     if (_formKey.currentState!.validate()) {
-      authController.signIn(
+      await authController.signIn(
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
+      
+      // Check for errors after sign in attempt
+      if (authController.errorMessage.value.isNotEmpty) {
+        final error = authController.errorMessage.value.toLowerCase();
+        setState(() {
+          if (error.contains('email') || error.contains('terdaftar')) {
+            _emailError = authController.errorMessage.value;
+          } else if (error.contains('password') || error.contains('salah')) {
+            _passwordError = authController.errorMessage.value;
+          } else {
+            // Generic error - show in both fields or as a snackbar
+            _passwordError = authController.errorMessage.value;
+          }
+        });
+        _formKey.currentState!.validate();
+      }
     }
   }
 
@@ -80,6 +105,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       keyboardType: TextInputType.emailAddress,
                       prefixIcon: const Icon(Icons.email_outlined),
                       validator: (value) {
+                        if (_emailError != null) {
+                          return _emailError;
+                        }
                         if (value == null || value.isEmpty) {
                           return 'Email tidak boleh kosong';
                         }
@@ -95,6 +123,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       hint: AppConstants.HINT_PASSWORD,
                       controller: _passwordController,
                       validator: (value) {
+                        if (_passwordError != null) {
+                          return _passwordError;
+                        }
                         if (value == null || value.isEmpty) {
                           return 'Password tidak boleh kosong';
                         }

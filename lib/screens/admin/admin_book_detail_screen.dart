@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import '../../components/badge/condition_badge.dart';
+import '../../components/card/seller_info_card.dart';
+import '../../components/dialog/confirmation_dialog.dart';
+import '../../components/modal/text_input_modal.dart';
 import '../../controllers/admin/admin_book_detail_controller.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/app_sizes.dart';
@@ -68,26 +71,32 @@ class AdminBookDetailScreen extends StatelessWidget {
                         _buildImageCarousel(controller, book),
                         _buildApprovalStatus(book),
                         _buildPriceTitleCondition(book),
-                        _buildSectionDivider(),
+                        const SizedBox(height: AppSpacing.s),
                         _buildSellerInfo(book),
-                        _buildSectionDivider(),
+                        const SizedBox(height: AppSpacing.s),
                         _buildSpecifications(book),
+                        if ((book.description ?? book.notes) != null && (book.description ?? book.notes)!.isNotEmpty) ...[
+                          const SizedBox(height: AppSpacing.s),
+                          _buildDescription(book),
+                        ],
                         if (book.notes != null && book.notes!.isNotEmpty) ...[
-                          _buildSectionDivider(),
+                          const SizedBox(height: AppSpacing.s),
                           _buildNotes(book),
                         ],
                         if (book.rejectionReason != null && book.rejectionReason!.isNotEmpty) ...[
-                          _buildSectionDivider(),
+                          const SizedBox(height: AppSpacing.s),
                           _buildRejectionReason(book),
                         ],
-                        const SizedBox(height: 120),
+                        const SizedBox(height: 100),
                       ],
                     ),
                   ),
                 ],
               ),
               if (book.approvalStatus.isPending)
-                _buildBottomApprovalBar(controller, book),
+                _buildBottomApprovalBar(controller, book)
+              else if (book.approvalStatus.isApproved)
+                _buildBottomCancelApprovalBar(controller, book),
             ],
           );
         }),
@@ -114,13 +123,6 @@ class AdminBookDetailScreen extends StatelessWidget {
       actions: const [
         SizedBox(width: AppSpacing.m),
       ],
-    );
-  }
-
-  Widget _buildSectionDivider() {
-    return Container(
-      height: 8,
-      color: AppColors.colorBackground,
     );
   }
 
@@ -213,7 +215,10 @@ class AdminBookDetailScreen extends StatelessWidget {
 
     return Container(
       color: color.withOpacity(0.1),
-      padding: const EdgeInsets.all(AppSpacing.m),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.m,
+        vertical: AppSpacing.m,
+      ),
       child: Row(
         children: [
           Icon(icon, color: color, size: 20),
@@ -243,21 +248,35 @@ class AdminBookDetailScreen extends StatelessWidget {
             style: const TextStyle(
               fontSize: FontSize.s18,
               color: AppColors.colorPrimary,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.bold,
+              fontFamily: 'Plus Jakarta Sans',
             ),
           ),
-          const SizedBox(height: AppSpacing.s),
-          Text(
-            book.title,
-            style: TextStyles.dark18Semibold,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            'oleh ${book.author}',
-            style: TextStyles.grey14Regular,
-          ),
           const SizedBox(height: AppSpacing.m),
-          ConditionBadge(conditionLevel: book.conditionLevel),
+          Row(
+            children: [
+              ConditionBadge(
+                conditionLevel: book.conditionLevel,
+                label: book.conditionLabel,
+              ),
+              const SizedBox(width: AppSpacing.s),
+              Expanded(
+                child: Text(
+                  book.title,
+                  style: TextStyles.dark16Semibold,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+          if (book.sellerInfo != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              book.sellerInfo!.fullname,
+              style: TextStyles.grey12Regular,
+            ),
+          ],
         ],
       ),
     );
@@ -265,72 +284,11 @@ class AdminBookDetailScreen extends StatelessWidget {
 
   Widget _buildSellerInfo(book) {
     final seller = book.sellerInfo;
-    if (seller == null) {
-      return const SizedBox.shrink();
-    }
+    if (seller == null) return const SizedBox();
 
-    return Container(
-      color: AppColors.colorWhite,
-      padding: const EdgeInsets.all(AppSpacing.m),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Informasi Penjual',
-            style: TextStyles.dark16Semibold,
-          ),
-          const SizedBox(height: AppSpacing.m),
-          Row(
-            children: [
-              CircleAvatar(
-                backgroundColor: AppColors.colorPrimary,
-                radius: 24,
-                child: Text(
-                  seller.fullname[0].toUpperCase(),
-                  style: TextStyles.white16Bold,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.m),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          seller.fullname,
-                          style: TextStyles.dark14Bold,
-                        ),
-                        if (seller.isVerified) ...[
-                          const SizedBox(width: 4),
-                          Icon(
-                            Icons.verified,
-                            size: 16,
-                            color: seller.isTrustedSeller
-                                ? AppColors.colorOrange
-                                : AppColors.colorBlue,
-                          ),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    if (seller.location != null)
-                      Text(
-                        seller.location!,
-                        style: TextStyles.grey12Regular,
-                      ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${seller.totalTransactions} transaksi • ${seller.trustScore.toStringAsFixed(1)} trust score',
-                      style: TextStyles.grey12Regular,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+    return SellerInfoCard(
+      seller: seller,
+      showVisitButton: false,
     );
   }
 
@@ -343,21 +301,41 @@ class AdminBookDetailScreen extends StatelessWidget {
         children: [
           Text(
             'Spesifikasi',
-            style: TextStyles.dark16Semibold,
+            style: TextStyles.dark14Medium,
           ),
-          const SizedBox(height: AppSpacing.m),
-          _buildSpecRow('Kondisi', book.conditionLabel),
+          const SizedBox(height: AppSpacing.s),
+          _buildSpecRow('Penulis', book.author),
           if (book.genre != null) _buildSpecRow('Genre', book.genre!),
+          if (book.bookType != null) _buildSpecRow('Kategori', book.bookType!),
+          if (book.weight != null && book.weight! > 0) 
+            _buildSpecRow('Berat', '${book.weight!.toInt()} gram'),
           _buildSpecRow('Status', book.status),
-          const SizedBox(height: AppSpacing.m),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDescription(book) {
+    final description = book.description ?? book.notes;
+    if (description == null || description.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Container(
+      color: AppColors.colorWhite,
+      padding: const EdgeInsets.all(AppSpacing.m),
+      width: double.infinity,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           Text(
             'Deskripsi',
-            style: TextStyles.dark14Bold,
+            style: TextStyles.dark14Medium,
           ),
           const SizedBox(height: AppSpacing.s),
           Text(
-            book.description ?? 'Tidak ada deskripsi',
-            style: TextStyles.dark14Regular,
+            description,
+            style: TextStyles.dark12Regular.copyWith(height: 1.5),
           ),
         ],
       ),
@@ -374,13 +352,13 @@ class AdminBookDetailScreen extends StatelessWidget {
             width: 100,
             child: Text(
               label,
-              style: TextStyles.grey14Regular,
+              style: TextStyles.grey12Regular,
             ),
           ),
           Expanded(
             child: Text(
               value,
-              style: TextStyles.dark14Regular,
+              style: TextStyles.dark12Medium,
             ),
           ),
         ],
@@ -449,102 +427,101 @@ class AdminBookDetailScreen extends StatelessWidget {
             BoxShadow(
               color: AppColors.colorBlack.withOpacity(0.1),
               blurRadius: 10,
-              offset: const Offset(0, -4),
+              offset: const Offset(0, -2),
             ),
           ],
         ),
-        child: SafeArea(
-          child: Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => _showRejectDialog(Get.context!, controller, book.id),
-                  icon: const Icon(Icons.close, size: 20),
-                  label: const Text('Tolak Buku'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.colorRed,
-                    side: const BorderSide(color: AppColors.colorRed, width: 2),
-                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.medium),
-                    ),
+        child: Row(
+          children: [
+            Expanded(
+              child: ElevatedButton(
+                onPressed: () => showTextInputModal(
+                  title: 'Tolak Buku',
+                  hint: 'Contoh: Gambar buku tidak jelas, deskripsi kurang lengkap, dll.',
+                  confirmText: 'Tolak',
+                  confirmColor: AppColors.colorRed,
+                  required: true,
+                  onConfirm: (reason) => controller.rejectBook(reason),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.colorRed,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.large),
                   ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.m),
-              Expanded(
-                child: ElevatedButton.icon(
-                  onPressed: () => controller.approveBook(),
-                  icon: const Icon(Icons.check, size: 20),
-                  label: const Text('Setujui Buku'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.colorGreen,
-                    foregroundColor: AppColors.colorWhite,
-                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.medium),
-                    ),
-                  ),
+                child: Text(
+                  'Tolak Buku',
+                  style: TextStyles.white14Bold,
                 ),
               ),
-            ],
-          ),
+            ),
+            const SizedBox(width: AppSpacing.m),
+            Expanded(
+              child: ElevatedButton(
+                onPressed: () => showConfirmationDialog(
+                  title: 'Setujui Buku',
+                  message: 'Apakah Anda yakin ingin menyetujui buku ini?',
+                  confirmText: 'Setujui',
+                  confirmColor: AppColors.colorGreen,
+                  onConfirm: (_) => controller.approveBook(),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.colorGreen,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.large),
+                  ),
+                ),
+                child: Text(
+                  'Setujui Buku',
+                  style: TextStyles.white14Bold,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  void _showRejectDialog(BuildContext context, AdminBookDetailController controller, String bookId) {
-    final reasonController = TextEditingController();
-
-    Get.dialog(
-      AlertDialog(
-        title: const Text('Tolak Buku'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Berikan alasan penolakan untuk penjual:'),
-            const SizedBox(height: AppSpacing.m),
-            TextField(
-              controller: reasonController,
-              maxLines: 4,
-              decoration: InputDecoration(
-                hintText: 'Contoh: Gambar buku tidak jelas, deskripsi kurang lengkap, dll.',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.medium),
-                ),
-              ),
+  Widget _buildBottomCancelApprovalBar(AdminBookDetailController controller, book) {
+    return Positioned(
+      bottom: 0,
+      left: 0,
+      right: 0,
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.m),
+        decoration: BoxDecoration(
+          color: AppColors.colorWhite,
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.colorBlack.withOpacity(0.1),
+              blurRadius: 10,
+              offset: const Offset(0, -2),
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: const Text('Batal'),
+        child: ElevatedButton(
+          onPressed: () => showConfirmationDialog(
+            title: 'Batalkan Persetujuan',
+            message: 'Apakah Anda yakin ingin membatalkan persetujuan buku ini?',
+            confirmText: 'Hapus',
+            confirmColor: AppColors.colorPrimary,
+            onConfirm: (_) => controller.cancelApproval(),
           ),
-          ElevatedButton(
-            onPressed: () {
-              if (reasonController.text.trim().isEmpty) {
-                Get.snackbar(
-                  'Error',
-                  'Alasan penolakan harus diisi',
-                  snackPosition: SnackPosition.BOTTOM,
-                  backgroundColor: AppColors.colorRed,
-                  colorText: AppColors.colorWhite,
-                );
-                return;
-              }
-              controller.rejectBook(reasonController.text.trim());
-              Get.back();
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.colorRed,
-              foregroundColor: AppColors.colorWhite,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.colorPrimary,
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.large),
             ),
-            child: const Text('Tolak'),
           ),
-        ],
+          child: Text(
+            'Batalkan Persetujuan',
+            style: TextStyles.white14Bold,
+          ),
+        ),
       ),
     );
   }

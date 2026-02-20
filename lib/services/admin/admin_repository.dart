@@ -114,6 +114,22 @@ class AdminRepository {
     }
   }
 
+  Future<Either<String, bool>> cancelApproval(String bookId, String adminId) async {
+    try {
+      await _firestore.collection('books').doc(bookId).update({
+        'approval_status': BookApprovalStatus.pending.value,
+        'reviewed_by_admin_id': adminId,
+        'reviewed_at': FieldValue.serverTimestamp(),
+        'rejection_reason': FieldValue.delete(),
+        'is_active': false,
+      });
+
+      return const Right(true);
+    } catch (e) {
+      return Left('Failed to cancel approval: ${e.toString()}');
+    }
+  }
+
   Future<Either<String, Map<String, int>>> getBookApprovalStats() async {
     try {
       final pending = await _firestore

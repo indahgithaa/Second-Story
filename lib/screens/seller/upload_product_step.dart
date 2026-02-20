@@ -130,31 +130,6 @@ class UploadProductStep extends StatelessWidget {
 
           const SizedBox(height: 10),
 
-          _buildLabel('Lama Pemakaian Buku', required: true),
-          const SizedBox(height: 10),
-          Obx(() {
-            String durationValue = '';
-            if (controller.selectedUsageDuration.value.isNotEmpty) {
-              try {
-                durationValue = controller.usageDurations
-                    .firstWhere((e) => e['value'] == controller.selectedUsageDuration.value)['label']!;
-              } catch (e) {
-                durationValue = '';
-              }
-            }
-            return _buildDropdown(
-              durationValue,
-              controller.usageDurations.map((e) => e['label']!).toList(),
-              'Pilih Durasi',
-              (value) {
-                final duration = controller.usageDurations.firstWhere((e) => e['label'] == value);
-                controller.selectUsageDuration(duration['value']!);
-              },
-            );
-          }),
-
-          const SizedBox(height: 10),
-
 
           _buildLabel('Harga', required: true),
           const SizedBox(height: 10),

@@ -356,6 +356,8 @@ class SellerDataSource {
     required int stock,
     required String category,
     required List<String> imageUrls,
+    required double weight,
+    String? bookType,
   }) async {
     try {
       print('START addProduct - storeId: $storeId');
@@ -391,25 +393,38 @@ class SellerDataSource {
 
       final now = DateTime.now();
 
-      final product = AddProductModel(
+      final productData = {
+        'store_id': storeId,
+        'product_name': productName,
+        'description': description,
+        'price': price,
+        'stock': stock,
+        'weight': weight,
+        'category': category,
+        'images': imageUrls,
+        'created_at': now.toIso8601String(),
+        'approval_status': 'pending',
+        if (bookType != null) 'book_type': bookType,
+      };
+
+      print('Attempting to write to Firestore...');
+      print('Data to save: $productData');
+      
+      final docRef = await _firestore.collection('books').add(productData);
+      print('Document created with ID: ${docRef.id}');
+      
+      final savedProduct = AddProductModel(
+        id: docRef.id,
         storeId: storeId,
         productName: productName,
         description: description,
         price: price,
         stock: stock,
-        weight: 0, 
+        weight: weight,
         category: category,
         images: imageUrls,
         createdAt: now,
       );
-
-      print('Attempting to write to Firestore...');
-      print('Data to save: ${product.toJson()}');
-      
-      final docRef = await _firestore.collection('books').add(product.toJson());
-      print('Document created with ID: ${docRef.id}');
-      
-      final savedProduct = product.copyWith(id: docRef.id);
       
       print('Updating document with ID field...');
       await docRef.update({'id': docRef.id});

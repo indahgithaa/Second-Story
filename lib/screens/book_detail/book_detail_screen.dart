@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 import 'package:second_story/routes/app_routes.dart';
 
 import '../../components/badge/condition_badge.dart';
-import '../../components/badge/seller_badge.dart';
+import '../../components/card/seller_info_card.dart';
 import '../../components/input/custom_search_bar.dart';
 import '../../controllers/book/book_detail_controller.dart';
 import '../../styles/app_colors.dart';
@@ -68,6 +68,10 @@ class BookDetailScreen extends StatelessWidget {
                         _buildSellerInfo(controller, book),
                         _buildSectionDivider(),
                         _buildSpecifications(book),
+                        if ((book.description ?? book.notes) != null && (book.description ?? book.notes)!.isNotEmpty) ...[
+                          _buildSectionDivider(),
+                          _buildDescription(book),
+                        ],
                         if (book.notes != null && book.notes!.isNotEmpty) ...[
                           _buildSectionDivider(),
                           _buildNotes(book),
@@ -229,84 +233,10 @@ class BookDetailScreen extends StatelessWidget {
     final seller = book.sellerInfo;
     if (seller == null) return const SizedBox();
 
-    return Container(
-      color: AppColors.colorWhite,
-      padding: const EdgeInsets.all(AppSpacing.m),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CircleAvatar(
-            radius: 24,
-            backgroundColor: AppColors.colorPrimary.withOpacity(0.1),
-            child: Text(
-              seller.fullname[0].toUpperCase(),
-              style: TextStyles.primary16Semibold,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.m),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  seller.fullname,
-                  style: TextStyles.dark14Medium,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    SellerBadge(
-                      verificationLevel: seller.sellerVerificationLevel,
-                      label: seller.verificationLabel,
-                    ),
-                    const SizedBox(width: AppSpacing.s),
-                    const Icon(
-                      Icons.star,
-                      size: 14,
-                      color: AppColors.colorStar,
-                    ),
-                    const SizedBox(width: 2),
-                    Text(
-                      seller.trustScore.toStringAsFixed(1),
-                      style: TextStyles.dark12Medium,
-                    ),
-                  ],
-                ),
-                if (seller.location != null) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    seller.location!,
-                    style: TextStyles.grey12Regular,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ],
-            ),
-          ),
-          OutlinedButton(
-            onPressed: controller.navigateToSellerProfile,
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.m,
-                vertical: AppSpacing.s,
-              ),
-              side: const BorderSide(color: AppColors.colorPrimary),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-            child: Text(
-              'Kunjungi',
-              style: TextStyles.primary12Regular.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
+    return SellerInfoCard(
+      seller: seller,
+      onVisitTap: controller.navigateToSellerProfile,
+      showVisitButton: true,
     );
   }
 
@@ -324,7 +254,36 @@ class BookDetailScreen extends StatelessWidget {
           const SizedBox(height: AppSpacing.m),
           _buildSpecRow('Penulis', book.author),
           if (book.genre != null) _buildSpecRow('Genre', book.genre!),
+          if (book.bookType != null) _buildSpecRow('Kategori', book.bookType!),
+          if (book.weight != null && book.weight! > 0) 
+            _buildSpecRow('Berat', '${book.weight!.toInt()} gram'),
           _buildSpecRow('Status', book.status),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDescription(book) {
+    final description = book.description ?? book.notes;
+    if (description == null || description.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Container(
+      color: AppColors.colorWhite,
+      padding: const EdgeInsets.all(AppSpacing.m),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Deskripsi',
+            style: TextStyles.dark14Medium,
+          ),
+          const SizedBox(height: AppSpacing.s),
+          Text(
+            description,
+            style: TextStyles.dark12Regular.copyWith(height: 1.5),
+          ),
         ],
       ),
     );

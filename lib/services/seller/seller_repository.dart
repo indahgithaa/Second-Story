@@ -84,6 +84,8 @@ class SellerRepository {
     required int stock,
     required String category,
     required List<String> imageUrls,
+    required double weight,
+    String? bookType,
   }) async {
     print('[SellerRepository] Calling data source addProduct');
     print('  storeId: $storeId');
@@ -97,6 +99,8 @@ class SellerRepository {
       stock: stock,
       category: category,
       imageUrls: imageUrls,
+      weight: weight,
+      bookType: bookType,
     );
     
     result.fold(

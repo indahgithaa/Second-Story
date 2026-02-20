@@ -30,6 +30,10 @@ class _SignupScreenState extends State<SignupScreen> {
   bool _isCheckingUsername = false;
   bool _isUsernameAvailable = false;
   Timer? _debounceTimer;
+  
+  String? _usernameError;
+  String? _emailError;
+  String? _passwordError;
 
   @override
   void dispose() {
@@ -64,13 +68,38 @@ class _SignupScreenState extends State<SignupScreen> {
     });
   }
 
-  void _handleSignup() {
+  void _handleSignup() async {
+    // Clear previous errors
+    setState(() {
+      _usernameError = null;
+      _emailError = null;
+      _passwordError = null;
+    });
+    
     if (_formKey.currentState!.validate() && _agreedToTerms) {
-      authController.signUp(
+      await authController.signUp(
         email: _emailController.text.trim(),
         password: _passwordController.text,
         username: _usernameController.text.trim().toLowerCase(),
       );
+      
+      // Check for errors after sign up attempt
+      if (authController.errorMessage.value.isNotEmpty) {
+        final error = authController.errorMessage.value.toLowerCase();
+        setState(() {
+          if (error.contains('username')) {
+            _usernameError = authController.errorMessage.value;
+          } else if (error.contains('email')) {
+            _emailError = authController.errorMessage.value;
+          } else if (error.contains('password') || error.contains('lemah')) {
+            _passwordError = authController.errorMessage.value;
+          } else {
+            // Generic error - show in password field
+            _passwordError = authController.errorMessage.value;
+          }
+        });
+        _formKey.currentState!.validate();
+      }
     }
   }
 
@@ -132,6 +161,9 @@ class _SignupScreenState extends State<SignupScreen> {
                               : null,
                       onChanged: _checkUsernameAvailability,
                       validator: (value) {
+                        if (_usernameError != null) {
+                          return _usernameError;
+                        }
                         if (value == null || value.isEmpty) {
                           return 'Username tidak boleh kosong';
                         }
@@ -155,6 +187,9 @@ class _SignupScreenState extends State<SignupScreen> {
                       keyboardType: TextInputType.emailAddress,
                       prefixIcon: const Icon(Icons.email_outlined),
                       validator: (value) {
+                        if (_emailError != null) {
+                          return _emailError;
+                        }
                         if (value == null || value.isEmpty) {
                           return 'Email tidak boleh kosong';
                         }
@@ -170,6 +205,9 @@ class _SignupScreenState extends State<SignupScreen> {
                       hint: AppConstants.HINT_PASSWORD,
                       controller: _passwordController,
                       validator: (value) {
+                        if (_passwordError != null) {
+                          return _passwordError;
+                        }
                         if (value == null || value.isEmpty) {
                           return 'Password tidak boleh kosong';
                         }

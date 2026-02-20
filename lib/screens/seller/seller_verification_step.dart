@@ -84,26 +84,53 @@ class SellerVerificationStep extends StatelessWidget {
 
           _buildSectionLabel('Email', required: true),
           const SizedBox(height: 10),
-          TextField(
-            onChanged: controller.updateEmail,
-            keyboardType: TextInputType.emailAddress,
-            decoration: InputDecoration(
-              hintText: 'Masukkan Email',
-              hintStyle: TextStyles.lightGrey14Regular,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(AppRadius.medium),
-                borderSide: const BorderSide(color: AppColors.colorLightGrey),
+          Obx(() => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                controller: TextEditingController(text: controller.email.value)
+                  ..selection = TextSelection.fromPosition(
+                    TextPosition(offset: controller.email.value.length),
+                  ),
+                onChanged: controller.updateEmail,
+                keyboardType: TextInputType.emailAddress,
+                enabled: controller.canEditEmail.value,
+                decoration: InputDecoration(
+                  hintText: 'Masukkan Email',
+                  hintStyle: TextStyles.lightGrey14Regular,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.medium),
+                    borderSide: const BorderSide(color: AppColors.colorLightGrey),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.medium),
+                    borderSide: const BorderSide(color: AppColors.colorLightGrey),
+                  ),
+                  disabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.medium),
+                    borderSide: const BorderSide(color: AppColors.colorLightGrey),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.medium),
+                    borderSide: const BorderSide(color: AppColors.colorPrimary),
+                  ),
+                  fillColor: controller.canEditEmail.value 
+                    ? AppColors.colorWhite 
+                    : AppColors.colorBackground,
+                  filled: true,
+                ),
               ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(AppRadius.medium),
-                borderSide: const BorderSide(color: AppColors.colorLightGrey),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(AppRadius.medium),
-                borderSide: const BorderSide(color: AppColors.colorPrimary),
-              ),
-            ),
-          ),
+              if (!controller.canEditEmail.value && !controller.isPhoneVerified.value) ...[
+                const SizedBox(height: 8),
+                Text(
+                  'Email hanya bisa diubah setelah No. HP terverifikasi',
+                  style: TextStyles.grey12Regular.copyWith(
+                    color: AppColors.colorOrange,
+                  ),
+                ),
+              ],
+            ],
+          )),
 
           const SizedBox(height: 10),
 

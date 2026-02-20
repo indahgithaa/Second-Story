@@ -28,6 +28,10 @@ class BookModel {
   final List<BookImageModel>? images;
   final BookConditionModel? conditionDetail;
   final String? notes;
+  
+  // Additional book details
+  final double? weight;
+  final String? bookType;
 
   BookModel({
     required this.id,
@@ -52,6 +56,8 @@ class BookModel {
     this.images,
     this.conditionDetail,
     this.notes,
+    this.weight,
+    this.bookType,
   });
 
   factory BookModel.fromJson(Map<String, dynamic> json) {
@@ -152,6 +158,8 @@ class BookModel {
           ? BookConditionModel.fromJson(json['condition_detail'] as Map<String, dynamic>)
           : null,
       notes: json['notes'] as String?,
+      weight: (json['weight'] as num?)?.toDouble(),
+      bookType: json['book_type'] as String?,
     );
   }
 
@@ -179,6 +187,8 @@ class BookModel {
       'images': images?.map((img) => img.toJson()).toList(),
       'condition_detail': conditionDetail?.toJson(),
       'notes': notes,
+      'weight': weight,
+      'book_type': bookType,
     };
   }
 

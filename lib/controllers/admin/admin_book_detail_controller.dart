@@ -18,8 +18,10 @@ class AdminBookDetailController extends GetxController {
     loadBookDetail();
   }
 
-  Future<void> loadBookDetail() async {
-    isLoading.value = true;
+  Future<void> loadBookDetail({bool showLoading = true}) async {
+    if (showLoading) {
+      isLoading.value = true;
+    }
     errorMessage.value = '';
 
     await Future.delayed(const Duration(milliseconds: 500));
@@ -34,7 +36,9 @@ class AdminBookDetailController extends GetxController {
       errorMessage.value = 'Book not found';
     }
 
-    isLoading.value = false;
+    if (showLoading) {
+      isLoading.value = false;
+    }
   }
 
   void onImageChanged(int index) {
@@ -59,7 +63,8 @@ class AdminBookDetailController extends GetxController {
         backgroundColor: Get.theme.colorScheme.primary,
         colorText: Get.theme.colorScheme.onPrimary,
       );
-      Get.back(result: true);
+      
+      await loadBookDetail(showLoading: false);
     } catch (e) {
       Get.snackbar(
         'Error',
@@ -89,11 +94,43 @@ class AdminBookDetailController extends GetxController {
         backgroundColor: Get.theme.colorScheme.error,
         colorText: Get.theme.colorScheme.onError,
       );
-      Get.back(result: true);
+      
+      await loadBookDetail(showLoading: false);
     } catch (e) {
       Get.snackbar(
         'Error',
         'Gagal menolak buku',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
+
+    isLoading.value = false;
+  }
+
+  Future<void> cancelApproval() async {
+    if (book.value == null) return;
+
+    isLoading.value = true;
+    
+    await Future.delayed(const Duration(milliseconds: 500));
+
+    try {
+      final bookController = Get.find<BookManagementController>();
+      await bookController.cancelApproval(bookId);
+      
+      Get.snackbar(
+        'Berhasil',
+        'Persetujuan buku dibatalkan',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Get.theme.colorScheme.primary,
+        colorText: Get.theme.colorScheme.onPrimary,
+      );
+      
+      await loadBookDetail(showLoading: false);
+    } catch (e) {
+      Get.snackbar(
+        'Error',
+        'Gagal membatalkan persetujuan',
         snackPosition: SnackPosition.BOTTOM,
       );
     }

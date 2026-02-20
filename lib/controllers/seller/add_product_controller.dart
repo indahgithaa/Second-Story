@@ -58,15 +58,6 @@ class AddProductController extends GetxController {
   ];
 
 
-  final List<Map<String, String>> usageDurations = [
-    {'label': '< 1 bulan', 'value': '< 1 month'},
-    {'label': '1-3 bulan', 'value': '1-3 months'},
-    {'label': '3-6 bulan', 'value': '3-6 months'},
-    {'label': '6-12 bulan', 'value': '6-12 months'},
-    {'label': '> 1 tahun', 'value': '> 1 year'},
-  ];
-
-
   RxBool isLoading = false.obs;
   RxBool isUploadingImages = false.obs;
   RxString errorMessage = ''.obs;
@@ -92,13 +83,11 @@ class AddProductController extends GetxController {
     final hasValidName = title.value.isNotEmpty || productName.value.isNotEmpty;
     final hasAuthor = author.value.isNotEmpty;
     final hasCondition = selectedCondition.value.isNotEmpty;
-    final hasUsageDuration = selectedUsageDuration.value.isNotEmpty;
     final hasWeight = weightValue > 0;
 
     return hasValidName &&
         hasAuthor &&
         hasCondition &&
-        hasUsageDuration &&
         hasWeight &&
         priceValue > 0 &&
         productImages.length >= minImages &&
@@ -184,10 +173,6 @@ class AddProductController extends GetxController {
     selectedCondition.value = value;
   }
 
-  void selectUsageDuration(String value) {
-    selectedUsageDuration.value = value;
-  }
-
   Future<void> pickMultipleImages() async {
     try {
       if (!canAddMoreImages) {
@@ -263,8 +248,6 @@ class AddProductController extends GetxController {
         errorMessage.value = 'Nama penulis tidak boleh kosong';
       } else if (selectedCondition.value.isEmpty) {
         errorMessage.value = 'Kondisi buku harus dipilih';
-      } else if (selectedUsageDuration.value.isEmpty) {
-        errorMessage.value = 'Lama pemakaian buku harus dipilih';
       } else if (weightValue <= 0) {
         errorMessage.value = 'Berat buku harus diisi';
       } else if (priceValue <= 0) {
@@ -327,6 +310,8 @@ class AddProductController extends GetxController {
         stock: 1,
         category: selectedGenre.value.isNotEmpty ? selectedGenre.value : 'Buku',
         imageUrls: imageUrls,
+        weight: weightValue,
+        bookType: selectedBookType.value.isNotEmpty ? selectedBookType.value : null,
       );
 
       print('[AddProductController] Repository result received');
@@ -368,7 +353,6 @@ class AddProductController extends GetxController {
     selectedBookType.value = '';
     selectedGenre.value = '';
     selectedCondition.value = '';
-    selectedUsageDuration.value = '';
     productImages.clear();
     errorMessage.value = '';
   }
