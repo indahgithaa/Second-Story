@@ -358,13 +358,19 @@ class SellerDataSource {
     required List<String> imageUrls,
   }) async {
     try {
+      print('START addProduct - storeId: $storeId');
+      print('Product details: $productName, price: $price, ${imageUrls.length} images');
+      
       final storeDoc = await _firestore.collection('stores').doc(storeId).get();
       if (!storeDoc.exists) {
+        print('Store not found: $storeId');
         return Left(ErrorResponse(code: 404, message: 'Toko tidak ditemukan'));
       }
+      print('Store found: $storeId');
 
       final storeData = storeDoc.data()!;
       final productListingQuota = storeData['product_listing_quota'] as int?;
+      print('Product listing quota: $productListingQuota');
       
       if (productListingQuota != null && productListingQuota != -1) {
         final productsQuery = await _firestore
@@ -372,7 +378,10 @@ class SellerDataSource {
             .where('store_id', isEqualTo: storeId)
             .get();
         
+        print('Existing products count: ${productsQuery.docs.length}');
+        
         if (productsQuery.docs.length >= productListingQuota) {
+          print('Quota exceeded');
           return Left(ErrorResponse(
             code: 403,
             message: 'Anda telah mencapai batas maksimal $productListingQuota produk. Verifikasi email dan no. HP untuk menambahkan lebih banyak produk.',
@@ -394,13 +403,23 @@ class SellerDataSource {
         createdAt: now,
       );
 
+      print('Attempting to write to Firestore...');
+      print('Data to save: ${product.toJson()}');
+      
       final docRef = await _firestore.collection('books').add(product.toJson());
+      print('Document created with ID: ${docRef.id}');
+      
       final savedProduct = product.copyWith(id: docRef.id);
       
+      print('Updating document with ID field...');
       await docRef.update({'id': docRef.id});
-
+      print('Document updated successfully!');
+      
+      print('Product added successfully: ${docRef.id}');
       return Right(savedProduct);
-    } catch (e) {
+    } catch (e, stackTrace) {
+      print('ERROR in addProduct: $e');
+      print('Stack trace: $stackTrace');
       return Left(ErrorResponse(code: 500, message: e.toString()));
     }
   }

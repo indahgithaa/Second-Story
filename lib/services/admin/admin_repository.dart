@@ -14,36 +14,43 @@ class AdminRepository {
 
   Future<Either<String, List<BookModel>>> getAllBooks({int limit = 100}) async {
     try {
-      final querySnapshot = await _firestore
-          .collection('books')
-          .orderBy('created_at', descending: true)
-          .limit(limit)
-          .get();
+      print('🔍 Fetching books from Firestore...');
+      
+      Query query = _firestore.collection('books').limit(limit);
+      
+      // Try to order by created_at, but fallback if index doesn't exist
+      try {
+        query = query.orderBy('created_at', descending: true);
+      } catch (e) {
+        print('Cannot order by created_at (index might be missing): $e');
+        // Continue without ordering
+      }
+      
+      final querySnapshot = await query.get();
+      print('Found ${querySnapshot.docs.length} documents in Firestore');
 
       final books = <BookModel>[];
       
       for (final doc in querySnapshot.docs) {
         try {
-          final data = doc.data();
+          final data = doc.data() as Map<String, dynamic>;
           data['id'] = doc.id;
           
-          if (data['seller_id'] == null || 
-              data['title'] == null || 
-              data['author'] == null ||
-              data['condition_level'] == null) {
-            print('Skipping book ${doc.id}: Missing required fields');
-            continue;
-          }
+          print('Processing book: ${doc.id}');
           
+          // BookModel.fromJson handles missing fields with defaults
+          // No need to skip - let it parse with fallbacks
           final book = BookModel.fromJson(data);
           books.add(book);
         } catch (e) {
           print('Error parsing book ${doc.id}: $e');
+          // Skip only if parsing completely fails
           continue;
         }
       }
 
       print('Successfully loaded ${books.length} books from Firestore');
+      print('Breakdown - Pending: ${books.where((b) => b.approvalStatus.isPending).length}, Approved: ${books.where((b) => b.approvalStatus.isApproved).length}, Rejected: ${books.where((b) => b.approvalStatus.isRejected).length}');
       return Right(books);
     } catch (e) {
       print('Failed to fetch books collection: ${e.toString()}');

@@ -85,7 +85,11 @@ class SellerRepository {
     required String category,
     required List<String> imageUrls,
   }) async {
-    return await _dataSource.addProduct(
+    print('[SellerRepository] Calling data source addProduct');
+    print('  storeId: $storeId');
+    print('  productName: $productName');
+    
+    final result = await _dataSource.addProduct(
       storeId: storeId,
       productName: productName,
       description: description,
@@ -94,6 +98,13 @@ class SellerRepository {
       category: category,
       imageUrls: imageUrls,
     );
+    
+    result.fold(
+      (error) => print('[SellerRepository] ❌ Data source returned error: ${error.message}'),
+      (product) => print('[SellerRepository] ✅ Data source returned success: ${product.id}'),
+    );
+    
+    return result;
   }
 
   Future<Either<ErrorResponse, List<AddProductModel>>> getStoreProducts(String storeId) async {

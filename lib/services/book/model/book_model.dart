@@ -55,6 +55,8 @@ class BookModel {
   });
 
   factory BookModel.fromJson(Map<String, dynamic> json) {
+    print('Parsing book: ${json['id']} - ${json['product_name'] ?? json['title']}');
+    
     DateTime _parseDateTime(dynamic value, DateTime fallback) {
       if (value == null) return fallback;
       try {
@@ -65,20 +67,69 @@ class BookModel {
           return value.toDate();
         }
       } catch (e) {
-        print('⚠️ Error parsing datetime: $e');
+        print('Error parsing datetime: $e');
       }
       return fallback;
     }
 
+    // Handle both formats: 'title' and 'product_name'
+    String title = json['title'] as String? ?? 
+                   json['product_name'] as String? ?? 
+                   'Untitled';
+    
+    // Handle both formats: 'seller_id' and 'store_id'
+    String sellerId = json['seller_id'] as String? ?? 
+                      json['store_id'] as String? ?? 
+                      '';
+    
+    // Handle both formats: 'genre' and 'category'
+    String? genre = json['genre'] as String? ?? 
+                    json['category'] as String?;
+
+    // Handle images - can be array of strings or array of objects
+    List<BookImageModel>? images;
+    String? coverImageUrl;
+    
+    if (json['images'] != null) {
+      final imagesData = json['images'];
+      if (imagesData is List && imagesData.isNotEmpty) {
+        if (imagesData[0] is String) {
+          // Array of strings - convert to BookImageModel
+          images = imagesData.asMap().entries.map((entry) {
+            return BookImageModel(
+              id: '${json['id']}_img_${entry.key}',
+              bookId: json['id'] as String? ?? '',
+              imageUrl: entry.value as String,
+              imageType: entry.key == 0 ? 'front_cover' : 'other',
+              orderPosition: entry.key,
+              createdAt: DateTime.now(),
+            );
+          }).toList();
+          coverImageUrl = imagesData[0] as String;
+        } else {
+          // Array of objects - parse as BookImageModel
+          images = imagesData
+              .map((img) => BookImageModel.fromJson(img as Map<String, dynamic>))
+              .toList();
+          coverImageUrl = images.isNotEmpty ? images[0].imageUrl : null;
+        }
+      }
+    }
+    
+    // Fallback to cover_image_url if images not available
+    coverImageUrl ??= json['cover_image_url'] as String?;
+
+    print('Parsed: $title by ${json['author'] ?? "Unknown"} - ${images?.length ?? 0} images');
+
     return BookModel(
       id: json['id'] as String? ?? '',
-      sellerId: json['seller_id'] as String? ?? '',
-      title: json['title'] as String? ?? 'Untitled',
+      sellerId: sellerId,
+      title: title,
       author: json['author'] as String? ?? 'Unknown',
       description: json['description'] as String?,
       price: (json['price'] as num?)?.toDouble() ?? 0.0,
       conditionLevel: json['condition_level'] as String? ?? 'C',
-      genre: json['genre'] as String?,
+      genre: genre,
       status: json['status'] as String? ?? 'Available',
       approvalStatus: json['approval_status'] != null
           ? BookApprovalStatus.fromString(json['approval_status'] as String)
@@ -91,16 +142,12 @@ class BookModel {
       isActive: json['is_active'] as bool? ?? true,
       viewsCount: json['views_count'] as int? ?? 0,
       createdAt: _parseDateTime(json['created_at'], DateTime.now()),
-      updatedAt: _parseDateTime(json['updated_at'], DateTime.now()),
-      coverImageUrl: json['cover_image_url'] as String?,
+      updatedAt: _parseDateTime(json['updated_at'] ?? json['created_at'], DateTime.now()),
+      coverImageUrl: coverImageUrl,
       sellerInfo: json['seller_info'] != null
           ? SellerInfo.fromJson(json['seller_info'] as Map<String, dynamic>)
           : null,
-      images: json['images'] != null
-          ? (json['images'] as List)
-              .map((img) => BookImageModel.fromJson(img as Map<String, dynamic>))
-              .toList()
-          : null,
+      images: images,
       conditionDetail: json['condition_detail'] != null
           ? BookConditionModel.fromJson(json['condition_detail'] as Map<String, dynamic>)
           : null,

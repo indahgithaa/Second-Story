@@ -309,8 +309,16 @@ class AddProductController extends GetxController {
 
       isUploadingImages.value = false;
 
-
+      print('[AddProductController] ===== STARTING FIRESTORE SAVE =====');
       final productTitle = title.value.isNotEmpty ? title.value : productName.value;
+      print('[AddProductController] Product details:');
+      print('  storeId: $effectiveStoreId');
+      print('  productTitle: $productTitle');
+      print('  price: $priceValue');
+      print('  category: ${selectedGenre.value.isNotEmpty ? selectedGenre.value : "Buku"}');
+      print('  imageUrls count: ${imageUrls.length}');
+      print('  imageUrls: $imageUrls');
+      
       final result = await sellerRepository.addProduct(
         storeId: effectiveStoreId,
         productName: productTitle,
@@ -321,19 +329,27 @@ class AddProductController extends GetxController {
         imageUrls: imageUrls,
       );
 
+      print('[AddProductController] Repository result received');
       isLoading.value = false;
 
       return result.fold(
         (failure) {
+          print('[AddProductController] ❌ ADD PRODUCT FAILED');
+          print('  Error: ${failure.message}');
           errorMessage.value = 'Gagal menambahkan buku: ${failure.message}';
           return false;
         },
         (product) {
+          print('[AddProductController] ✅ ADD PRODUCT SUCCESS');
+          print('  Product ID: ${product.id}');
+          print('  Product Name: ${product.productName}');
           resetForm();
           return true;
         },
       );
     } catch (e) {
+      print('[AddProductController] EXCEPTION in addBook');
+      print('  Error: $e');
       isLoading.value = false;
       errorMessage.value = 'Terjadi kesalahan: ${e.toString()}';
       return false;
