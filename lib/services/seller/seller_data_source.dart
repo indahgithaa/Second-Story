@@ -358,6 +358,8 @@ class SellerDataSource {
     required List<String> imageUrls,
     required double weight,
     String? bookType,
+    String? conditionLevel,
+    String? author,
   }) async {
     try {
       print('START addProduct - storeId: $storeId');
@@ -405,6 +407,8 @@ class SellerDataSource {
         'created_at': now.toIso8601String(),
         'approval_status': 'pending',
         if (bookType != null) 'book_type': bookType,
+        if (conditionLevel != null) 'condition_level': conditionLevel,
+        if (author != null) 'author': author,
       };
 
       print('Attempting to write to Firestore...');

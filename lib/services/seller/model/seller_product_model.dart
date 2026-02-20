@@ -1,9 +1,11 @@
 import '../../book/model/book_model.dart';
+import '../../book/model/book_image_model.dart';
+import '../../book/model/book_approval_status.dart';
 
 enum ProductStatus {
   active('Aktif'),
-  reserved('Reserved'),
-  underReview('Sedang Diperiksa');
+  underReview('Sedang Diperiksa'),
+  archived('Diarsipkan');
 
   final String label;
   const ProductStatus(this.label);
@@ -33,6 +35,8 @@ class SellerProductModel {
       productStatus: _getProductStatus(
         json['stock'] as int,
         json['is_active'] as bool? ?? true,
+        json['approval_status'] as String?,
+        json['is_archived'] as bool? ?? false,
       ),
     );
   }
@@ -47,14 +51,20 @@ class SellerProductModel {
     };
   }
 
-  static ProductStatus _getProductStatus(int stock, bool isActive) {
-    if (!isActive) {
+  static ProductStatus _getProductStatus(int stock, bool isActive, String? approvalStatus, bool isArchived) {
+    if (isArchived) {
+      return ProductStatus.archived;
+    }
+    if (approvalStatus == 'pending') {
       return ProductStatus.underReview;
-    } else if (stock <= 0) {
-      return ProductStatus.reserved;
-    } else {
+    }
+    if (approvalStatus == 'approved' && isActive) {
       return ProductStatus.active;
     }
+    if (!isActive) {
+      return ProductStatus.archived;
+    }
+    return ProductStatus.active;
   }
 
 
@@ -65,4 +75,11 @@ class SellerProductModel {
   String? get coverImageUrl => book.coverImageUrl;
   int get viewsCount => book.viewsCount;
   bool get isActive => book.isActive;
+  String get conditionLevel => book.conditionLevel;
+  BookApprovalStatus get approvalStatus => book.approvalStatus;
+  String? get description => book.description;
+  String? get genre => book.genre;
+  double? get weight => book.weight;
+  String? get bookType => book.bookType;
+  List<BookImageModel>? get images => book.images;
 }

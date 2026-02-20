@@ -312,6 +312,8 @@ class AddProductController extends GetxController {
         imageUrls: imageUrls,
         weight: weightValue,
         bookType: selectedBookType.value.isNotEmpty ? selectedBookType.value : null,
+        conditionLevel: selectedCondition.value.isNotEmpty ? selectedCondition.value : null,
+        author: author.value.isNotEmpty ? author.value : null,
       );
 
       print('[AddProductController] Repository result received');

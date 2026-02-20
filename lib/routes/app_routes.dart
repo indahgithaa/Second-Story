@@ -15,6 +15,8 @@ import 'package:second_story/screens/seller/seller_dashboard_screen.dart';
 import 'package:second_story/screens/seller/seller_orders_screen.dart';
 import 'package:second_story/screens/seller/seller_products_screen.dart';
 import 'package:second_story/screens/seller/shipping_settings_screen.dart';
+import 'package:second_story/screens/seller/seller_add_product_screen.dart';
+import 'package:second_story/screens/seller/seller_edit_product_screen.dart';
 import 'package:second_story/screens/seller/seller_address_selection_screen.dart';
 import 'package:second_story/screens/seller/seller_shipping_selection_screen.dart';
 import 'package:second_story/screens/address/address_selection_screen.dart';
@@ -87,5 +89,7 @@ class AppRoutes {
     GetPage(name: AppRoutes.shippingSettings, page: () => const ShippingSettingsScreen()),
     GetPage(name: AppRoutes.sellerAddressSelection, page: () => const SellerAddressSelectionScreen()),
     GetPage(name: AppRoutes.sellerShippingSelection, page: () => const SellerShippingSelectionScreen()),
+    GetPage(name: AppRoutes.sellerAddProduct, page: () => const SellerAddProductScreen()),
+    GetPage(name: AppRoutes.sellerEditProduct, page: () => const SellerEditProductScreen()),
   ];
 }

@@ -86,6 +86,8 @@ class SellerRepository {
     required List<String> imageUrls,
     required double weight,
     String? bookType,
+    String? conditionLevel,
+    String? author,
   }) async {
     print('[SellerRepository] Calling data source addProduct');
     print('  storeId: $storeId');
@@ -101,6 +103,8 @@ class SellerRepository {
       imageUrls: imageUrls,
       weight: weight,
       bookType: bookType,
+      conditionLevel: conditionLevel,
+      author: author,
     );
     
     result.fold(

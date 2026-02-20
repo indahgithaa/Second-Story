@@ -48,6 +48,16 @@ class SellerProductRepository {
     );
   }
 
+  Future<Either<ErrorResponse, bool>> updateProduct({
+    required String productId,
+    required Map<String, dynamic> data,
+  }) async {
+    return await _dataSource.updateProduct(
+      productId: productId,
+      data: data,
+    );
+  }
+
   Future<Either<ErrorResponse, bool>> updateProductStock({
     required String storeId,
     required String productId,

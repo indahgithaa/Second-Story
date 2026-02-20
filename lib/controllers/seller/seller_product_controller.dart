@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../components/dialog/confirmation_dialog.dart';
 import '../../di/application_module.dart';
 import '../../routes/app_routes.dart';
 import '../../services/seller/product/seller_product_repository.dart';
@@ -13,7 +14,7 @@ class SellerProductController extends GetxController {
 
   final RxList<SellerProductModel> products = <SellerProductModel>[].obs;
   final RxList<SellerProductModel> filteredProducts = <SellerProductModel>[].obs;
-  final Rx<ProductStatus?> selectedStatus = Rx<ProductStatus?>(ProductStatus.active);
+  final Rx<ProductStatus?> selectedStatus = Rx<ProductStatus?>(null); // null = Semua
   final RxBool isLoading = false.obs;
   final RxString errorMessage = ''.obs;
   final RxString searchQuery = ''.obs;
@@ -123,17 +124,80 @@ class SellerProductController extends GetxController {
 
 
   void archiveProduct(String productId) {
+    if (storeId == null) return;
 
-    loadProducts();
+    showConfirmationDialog(
+      title: 'Arsipkan Buku?',
+      message: 'Buku yang diarsipkan tidak akan tampil di etalase. Anda dapat mengembalikannya nanti.',
+      confirmText: 'Arsipkan',
+      cancelText: 'Batal',
+      onConfirm: (_) async {
+        try {
+          final result = await _repository.archiveProduct(
+            storeId: storeId!,
+            productId: productId,
+          );
+
+          result.fold(
+            (error) {
+              Get.snackbar('Error', error.message, snackPosition: SnackPosition.BOTTOM);
+            },
+            (_) {
+              Get.snackbar('Berhasil', 'Buku berhasil diarsipkan', snackPosition: SnackPosition.BOTTOM);
+              loadProducts();
+            },
+          );
+        } catch (e) {
+          Get.snackbar('Error', 'Gagal mengarsipkan buku', snackPosition: SnackPosition.BOTTOM);
+        }
+      },
+    );
   }
 
   void deleteProduct(String productId) {
+    if (storeId == null) return;
 
-    loadProducts();
+    showConfirmationDialog(
+      title: 'Hapus Buku?',
+      message: 'Buku yang dihapus tidak dapat dikembalikan. Apakah Anda yakin?',
+      confirmText: 'Hapus',
+      cancelText: 'Batal',
+      confirmColor: const Color(0xFFE53935),
+      onConfirm: (_) async {
+        try {
+          final result = await _repository.deleteProduct(
+            storeId: storeId!,
+            productId: productId,
+          );
+
+          result.fold(
+            (error) {
+              Get.snackbar('Error', error.message, snackPosition: SnackPosition.BOTTOM);
+            },
+            (_) {
+              Get.snackbar('Berhasil', 'Buku berhasil dihapus', snackPosition: SnackPosition.BOTTOM);
+              loadProducts();
+            },
+          );
+        } catch (e) {
+          Get.snackbar('Error', 'Gagal menghapus buku', snackPosition: SnackPosition.BOTTOM);
+        }
+      },
+    );
   }
 
   void editProduct(String productId) {
-    Get.toNamed(AppRoutes.sellerEditProduct, arguments: productId);
+    Get.toNamed(
+      AppRoutes.sellerEditProduct,
+      arguments: {
+        'productId': productId,
+        'storeId': storeId,
+      },
+    )?.then((result) {
+      if (result == true) {
+        loadProducts();
+      }
+    });
   }
 
   Future<void> addProduct() async {
@@ -161,7 +225,9 @@ class SellerProductController extends GetxController {
           final productListingQuota = store.productListingQuota;
           
           if (productListingQuota == -1) {
-            Get.toNamed(AppRoutes.sellerAddProduct, arguments: storeId);
+            Get.toNamed(AppRoutes.sellerAddProduct, arguments: storeId)?.then((result) {
+              if (result == true) loadProducts();
+            });
             return;
           }
           
@@ -192,7 +258,9 @@ class SellerProductController extends GetxController {
               ),
             );
           } else {
-            Get.toNamed(AppRoutes.sellerAddProduct, arguments: storeId);
+            Get.toNamed(AppRoutes.sellerAddProduct, arguments: storeId)?.then((result) {
+              if (result == true) loadProducts();
+            });
           }
         },
       );

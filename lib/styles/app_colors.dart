@@ -32,6 +32,8 @@ class AppColors {
   
   static const colorGreen = Color(0xFF4CAF50);
   
+  static const colorAmber = Color(0xFFFFC107);
+  
   static const colorBlack54 = Color(0x8A000000);
   
   static const colorBlue = Color(0xFF2196F3);

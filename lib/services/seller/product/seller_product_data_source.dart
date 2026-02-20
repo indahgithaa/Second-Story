@@ -1,205 +1,242 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dartz/dartz.dart';
 import '../../lib/model/error_response.dart';
 import '../model/seller_product_model.dart';
 import '../../book/model/book_model.dart';
+import '../../book/model/book_image_model.dart';
 
 class SellerProductDataSource {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  DateTime _parseDate(dynamic value) {
+    if (value == null) return DateTime.now();
+    if (value is Timestamp) return value.toDate();
+    if (value is String) {
+      try {
+        return DateTime.parse(value);
+      } catch (_) {
+        return DateTime.now();
+      }
+    }
+    return DateTime.now();
+  }
 
   Future<Either<ErrorResponse, List<SellerProductModel>>> getSellerProducts({
     required String storeId,
     ProductStatus? status,
   }) async {
     try {
-      await Future.delayed(const Duration(milliseconds: 800));
+      final querySnapshot = await _firestore
+          .collection('books')
+          .where('store_id', isEqualTo: storeId)
+          .get();
 
-      final now = DateTime.now();
+      List<SellerProductModel> products = [];
 
-      final allProducts = [
+      for (var doc in querySnapshot.docs) {
+        try {
+          final data = doc.data();
 
-        SellerProductModel(
-          book: BookModel(
-            id: 'prod_003',
+          List<BookImageModel>? images;
+          String? coverImageUrl;
+
+          if (data['images'] != null && data['images'] is List) {
+            final imageList = data['images'] as List;
+            if (imageList.isNotEmpty) {
+              images = imageList.asMap().entries.map((entry) {
+                return BookImageModel(
+                  id: '${doc.id}_img_${entry.key}',
+                  bookId: doc.id,
+                  imageUrl: entry.value as String,
+                  imageType: entry.key == 0 ? 'front_cover' : 'other',
+                  orderPosition: entry.key,
+                  createdAt: DateTime.now(),
+                );
+              }).toList();
+              coverImageUrl = imageList[0] as String;
+            }
+          }
+
+          final approvalStatus = data['approval_status'] as String? ?? 'pending';
+          final isArchived = data['is_archived'] as bool? ?? false;
+          final isActive = data['is_active'] as bool? ?? (approvalStatus == 'approved');
+
+          final book = BookModel(
+            id: doc.id,
             sellerId: storeId,
-            title: 'Harry Potter dan Batu Bertuah',
-            author: 'J.K. Rowling',
-            description: 'Novel fantasi pertama dari seri Harry Potter',
-            price: 85000,
-            conditionLevel: 'Seperti Baru',
-            genre: 'Fiksi',
-            status: 'Available',
-            isActive: true,
-            viewsCount: 124,
-            coverImageUrl: 'https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1474154022i/3.jpg',
-            createdAt: now.subtract(const Duration(days: 15)),
-            updatedAt: now.subtract(const Duration(days: 3)),
-          ),
-          stock: 1,
-          soldCount: 12,
-          favoriteCount: 8,
-          productStatus: ProductStatus.active,
-        ),
+            title: data['product_name'] as String? ?? data['title'] as String? ?? 'Untitled',
+            author: data['author'] as String? ?? 'Unknown',
+            description: data['description'] as String?,
+            price: (data['price'] as num?)?.toDouble() ?? 0.0,
+            conditionLevel: data['condition_level'] as String? ?? 'C',
+            genre: data['category'] as String? ?? data['genre'] as String?,
+            status: data['status'] as String? ?? 'Available',
+            isActive: isActive,
+            viewsCount: data['views_count'] as int? ?? 0,
+            createdAt: _parseDate(data['created_at']),
+            updatedAt: _parseDate(data['updated_at'] ?? data['created_at']),
+            coverImageUrl: coverImageUrl,
+            images: images,
+            notes: data['notes'] as String?,
+            weight: (data['weight'] as num?)?.toDouble(),
+            bookType: data['book_type'] as String?,
+            isOrdered: data['is_ordered'] as bool? ?? false,
+            orderedBy: data['ordered_by'] as String?,
+          );
 
-        SellerProductModel(
-          book: BookModel(
-            id: 'prod_004',
-            sellerId: storeId,
-            title: 'Laskar Pelangi',
-            author: 'Andrea Hirata',
-            description: 'Novel tentang perjuangan anak-anak di Belitung',
-            price: 75000,
-            conditionLevel: 'Baik',
-            genre: 'Novel Indonesia',
-            status: 'Available',
-            isActive: true,
-            viewsCount: 89,
-            coverImageUrl: 'https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1388193878i/1362193.jpg',
-            createdAt: now.subtract(const Duration(days: 20)),
-            updatedAt: now.subtract(const Duration(days: 5)),
-          ),
-          stock: 1,
-          soldCount: 7,
-          favoriteCount: 3,
-          productStatus: ProductStatus.active,
-        ),
+          ProductStatus productStatus;
+          if (isArchived) {
+            productStatus = ProductStatus.archived;
+          } else if (approvalStatus == 'pending') {
+            productStatus = ProductStatus.underReview;
+          } else if (approvalStatus == 'approved') {
+            productStatus = ProductStatus.active;
+          } else {
+            productStatus = ProductStatus.archived;
+          }
 
-        SellerProductModel(
-          book: BookModel(
-            id: 'prod_005',
-            sellerId: storeId,
-            title: 'Bumi Manusia',
-            author: 'Pramoedya Ananta Toer',
-            description: 'Novel sejarah Indonesia karya Pramoedya',
-            price: 95000,
-            conditionLevel: 'Seperti Baru',
-            genre: 'Novel Indonesia',
-            status: 'Available',
-            isActive: true,
-            viewsCount: 156,
-            coverImageUrl: 'https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1398034075i/1398034.jpg',
-            createdAt: now.subtract(const Duration(days: 25)),
-            updatedAt: now.subtract(const Duration(days: 7)),
-          ),
-          stock: 1,
-          soldCount: 15,
-          favoriteCount: 12,
-          productStatus: ProductStatus.active,
-        ),
+          final product = SellerProductModel(
+            book: book,
+            stock: data['stock'] as int? ?? 1,
+            soldCount: data['sold_count'] as int? ?? 0,
+            favoriteCount: data['favorite_count'] as int? ?? 0,
+            productStatus: productStatus,
+          );
 
+          if (status == null || product.productStatus == status) {
+            products.add(product);
+          }
+        } catch (e) {
+          print('Error parsing product ${doc.id}: $e');
+          continue;
+        }
+      }
 
-        SellerProductModel(
-          book: BookModel(
-            id: 'prod_006',
-            sellerId: storeId,
-            title: 'Negeri 5 Menara',
-            author: 'Ahmad Fuadi',
-            description: 'Novel tentang perjuangan santri di Ponpes Gontor',
-            price: 78000,
-            conditionLevel: 'Baik',
-            genre: 'Novel Indonesia',
-            status: 'Reserved',
-            isActive: true,
-            viewsCount: 201,
-            coverImageUrl: 'https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1320527613i/7346208.jpg',
-            createdAt: now.subtract(const Duration(days: 30)),
-            updatedAt: now.subtract(const Duration(days: 2)),
-          ),
-          stock: 1,
-          soldCount: 25,
-          favoriteCount: 18,
-          productStatus: ProductStatus.reserved,
-        ),
+      products.sort((a, b) => b.book.createdAt.compareTo(a.book.createdAt));
 
-
-        SellerProductModel(
-          book: BookModel(
-            id: 'prod_007',
-            sellerId: storeId,
-            title: 'Ronggeng Dukuh Paruk',
-            author: 'Ahmad Tohari',
-            description: 'Trilogi Ronggeng Dukuh Paruk',
-            price: 65000,
-            conditionLevel: 'Baik',
-            genre: 'Novel Indonesia',
-            status: 'Under Review',
-            isActive: false,
-            viewsCount: 87,
-            coverImageUrl: 'https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1458115743i/2998613.jpg',
-            createdAt: now.subtract(const Duration(days: 35)),
-            updatedAt: now.subtract(const Duration(days: 1)),
-          ),
-          stock: 1,
-          soldCount: 10,
-          favoriteCount: 5,
-          productStatus: ProductStatus.underReview,
-        ),
-      ];
-
-
-      final filteredProducts = status != null
-          ? allProducts.where((product) => product.productStatus == status).toList()
-          : allProducts;
-
-      return Right(filteredProducts);
+      return Right(products);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));
     }
   }
-
 
   Future<Either<ErrorResponse, SellerProductModel>> getSellerProductById({
     required String storeId,
     required String productId,
   }) async {
     try {
-      await Future.delayed(const Duration(milliseconds: 500));
+      final doc = await _firestore.collection('books').doc(productId).get();
 
-      final productsResult = await getSellerProducts(storeId: storeId);
+      if (!doc.exists) {
+        return Left(ErrorResponse(code: 404, message: 'Produk tidak ditemukan'));
+      }
 
-      return productsResult.fold(
-        (error) => Left(error),
-        (products) {
-          try {
-            final product = products.firstWhere((p) => p.id == productId);
-            return Right(product);
-          } catch (e) {
-            return Left(ErrorResponse(
-              code: 404,
-              message: 'Produk tidak ditemukan',
-            ));
-          }
-        },
+      final data = doc.data()!;
+
+      if (data['store_id'] != storeId) {
+        return Left(ErrorResponse(code: 403, message: 'Produk bukan milik toko ini'));
+      }
+
+      List<BookImageModel>? images;
+      String? coverImageUrl;
+
+      if (data['images'] != null && data['images'] is List) {
+        final imageList = data['images'] as List;
+        if (imageList.isNotEmpty) {
+          images = imageList.asMap().entries.map((entry) {
+            return BookImageModel(
+              id: '${doc.id}_img_${entry.key}',
+              bookId: doc.id,
+              imageUrl: entry.value as String,
+              imageType: entry.key == 0 ? 'front_cover' : 'other',
+              orderPosition: entry.key,
+              createdAt: DateTime.now(),
+            );
+          }).toList();
+          coverImageUrl = imageList[0] as String;
+        }
+      }
+
+      final approvalStatus = data['approval_status'] as String? ?? 'pending';
+      final isArchived = data['is_archived'] as bool? ?? false;
+
+      final book = BookModel(
+        id: doc.id,
+        sellerId: storeId,
+        title: data['product_name'] as String? ?? data['title'] as String? ?? 'Untitled',
+        author: data['author'] as String? ?? 'Unknown',
+        description: data['description'] as String?,
+        price: (data['price'] as num?)?.toDouble() ?? 0.0,
+        conditionLevel: data['condition_level'] as String? ?? 'C',
+        genre: data['category'] as String? ?? data['genre'] as String?,
+        status: data['status'] as String? ?? 'Available',
+        isActive: data['is_active'] as bool? ?? (approvalStatus == 'approved'),
+        viewsCount: data['views_count'] as int? ?? 0,
+        createdAt: _parseDate(data['created_at']),
+        updatedAt: _parseDate(data['updated_at'] ?? data['created_at']),
+        coverImageUrl: coverImageUrl,
+        images: images,
+        notes: data['notes'] as String?,
+        weight: (data['weight'] as num?)?.toDouble(),
+        bookType: data['book_type'] as String?,
       );
+
+      ProductStatus productStatus;
+      if (isArchived) {
+        productStatus = ProductStatus.archived;
+      } else if (approvalStatus == 'pending') {
+        productStatus = ProductStatus.underReview;
+      } else if (approvalStatus == 'approved') {
+        productStatus = ProductStatus.active;
+      } else {
+        productStatus = ProductStatus.archived;
+      }
+
+      return Right(SellerProductModel(
+        book: book,
+        stock: data['stock'] as int? ?? 1,
+        soldCount: data['sold_count'] as int? ?? 0,
+        favoriteCount: data['favorite_count'] as int? ?? 0,
+        productStatus: productStatus,
+      ));
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));
     }
   }
-
 
   Future<Either<ErrorResponse, bool>> archiveProduct({
     required String storeId,
     required String productId,
   }) async {
     try {
-      await Future.delayed(const Duration(milliseconds: 800));
+      final doc = await _firestore.collection('books').doc(productId).get();
+      if (!doc.exists) {
+        return Left(ErrorResponse(code: 404, message: 'Produk tidak ditemukan'));
+      }
 
-
-
+      await _firestore.collection('books').doc(productId).update({
+        'is_archived': true,
+        'is_active': false,
+        'updated_at': DateTime.now().toIso8601String(),
+      });
 
       return const Right(true);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));
     }
   }
-
 
   Future<Either<ErrorResponse, bool>> deleteProduct({
     required String storeId,
     required String productId,
   }) async {
     try {
-      await Future.delayed(const Duration(milliseconds: 800));
+      final doc = await _firestore.collection('books').doc(productId).get();
+      if (!doc.exists) {
+        return Left(ErrorResponse(code: 404, message: 'Produk tidak ditemukan'));
+      }
 
-
+      await _firestore.collection('books').doc(productId).delete();
 
       return const Right(true);
     } catch (e) {
@@ -207,6 +244,24 @@ class SellerProductDataSource {
     }
   }
 
+  Future<Either<ErrorResponse, bool>> updateProduct({
+    required String productId,
+    required Map<String, dynamic> data,
+  }) async {
+    try {
+      final doc = await _firestore.collection('books').doc(productId).get();
+      if (!doc.exists) {
+        return Left(ErrorResponse(code: 404, message: 'Produk tidak ditemukan'));
+      }
+
+      data['updated_at'] = DateTime.now().toIso8601String();
+      await _firestore.collection('books').doc(productId).update(data);
+
+      return const Right(true);
+    } catch (e) {
+      return Left(ErrorResponse(code: 500, message: e.toString()));
+    }
+  }
 
   Future<Either<ErrorResponse, bool>> updateProductStock({
     required String storeId,
@@ -214,9 +269,10 @@ class SellerProductDataSource {
     required int newStock,
   }) async {
     try {
-      await Future.delayed(const Duration(milliseconds: 800));
-
-
+      await _firestore.collection('books').doc(productId).update({
+        'stock': newStock,
+        'updated_at': DateTime.now().toIso8601String(),
+      });
 
       return const Right(true);
     } catch (e) {
@@ -224,16 +280,16 @@ class SellerProductDataSource {
     }
   }
 
-
   Future<Either<ErrorResponse, bool>> toggleProductStatus({
     required String storeId,
     required String productId,
     required bool isActive,
   }) async {
     try {
-      await Future.delayed(const Duration(milliseconds: 800));
-
-
+      await _firestore.collection('books').doc(productId).update({
+        'is_active': isActive,
+        'updated_at': DateTime.now().toIso8601String(),
+      });
 
       return const Right(true);
     } catch (e) {
