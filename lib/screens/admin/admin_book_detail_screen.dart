@@ -96,7 +96,9 @@ class AdminBookDetailScreen extends StatelessWidget {
               if (book.approvalStatus.isPending)
                 _buildBottomApprovalBar(controller, book)
               else if (book.approvalStatus.isApproved)
-                _buildBottomCancelApprovalBar(controller, book),
+                _buildBottomCancelApprovalBar(controller, book)
+              else if (book.approvalStatus.isRejected)
+                _buildBottomCancelRejectionBar(controller, book),
             ],
           );
         }),
@@ -519,6 +521,47 @@ class AdminBookDetailScreen extends StatelessWidget {
           ),
           child: Text(
             'Batalkan Persetujuan',
+            style: TextStyles.white14Bold,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBottomCancelRejectionBar(AdminBookDetailController controller, book) {
+    return Positioned(
+      bottom: 0,
+      left: 0,
+      right: 0,
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.m),
+        decoration: BoxDecoration(
+          color: AppColors.colorWhite,
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.colorBlack.withOpacity(0.1),
+              blurRadius: 10,
+              offset: const Offset(0, -2),
+            ),
+          ],
+        ),
+        child: ElevatedButton(
+          onPressed: () => showConfirmationDialog(
+            title: 'Batalkan Penolakan',
+            message: 'Apakah Anda yakin ingin membatalkan penolakan buku ini? Buku akan kembali ke status Menunggu Persetujuan.',
+            confirmText: 'Batalkan Penolakan',
+            confirmColor: AppColors.colorOrange,
+            onConfirm: (_) => controller.cancelRejection(),
+          ),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.colorOrange,
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.large),
+            ),
+          ),
+          child: Text(
+            'Batalkan Penolakan',
             style: TextStyles.white14Bold,
           ),
         ),

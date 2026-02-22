@@ -33,7 +33,7 @@ class EditProductController extends GetxController {
   Rx<ProductStatus> productStatus = ProductStatus.underReview.obs;
   Rx<BookApprovalStatus> approvalStatus = BookApprovalStatus.pending.obs;
 
-  bool get canEdit => approvalStatus.value == BookApprovalStatus.pending;
+  bool get canEdit => approvalStatus.value == BookApprovalStatus.pending || approvalStatus.value == BookApprovalStatus.rejected;
 
   final List<String> bookTypes = ['Fiksi', 'Non-Fiksi'];
 

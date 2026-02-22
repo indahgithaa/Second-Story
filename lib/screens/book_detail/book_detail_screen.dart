@@ -82,7 +82,8 @@ class BookDetailScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              _buildBottomBar(controller, book),
+              if (!controller.isViewOnly)
+                _buildBottomBar(controller, book),
             ],
           );
         }),
@@ -233,10 +234,24 @@ class BookDetailScreen extends StatelessWidget {
     final seller = book.sellerInfo;
     if (seller == null) return const SizedBox();
 
-    return SellerInfoCard(
-      seller: seller,
-      onVisitTap: controller.navigateToSellerProfile,
-      showVisitButton: true,
+    return Column(
+      children: [
+        Container(
+          color: AppColors.colorWhite,
+          width: double.infinity,
+          padding: const EdgeInsets.only(
+            top: AppSpacing.m,
+            left: AppSpacing.m,
+            right: AppSpacing.m,
+          ),
+          child: Text('Informasi Penjual', style: TextStyles.dark14Medium),
+        ),
+        SellerInfoCard(
+          seller: seller,
+          onVisitTap: controller.navigateToSellerProfile,
+          showVisitButton: true,
+        ),
+      ],
     );
   }
 

@@ -6,6 +6,10 @@ import '../../routes/app_routes.dart';
 import '../../services/seller/product/seller_product_repository.dart';
 import '../../services/seller/model/seller_product_model.dart';
 import '../../services/seller/seller_repository.dart';
+import '../../styles/app_colors.dart';
+import '../../styles/app_sizes.dart';
+import '../../styles/text_styles.dart';
+import '../../utils/formatter_util.dart';
 
 class SellerProductController extends GetxController {
   final SellerProductRepository _repository = locator();
@@ -14,7 +18,7 @@ class SellerProductController extends GetxController {
 
   final RxList<SellerProductModel> products = <SellerProductModel>[].obs;
   final RxList<SellerProductModel> filteredProducts = <SellerProductModel>[].obs;
-  final Rx<ProductStatus?> selectedStatus = Rx<ProductStatus?>(null); // null = Semua
+  final Rx<ProductStatus?> selectedStatus = Rx<ProductStatus?>(null);
   final RxBool isLoading = false.obs;
   final RxString errorMessage = ''.obs;
   final RxString searchQuery = ''.obs;
@@ -198,6 +202,114 @@ class SellerProductController extends GetxController {
         loadProducts();
       }
     });
+  }
+
+  void viewBookDetail(String productId) {
+    Get.toNamed(
+      AppRoutes.bookDetail,
+      arguments: {
+        'bookId': productId,
+        'viewOnly': true,
+      },
+    );
+  }
+
+  void showRejectionInfo(SellerProductModel product) {
+    final reason = product.book.rejectionReason ?? 'Tidak ada alasan';
+    final reviewedAt = product.book.reviewedAt;
+
+    Get.dialog(
+      AlertDialog(
+        backgroundColor: AppColors.colorWhite,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.medium),
+        ),
+        title: Text(
+          'Detail Penolakan',
+          style: TextStyles.primary16Semibold,
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Alasan Penolakan:', style: TextStyles.dark14Semibold),
+            const SizedBox(height: AppSpacing.xs),
+            Text(reason, style: TextStyles.dark14Regular),
+            const SizedBox(height: AppSpacing.m),
+            Text('Ditolak pada:', style: TextStyles.dark14Semibold),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              reviewedAt != null ? FormatterUtil.formatDateTime(reviewedAt) : '-',
+              style: TextStyles.dark14Regular,
+            ),
+          ],
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () => Get.back(),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.colorPrimary,
+              foregroundColor: AppColors.colorWhite,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.medium),
+              ),
+            ),
+            child: Text('Tutup', style: TextStyles.white14Bold),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void activateProduct(SellerProductModel product) {
+    if (storeId == null) return;
+
+    final approvalStatus = product.approvalStatus;
+    String dialogTitle;
+    String dialogMessage;
+    bool resubmitForReview;
+
+    if (approvalStatus.isPending) {
+      dialogTitle = 'Aktifkan Buku';
+      dialogMessage = 'Buku ini sedang diperiksa. Ajukan ulang pemeriksaan buku?';
+      resubmitForReview = true;
+    } else if (approvalStatus.isApproved) {
+      dialogTitle = 'Aktifkan Buku';
+      dialogMessage = 'Tampilkan kembali buku ke Etalase Toko?';
+      resubmitForReview = false;
+    } else {
+      dialogTitle = 'Aktifkan Buku';
+      dialogMessage = 'Buku ini ditolak sebelumnya. Ajukan ulang pemeriksaan buku?';
+      resubmitForReview = true;
+    }
+
+    showConfirmationDialog(
+      title: dialogTitle,
+      message: dialogMessage,
+      confirmText: 'Aktifkan',
+      cancelText: 'Batal',
+      onConfirm: (_) async {
+        try {
+          final result = await _repository.unarchiveProduct(
+            storeId: storeId!,
+            productId: product.id,
+            resubmitForReview: resubmitForReview,
+          );
+
+          result.fold(
+            (error) {
+              Get.snackbar('Error', error.message, snackPosition: SnackPosition.BOTTOM);
+            },
+            (_) {
+              Get.snackbar('Berhasil', 'Buku berhasil diaktifkan', snackPosition: SnackPosition.BOTTOM);
+              loadProducts();
+            },
+          );
+        } catch (e) {
+          Get.snackbar('Error', 'Gagal mengaktifkan buku', snackPosition: SnackPosition.BOTTOM);
+        }
+      },
+    );
   }
 
   Future<void> addProduct() async {

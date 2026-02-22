@@ -5,7 +5,8 @@ import '../../book/model/book_approval_status.dart';
 enum ProductStatus {
   active('Aktif'),
   underReview('Sedang Diperiksa'),
-  archived('Diarsipkan');
+  archived('Diarsipkan'),
+  rejected('Ditolak');
 
   final String label;
   const ProductStatus(this.label);
@@ -54,6 +55,9 @@ class SellerProductModel {
   static ProductStatus _getProductStatus(int stock, bool isActive, String? approvalStatus, bool isArchived) {
     if (isArchived) {
       return ProductStatus.archived;
+    }
+    if (approvalStatus == 'rejected') {
+      return ProductStatus.rejected;
     }
     if (approvalStatus == 'pending') {
       return ProductStatus.underReview;

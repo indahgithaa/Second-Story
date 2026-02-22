@@ -46,14 +46,6 @@ class SellerProductsScreen extends StatelessWidget {
                     Expanded(
                       child: Container(
                         height: 40,
-                        decoration: BoxDecoration(
-                          color: AppColors.colorWhite,
-                          borderRadius: BorderRadius.circular(AppRadius.large),
-                          border: Border.all(
-                            color: AppColors.colorPrimary,
-                            width: 1,
-                          ),
-                        ),
                         child: TextField(
                           autofocus: true,
                           onChanged: (value) => controller.searchProducts(value),
@@ -67,9 +59,22 @@ class SellerProductsScreen extends StatelessWidget {
                               color: AppColors.colorPrimary,
                               size: 20,
                             ),
-                            border: InputBorder.none,
+                            filled: true,
+                            fillColor: AppColors.colorWhite,
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: AppSpacing.m,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(AppRadius.medium),
+                              borderSide: const BorderSide(color: AppColors.colorLightGrey),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(AppRadius.medium),
+                              borderSide: const BorderSide(color: AppColors.colorLightGrey),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(AppRadius.medium),
+                              borderSide: const BorderSide(color: AppColors.colorPrimary),
                             ),
                           ),
                           style: TextStyles.dark14Regular,
@@ -259,6 +264,11 @@ class SellerProductsScreen extends StatelessWidget {
               'count': ctrl.getStatusCount(ProductStatus.active),
             },
             {
+              'status': ProductStatus.rejected,
+              'label': 'Ditolak',
+              'count': ctrl.getStatusCount(ProductStatus.rejected),
+            },
+            {
               'status': ProductStatus.archived,
               'label': 'Diarsipkan',
               'count': ctrl.getStatusCount(ProductStatus.archived),
@@ -323,6 +333,7 @@ class SellerProductsScreen extends StatelessWidget {
     final bool isPending = product.productStatus == ProductStatus.underReview;
     final bool isActive = product.productStatus == ProductStatus.active;
     final bool isArchived = product.productStatus == ProductStatus.archived;
+    final bool isRejected = product.productStatus == ProductStatus.rejected;
 
     return Container(
       margin: const EdgeInsets.symmetric(
@@ -375,6 +386,8 @@ class SellerProductsScreen extends StatelessWidget {
                         _buildStatusBadge(product.productStatus),
                         const SizedBox(width: AppSpacing.xs),
                         ConditionBadge(conditionLevel: product.conditionLevel),
+                        const Spacer(),
+                        _buildMoreMenu(product, controller),
                       ],
                     ),
                     const SizedBox(height: AppSpacing.xs),
@@ -409,67 +422,191 @@ class SellerProductsScreen extends StatelessWidget {
           if (isActive)
             const SizedBox(height: AppSpacing.m),
 
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => controller.deleteProduct(product.id),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.colorRed,
-                    side: const BorderSide(color: AppColors.colorRed),
-                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.medium),
-                    ),
-                  ),
-                  child: Text('Hapus', style: TextStyles.grey14Regular.copyWith(color: AppColors.colorRed)),
-                ),
-              ),
-              if (!isArchived) ...[
-                const SizedBox(width: AppSpacing.s),
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => controller.archiveProduct(product.id),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.colorGrey,
-                      side: const BorderSide(color: AppColors.colorLightGrey),
-                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.medium),
-                      ),
-                    ),
-                    child: Text('Arsipkan', style: TextStyles.grey14Regular),
-                  ),
-                ),
-              ],
-              const SizedBox(width: AppSpacing.s),
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: isPending
-                      ? () => controller.editProduct(product.id)
-                      : null,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: isPending ? AppColors.colorPrimary : AppColors.colorGrey,
-                    side: BorderSide(
-                      color: isPending ? AppColors.colorPrimary : AppColors.colorLightGrey,
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.medium),
-                    ),
-                  ),
-                  child: Text(
-                    'Ubah',
-                    style: isPending
-                        ? TextStyles.grey14Regular.copyWith(color: AppColors.colorPrimary)
-                        : TextStyles.grey14Regular.copyWith(color: AppColors.colorLightGrey),
-                  ),
-                ),
-              ),
-            ],
-          ),
+          if (isRejected)
+            _buildRejectedButtons(product, controller)
+          else if (isArchived)
+            _buildArchivedButtons(product, controller)
+          else
+            _buildDefaultButtons(product, controller, isPending: isPending, isActive: isActive, isArchived: isArchived),
         ],
       ),
+    );
+  }
+
+  Widget _buildMoreMenu(SellerProductModel product, SellerProductController controller) {
+    return PopupMenuButton<String>(
+      icon: const Icon(Icons.more_vert, size: 20, color: AppColors.colorGrey),
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints(),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.medium),
+      ),
+      onSelected: (value) {
+        if (value == 'view') {
+          controller.viewBookDetail(product.id);
+        }
+      },
+      itemBuilder: (context) => [
+        PopupMenuItem<String>(
+          value: 'view',
+          child: Row(
+            children: [
+              const Icon(Icons.visibility_outlined, size: 18, color: AppColors.colorGrey),
+              const SizedBox(width: AppSpacing.s),
+              Text('Lihat Buku', style: TextStyles.dark14Regular),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildRejectedButtons(SellerProductModel product, SellerProductController controller) {
+    return Row(
+      children: [
+        Expanded(
+          child: OutlinedButton(
+            onPressed: () => controller.showRejectionInfo(product),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.colorOrange,
+              side: const BorderSide(color: AppColors.colorOrange),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.medium),
+              ),
+            ),
+            child: Text('Detail', style: TextStyles.grey14Regular.copyWith(color: AppColors.colorOrange)),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.s),
+        Expanded(
+          child: OutlinedButton(
+            onPressed: () => controller.editProduct(product.id),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.colorPrimary,
+              side: const BorderSide(color: AppColors.colorPrimary),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.medium),
+              ),
+            ),
+            child: Text('Ubah', style: TextStyles.grey14Regular.copyWith(color: AppColors.colorPrimary)),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.s),
+        Expanded(
+          child: OutlinedButton(
+            onPressed: () => controller.deleteProduct(product.id),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.colorRed,
+              side: const BorderSide(color: AppColors.colorRed),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.medium),
+              ),
+            ),
+            child: Text('Hapus', style: TextStyles.grey14Regular.copyWith(color: AppColors.colorRed)),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildArchivedButtons(SellerProductModel product, SellerProductController controller) {
+    return Row(
+      children: [
+        Expanded(
+          child: OutlinedButton(
+            onPressed: () => controller.deleteProduct(product.id),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.colorRed,
+              side: const BorderSide(color: AppColors.colorRed),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.medium),
+              ),
+            ),
+            child: Text('Hapus', style: TextStyles.grey14Regular.copyWith(color: AppColors.colorRed)),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.s),
+        Expanded(
+          child: ElevatedButton(
+            onPressed: () => controller.activateProduct(product),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.colorPrimary,
+              foregroundColor: AppColors.colorWhite,
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.medium),
+              ),
+            ),
+            child: Text('Aktifkan', style: TextStyles.white14SemiBold),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDefaultButtons(SellerProductModel product, SellerProductController controller, {required bool isPending, required bool isActive, required bool isArchived}) {
+    return Row(
+      children: [
+        Expanded(
+          child: OutlinedButton(
+            onPressed: () => controller.deleteProduct(product.id),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.colorRed,
+              side: const BorderSide(color: AppColors.colorRed),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.medium),
+              ),
+            ),
+            child: Text('Hapus', style: TextStyles.grey14Regular.copyWith(color: AppColors.colorRed)),
+          ),
+        ),
+        if (!isArchived) ...[
+          const SizedBox(width: AppSpacing.s),
+          Expanded(
+            child: OutlinedButton(
+              onPressed: () => controller.archiveProduct(product.id),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.colorGrey,
+                side: const BorderSide(color: AppColors.colorLightGrey),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.medium),
+                ),
+              ),
+              child: Text('Arsipkan', style: TextStyles.grey14Regular),
+            ),
+          ),
+        ],
+        const SizedBox(width: AppSpacing.s),
+        Expanded(
+          child: OutlinedButton(
+            onPressed: isPending
+                ? () => controller.editProduct(product.id)
+                : null,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: isPending ? AppColors.colorPrimary : AppColors.colorGrey,
+              side: BorderSide(
+                color: isPending ? AppColors.colorPrimary : AppColors.colorLightGrey,
+              ),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.medium),
+              ),
+            ),
+            child: Text(
+              'Ubah',
+              style: isPending
+                  ? TextStyles.grey14Regular.copyWith(color: AppColors.colorPrimary)
+                  : TextStyles.grey14Regular.copyWith(color: AppColors.colorLightGrey),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -493,6 +630,11 @@ class SellerProductsScreen extends StatelessWidget {
         bgColor = AppColors.colorGrey.withOpacity(0.15);
         textColor = AppColors.colorGrey;
         label = 'Diarsipkan';
+        break;
+      case ProductStatus.rejected:
+        bgColor = AppColors.colorRed.withOpacity(0.15);
+        textColor = AppColors.colorRed;
+        label = 'Ditolak';
         break;
     }
 

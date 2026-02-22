@@ -81,4 +81,16 @@ class SellerProductRepository {
       isActive: isActive,
     );
   }
+
+  Future<Either<ErrorResponse, bool>> unarchiveProduct({
+    required String storeId,
+    required String productId,
+    bool resubmitForReview = false,
+  }) async {
+    return await _dataSource.unarchiveProduct(
+      storeId: storeId,
+      productId: productId,
+      resubmitForReview: resubmitForReview,
+    );
+  }
 }

@@ -211,6 +211,40 @@ class BookManagementController extends GetxController {
       );
     }
   }
+
+  Future<void> cancelRejection(String bookId) async {
+    try {
+      final result = await _adminRepository.cancelRejection(bookId, 'admin_id');
+      
+      result.fold(
+        (error) {
+          Get.snackbar(
+            'Error',
+            error,
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: Colors.red,
+            colorText: Colors.white,
+          );
+        },
+        (_) {
+          Get.snackbar(
+            'Berhasil',
+            'Penolakan buku dibatalkan',
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: Colors.blue,
+            colorText: Colors.white,
+          );
+          loadBooks();
+        },
+      );
+    } catch (e) {
+      Get.snackbar(
+        'Error',
+        'Gagal membatalkan penolakan: ${e.toString()}',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
+  }
 }
 
 

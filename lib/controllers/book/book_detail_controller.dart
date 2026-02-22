@@ -15,11 +15,18 @@ class BookDetailController extends GetxController {
   final RxString errorMessage = ''.obs;
   final Rx<BookModel?> book = Rx<BookModel?>(null);
   final RxInt currentImageIndex = 0.obs;
+  bool isViewOnly = false;
 
   @override
   void onInit() {
     super.onInit();
-    final String? bookId = Get.arguments as String?;
+    String? bookId;
+    if (Get.arguments is String) {
+      bookId = Get.arguments as String;
+    } else if (Get.arguments is Map) {
+      bookId = Get.arguments['bookId'] as String?;
+      isViewOnly = Get.arguments['viewOnly'] as bool? ?? false;
+    }
     if (bookId != null) {
       loadBookDetail(bookId);
     }

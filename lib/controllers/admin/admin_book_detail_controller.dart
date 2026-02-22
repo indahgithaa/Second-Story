@@ -137,4 +137,35 @@ class AdminBookDetailController extends GetxController {
 
     isLoading.value = false;
   }
+
+  Future<void> cancelRejection() async {
+    if (book.value == null) return;
+
+    isLoading.value = true;
+    
+    await Future.delayed(const Duration(milliseconds: 500));
+
+    try {
+      final bookController = Get.find<BookManagementController>();
+      await bookController.cancelRejection(bookId);
+      
+      Get.snackbar(
+        'Berhasil',
+        'Penolakan buku dibatalkan',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Get.theme.colorScheme.primary,
+        colorText: Get.theme.colorScheme.onPrimary,
+      );
+      
+      await loadBookDetail(showLoading: false);
+    } catch (e) {
+      Get.snackbar(
+        'Error',
+        'Gagal membatalkan penolakan',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
+
+    isLoading.value = false;
+  }
 }

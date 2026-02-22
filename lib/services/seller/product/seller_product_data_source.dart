@@ -4,6 +4,7 @@ import '../../lib/model/error_response.dart';
 import '../model/seller_product_model.dart';
 import '../../book/model/book_model.dart';
 import '../../book/model/book_image_model.dart';
+import '../../book/model/book_approval_status.dart';
 
 class SellerProductDataSource {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -82,6 +83,9 @@ class SellerProductDataSource {
             bookType: data['book_type'] as String?,
             isOrdered: data['is_ordered'] as bool? ?? false,
             orderedBy: data['ordered_by'] as String?,
+            approvalStatus: BookApprovalStatus.fromString(approvalStatus),
+            rejectionReason: data['rejection_reason'] as String?,
+            reviewedAt: data['reviewed_at'] != null ? _parseDate(data['reviewed_at']) : null,
           );
 
           ProductStatus productStatus;
@@ -91,6 +95,8 @@ class SellerProductDataSource {
             productStatus = ProductStatus.underReview;
           } else if (approvalStatus == 'approved') {
             productStatus = ProductStatus.active;
+          } else if (approvalStatus == 'rejected') {
+            productStatus = ProductStatus.rejected;
           } else {
             productStatus = ProductStatus.archived;
           }
@@ -179,6 +185,9 @@ class SellerProductDataSource {
         notes: data['notes'] as String?,
         weight: (data['weight'] as num?)?.toDouble(),
         bookType: data['book_type'] as String?,
+        approvalStatus: BookApprovalStatus.fromString(approvalStatus),
+        rejectionReason: data['rejection_reason'] as String?,
+        reviewedAt: data['reviewed_at'] != null ? _parseDate(data['reviewed_at']) : null,
       );
 
       ProductStatus productStatus;
@@ -188,6 +197,8 @@ class SellerProductDataSource {
         productStatus = ProductStatus.underReview;
       } else if (approvalStatus == 'approved') {
         productStatus = ProductStatus.active;
+      } else if (approvalStatus == 'rejected') {
+        productStatus = ProductStatus.rejected;
       } else {
         productStatus = ProductStatus.archived;
       }
@@ -290,6 +301,45 @@ class SellerProductDataSource {
         'is_active': isActive,
         'updated_at': DateTime.now().toIso8601String(),
       });
+
+      return const Right(true);
+    } catch (e) {
+      return Left(ErrorResponse(code: 500, message: e.toString()));
+    }
+  }
+
+  Future<Either<ErrorResponse, bool>> unarchiveProduct({
+    required String storeId,
+    required String productId,
+    bool resubmitForReview = false,
+  }) async {
+    try {
+      final doc = await _firestore.collection('books').doc(productId).get();
+      if (!doc.exists) {
+        return Left(ErrorResponse(code: 404, message: 'Produk tidak ditemukan'));
+      }
+
+      final data = doc.data()!;
+      final approvalStatus = data['approval_status'] as String? ?? 'pending';
+
+      final Map<String, dynamic> updateData = {
+        'is_archived': false,
+        'updated_at': DateTime.now().toIso8601String(),
+      };
+
+      if (resubmitForReview) {
+        updateData['approval_status'] = 'pending';
+        updateData['is_active'] = false;
+        updateData['rejection_reason'] = FieldValue.delete();
+        updateData['reviewed_at'] = FieldValue.delete();
+        updateData['reviewed_by_admin_id'] = FieldValue.delete();
+      } else if (approvalStatus == 'approved') {
+        updateData['is_active'] = true;
+      } else {
+        updateData['is_active'] = false;
+      }
+
+      await _firestore.collection('books').doc(productId).update(updateData);
 
       return const Right(true);
     } catch (e) {
