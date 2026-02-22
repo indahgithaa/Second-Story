@@ -24,6 +24,13 @@ import 'package:second_story/screens/payment_method/payment_method_screen.dart';
 import 'package:second_story/screens/voucher/voucher_screen.dart';
 import 'package:second_story/screens/admin/admin_main_screen.dart';
 import 'package:second_story/screens/admin/admin_dashboard_screen.dart';
+import 'package:second_story/screens/report/report_book_screen.dart';
+import 'package:second_story/screens/report/report_success_screen.dart';
+import 'package:second_story/screens/report/my_reports_screen.dart';
+import 'package:second_story/screens/report/report_detail_screen.dart';
+import 'package:second_story/screens/report/report_issue_screen.dart';
+import 'package:second_story/screens/admin/admin_reports_screen.dart';
+import 'package:second_story/screens/admin/admin_report_detail_screen.dart';
 
 class AppRoutes {
   static const String splash = "/";
@@ -65,6 +72,15 @@ class AppRoutes {
   static const String adminMain = "/admin/main";
   static const String adminDashboard = "/admin/dashboard";
 
+  // Report routes
+  static const String reportBook = "/report/book";
+  static const String reportSuccess = "/report/success";
+  static const String myReports = "/report/my-reports";
+  static const String reportDetail = "/report/detail";
+  static const String reportIssue = "/report/issue";
+  static const String adminReports = "/admin/reports";
+  static const String adminReportDetail = "/admin/report-detail";
+
   static final routes = [
     GetPage(name: AppRoutes.splash, page: () => const SplashScreen()),
     GetPage(name: AppRoutes.onboarding, page: () => const OnboardingScreen()),
@@ -91,5 +107,12 @@ class AppRoutes {
     GetPage(name: AppRoutes.sellerShippingSelection, page: () => const SellerShippingSelectionScreen()),
     GetPage(name: AppRoutes.sellerAddProduct, page: () => const SellerAddProductScreen()),
     GetPage(name: AppRoutes.sellerEditProduct, page: () => const SellerEditProductScreen()),
+    GetPage(name: AppRoutes.reportBook, page: () => const ReportBookScreen()),
+    GetPage(name: AppRoutes.reportSuccess, page: () => const ReportSuccessScreen()),
+    GetPage(name: AppRoutes.myReports, page: () => const MyReportsScreen()),
+    GetPage(name: AppRoutes.reportDetail, page: () => const ReportDetailScreen()),
+    GetPage(name: AppRoutes.reportIssue, page: () => const ReportIssueScreen()),
+    GetPage(name: AppRoutes.adminReports, page: () => const AdminReportsScreen()),
+    GetPage(name: AppRoutes.adminReportDetail, page: () => const AdminReportDetailScreen()),
   ];
 }

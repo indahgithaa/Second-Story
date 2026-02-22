@@ -8,7 +8,7 @@ import '../../styles/app_sizes.dart';
 import '../../styles/text_styles.dart';
 import 'admin_books_screen.dart';
 import 'seller_verification_screen.dart';
-import 'complaints_screen.dart';
+import 'admin_reports_screen.dart';
 import 'user_management_screen.dart';
 
 class AdminDashboardOverviewScreen extends StatelessWidget {
@@ -120,7 +120,7 @@ class AdminDashboardOverviewScreen extends StatelessWidget {
                     count: controller.openComplaints,
                     icon: Icons.report_problem_outlined,
                     color: AppColors.colorRed,
-                    onTap: () => Get.to(() => const ComplaintsScreen()),
+                    onTap: () => Get.to(() => const AdminReportsScreen()),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.s),
@@ -185,7 +185,7 @@ class AdminDashboardOverviewScreen extends StatelessWidget {
                   icon: Icons.people_alt_outlined,
                   title: 'Kelola Laporan dan Komplain',
                   subtitle: 'Manajemen komplain pengguna',
-                  onTap: () => Get.to(() => const ComplaintsScreen()),
+                  onTap: () => Get.to(() => const AdminReportsScreen()),
                 ),
               ],
             ),

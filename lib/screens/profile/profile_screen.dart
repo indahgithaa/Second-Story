@@ -386,6 +386,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ],
             ),
+            const SizedBox(height: AppSpacing.s),
+            Row(
+              children: [
+                Expanded(
+                  child: _buildActivityCard(
+                    icon: Icons.report_outlined,
+                    title: 'Laporan Saya',
+                    onTap: () => Get.toNamed(AppRoutes.myReports),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.m),
+                const Expanded(child: SizedBox()),
+              ],
+            ),
           ],
         ),
       ),
@@ -461,8 +475,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             _buildHelpItem(
               icon: Icons.headset_mic_outlined,
-              title: 'Hubungi Kami',
-              onTap: () => profileController.navigateToContactUs(),
+              title: 'Laporkan Masalah',
+              onTap: () => Get.toNamed(AppRoutes.reportIssue),
               showDivider: false,
             ),
           ],

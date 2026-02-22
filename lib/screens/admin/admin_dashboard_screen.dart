@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import '../../controllers/admin/admin_controller.dart';
 import '../../styles/app_colors.dart';
 import 'admin_books_screen.dart';
-import 'complaints_screen.dart';
+import 'admin_reports_screen.dart';
 import 'seller_verification_screen.dart';
 import 'user_management_screen.dart';
 
@@ -55,7 +55,7 @@ class AdminDashboardScreen extends StatelessWidget {
                             count: stats['active_complaints'] ?? 0,
                             icon: Icons.report_problem_outlined,
                             color: Colors.red,
-                            onTap: () => Get.to(() => const ComplaintsScreen()),
+                            onTap: () => Get.to(() => const AdminReportsScreen()),
                           ),
                         ),
                       ],
@@ -111,7 +111,7 @@ class AdminDashboardScreen extends StatelessWidget {
                 icon: Icons.message,
                 title: 'User Complaints',
                 subtitle: 'Handle user complaints and issues',
-                onTap: () => Get.to(() => const ComplaintsScreen()),
+                onTap: () => Get.to(() => const AdminReportsScreen()),
               ),
               const SizedBox(height: 8),
 

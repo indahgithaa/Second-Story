@@ -12,6 +12,7 @@ import '../../styles/app_sizes.dart';
 import '../../styles/text_styles.dart';
 import '../../utils/formatter_util.dart';
 import '../../utils/image_util.dart';
+import '../../services/report/model/report_model.dart';
 
 class BookDetailScreen extends StatelessWidget {
   const BookDetailScreen({super.key});
@@ -116,10 +117,36 @@ class BookDetailScreen extends StatelessWidget {
           child: Icon(Icons.share, color: AppColors.colorPrimary, size: 24),
         ),
         const SizedBox(width: AppSpacing.m),
-        InkWell(
-          onTap: () {},
-          borderRadius: BorderRadius.circular(24),
-          child: Icon(Icons.more_vert, color: AppColors.colorPrimary, size: 24),
+        PopupMenuButton<String>(
+          icon: Icon(Icons.more_vert, color: AppColors.colorPrimary, size: 24),
+          onSelected: (value) {
+            if (value == 'report') {
+              final book = controller.book.value;
+              if (book != null) {
+                final bookInfo = ReportBookInfo(
+                  bookId: book.id,
+                  title: book.title,
+                  price: book.price,
+                  coverImageUrl: book.coverImageUrl,
+                  sellerName: book.sellerInfo?.fullname ?? 'Penjual',
+                  sellerId: book.sellerId,
+                );
+                Get.toNamed(AppRoutes.reportBook, arguments: bookInfo);
+              }
+            }
+          },
+          itemBuilder: (context) => [
+            const PopupMenuItem<String>(
+              value: 'report',
+              child: Row(
+                children: [
+                  Icon(Icons.flag_outlined, size: 20, color: AppColors.colorRed),
+                  SizedBox(width: 8),
+                  Text('Laporkan'),
+                ],
+              ),
+            ),
+          ],
         ),
         const SizedBox(width: AppSpacing.s),
       ],
