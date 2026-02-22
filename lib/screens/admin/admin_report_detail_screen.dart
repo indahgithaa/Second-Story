@@ -91,9 +91,7 @@ class _AdminReportDetailScreenState extends State<AdminReportDetailScreen> {
                   ),
                 ),
               ),
-              // Reply input for open and in-progress
               if (report.status != ReportStatus.closed) _buildReplyInput(report),
-              // Close button for open and in-progress
               if (report.status != ReportStatus.closed) _buildCloseButton(report),
             ],
           );
@@ -411,7 +409,6 @@ class _AdminReportDetailScreenState extends State<AdminReportDetailScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Attachment preview
           Obx(() {
             if (controller.replyAttachments.isEmpty) return const SizedBox.shrink();
             return SizedBox(

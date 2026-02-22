@@ -72,7 +72,6 @@ class AppRoutes {
   static const String adminMain = "/admin/main";
   static const String adminDashboard = "/admin/dashboard";
 
-  // Report routes
   static const String reportBook = "/report/book";
   static const String reportSuccess = "/report/success";
   static const String myReports = "/report/my-reports";

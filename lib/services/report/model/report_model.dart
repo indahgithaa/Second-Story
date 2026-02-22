@@ -71,7 +71,7 @@ class ReportReply {
   final String reportId;
   final String senderId;
   final String senderName;
-  final String senderRole; // 'buyer' or 'admin'
+  final String senderRole;
   final String message;
   final List<String> attachmentUrls;
   final DateTime createdAt;
@@ -183,30 +183,24 @@ class ReportModel {
   final ReportType type;
   final ReportStatus status;
 
-  // For book reports
   final ReportBookInfo? bookInfo;
 
-  // For complaints
   final String? category;
   final String? topic;
 
-  // Common fields
   final String? title;
   final String description;
   final List<String> attachmentUrls;
 
-  // Reporter info
   final String reporterId;
   final String reporterName;
 
-  // Timestamps
   final DateTime createdAt;
   final DateTime updatedAt;
 
-  // Replies
   final List<ReportReply> replies;
   final bool hasUnreadReply;
-  final String? lastReplyBy; // 'buyer' or 'admin'
+  final String? lastReplyBy;
 
   ReportModel({
     required this.id,

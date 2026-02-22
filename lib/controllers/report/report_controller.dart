@@ -11,7 +11,6 @@ class ReportController extends GetxController {
   final ReportRepository reportRepository = locator();
   final SupabaseStorageService storageService = SupabaseStorageService();
 
-  // Form fields
   final description = ''.obs;
   final title = ''.obs;
   final selectedCategory = ''.obs;
@@ -19,21 +18,18 @@ class ReportController extends GetxController {
   final attachments = <XFile>[].obs;
   final isSubmitting = false.obs;
 
-  // My Reports
   final reports = <ReportModel>[].obs;
   final filteredReports = <ReportModel>[].obs;
   final selectedStatus = Rx<ReportStatus?>(null);
   final isLoading = false.obs;
   final errorMessage = ''.obs;
 
-  // Report Detail
   final currentReport = Rx<ReportModel?>(null);
   final isLoadingDetail = false.obs;
   final replyMessage = ''.obs;
   final replyAttachments = <XFile>[].obs;
   final isSendingReply = false.obs;
 
-  // Book info for report
   ReportBookInfo? bookInfo;
 
   static const int maxAttachments = 5;
@@ -57,7 +53,6 @@ class ReportController extends GetxController {
     }
   }
 
-  // Image picking
   Future<void> pickImages() async {
     if (attachments.length >= maxAttachments) {
       Get.snackbar('Perhatian', 'Maksimal $maxAttachments gambar');
@@ -83,7 +78,6 @@ class ReportController extends GetxController {
     }
   }
 
-  // Reply image picking
   Future<void> pickReplyImages() async {
     if (replyAttachments.length >= maxAttachments) {
       Get.snackbar('Perhatian', 'Maksimal $maxAttachments gambar');
@@ -121,7 +115,6 @@ class ReportController extends GetxController {
     return urls;
   }
 
-  // Submit book report
   Future<void> submitBookReport() async {
     if (description.value.trim().isEmpty) {
       Get.snackbar('Perhatian', 'Jelaskan laporan Anda');
@@ -164,7 +157,6 @@ class ReportController extends GetxController {
     }
   }
 
-  // Submit complaint
   Future<void> submitComplaint() async {
     if (selectedCategory.value.isEmpty) {
       Get.snackbar('Perhatian', 'Pilih kategori masalah');
@@ -216,7 +208,6 @@ class ReportController extends GetxController {
     }
   }
 
-  // Load my reports
   Future<void> loadMyReports() async {
     isLoading.value = true;
     errorMessage.value = '';
@@ -253,7 +244,6 @@ class ReportController extends GetxController {
     }
   }
 
-  // Load report detail
   Future<void> loadReportDetail(String reportId) async {
     isLoadingDetail.value = true;
 
@@ -264,7 +254,6 @@ class ReportController extends GetxController {
       },
       (report) {
         currentReport.value = report;
-        // Mark as read if needed
         if (report.hasUnreadReply && report.lastReplyBy == 'admin') {
           reportRepository.markAsRead(reportId);
         }
@@ -274,7 +263,6 @@ class ReportController extends GetxController {
     isLoadingDetail.value = false;
   }
 
-  // Send reply
   Future<void> sendReply(String reportId) async {
     if (replyMessage.value.trim().isEmpty && replyAttachments.isEmpty) {
       Get.snackbar('Perhatian', 'Tulis balasan Anda');
@@ -314,7 +302,6 @@ class ReportController extends GetxController {
     }
   }
 
-  // Cancel report
   Future<void> cancelReport(String reportId) async {
     final result = await reportRepository.deleteReport(reportId);
     result.fold(

@@ -158,7 +158,6 @@ class MyReportsScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header: ticket number + status badge
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.m, AppSpacing.m, AppSpacing.m, AppSpacing.s),
             child: Row(
@@ -172,7 +171,6 @@ class MyReportsScreen extends StatelessWidget {
             ),
           ),
 
-          // Report info
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m, vertical: AppSpacing.s),
             child: report.type == ReportType.book
@@ -180,7 +178,6 @@ class MyReportsScreen extends StatelessWidget {
                 : _buildComplaintInfoRow(report),
           ),
 
-          // Description preview
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
             child: Text(
@@ -191,7 +188,6 @@ class MyReportsScreen extends StatelessWidget {
             ),
           ),
 
-          // Date
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m, vertical: AppSpacing.s),
             child: Text(
@@ -200,7 +196,6 @@ class MyReportsScreen extends StatelessWidget {
             ),
           ),
 
-          // Action buttons
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.m, 0, AppSpacing.m, AppSpacing.m),
             child: Row(

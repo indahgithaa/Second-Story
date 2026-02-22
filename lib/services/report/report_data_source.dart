@@ -17,7 +17,6 @@ class ReportDataSource {
 
   String? get _currentUserId => _auth.currentUser?.uid;
 
-  // Create a new report (book or complaint)
   Future<Either<ErrorResponse, ReportModel>> createReport({
     required ReportType type,
     required String description,
@@ -62,7 +61,6 @@ class ReportDataSource {
     }
   }
 
-  // Get reports by current user
   Future<Either<ErrorResponse, List<ReportModel>>> getMyReports({
     ReportStatus? status,
   }) async {
@@ -96,7 +94,6 @@ class ReportDataSource {
     }
   }
 
-  // Get all reports (admin)
   Future<Either<ErrorResponse, List<ReportModel>>> getAllReports({
     ReportStatus? status,
   }) async {
@@ -123,7 +120,6 @@ class ReportDataSource {
     }
   }
 
-  // Get single report by id
   Future<Either<ErrorResponse, ReportModel>> getReportById(String reportId) async {
     try {
       final doc = await _firestore.collection('reports').doc(reportId).get();
@@ -133,7 +129,6 @@ class ReportDataSource {
 
       final report = ReportModel.fromFirestore(doc.id, doc.data()!);
 
-      // Load replies
       final repliesSnapshot = await _firestore
           .collection('reports')
           .doc(reportId)
@@ -151,7 +146,6 @@ class ReportDataSource {
     }
   }
 
-  // Add reply to report
   Future<Either<ErrorResponse, ReportReply>> addReply({
     required String reportId,
     required String message,
@@ -183,18 +177,15 @@ class ReportDataSource {
           .collection('replies')
           .add(reply.toFirestore());
 
-      // Update report status and unread indicator
       final updateData = <String, dynamic>{
         'updated_at': Timestamp.fromDate(now),
         'last_reply_by': senderRole,
       };
 
       if (senderRole == 'admin') {
-        // Admin reply sets status to inProgress and marks unread for buyer
         updateData['status'] = ReportStatus.inProgress.value;
         updateData['has_unread_reply'] = true;
       } else {
-        // Buyer reply marks unread for admin
         updateData['has_unread_reply'] = true;
       }
 
@@ -206,7 +197,6 @@ class ReportDataSource {
     }
   }
 
-  // Update report status
   Future<Either<ErrorResponse, bool>> updateReportStatus({
     required String reportId,
     required ReportStatus newStatus,
@@ -223,10 +213,8 @@ class ReportDataSource {
     }
   }
 
-  // Delete (cancel) a report
   Future<Either<ErrorResponse, bool>> deleteReport(String reportId) async {
     try {
-      // Delete all replies first
       final repliesSnapshot = await _firestore
           .collection('reports')
           .doc(reportId)
@@ -245,7 +233,6 @@ class ReportDataSource {
     }
   }
 
-  // Mark report as read (clear unread indicator)
   Future<Either<ErrorResponse, bool>> markAsRead(String reportId) async {
     try {
       await _firestore.collection('reports').doc(reportId).update({

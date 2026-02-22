@@ -17,7 +17,6 @@ class AdminReportController extends GetxController {
   final isLoading = false.obs;
   final errorMessage = ''.obs;
 
-  // Detail
   final currentReport = Rx<ReportModel?>(null);
   final isLoadingDetail = false.obs;
   final replyMessage = ''.obs;
@@ -78,7 +77,6 @@ class AdminReportController extends GetxController {
       },
       (report) {
         currentReport.value = report;
-        // Mark as read if there's an unread reply from buyer
         if (report.hasUnreadReply && report.lastReplyBy == 'buyer') {
           reportRepository.markAsRead(reportId);
         }
@@ -88,7 +86,6 @@ class AdminReportController extends GetxController {
     isLoadingDetail.value = false;
   }
 
-  // Image picking for reply
   Future<void> pickReplyImages() async {
     if (replyAttachments.length >= maxAttachments) {
       Get.snackbar('Perhatian', 'Maksimal $maxAttachments gambar');
@@ -126,7 +123,6 @@ class AdminReportController extends GetxController {
     return urls;
   }
 
-  // Send admin reply
   Future<void> sendReply(String reportId) async {
     if (replyMessage.value.trim().isEmpty && replyAttachments.isEmpty) {
       Get.snackbar('Perhatian', 'Tulis balasan Anda');
@@ -166,7 +162,6 @@ class AdminReportController extends GetxController {
     }
   }
 
-  // Close report
   Future<void> closeReport(String reportId) async {
     final result = await reportRepository.updateReportStatus(
       reportId: reportId,

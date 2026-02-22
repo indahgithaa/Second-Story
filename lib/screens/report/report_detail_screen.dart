@@ -91,10 +91,8 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                   ),
                 ),
               ),
-              // Reply input for "Ditangani" status
               if (report.status == ReportStatus.inProgress)
                 _buildReplyInput(report),
-              // Cancel button for "Dibuka" status
               if (report.status == ReportStatus.open)
                 _buildCancelButton(report),
             ],
@@ -428,7 +426,6 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Attachment preview
           Obx(() {
             if (controller.replyAttachments.isEmpty) return const SizedBox.shrink();
             return SizedBox(
