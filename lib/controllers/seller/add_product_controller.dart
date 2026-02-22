@@ -16,6 +16,7 @@ class AddProductController extends GetxController {
   RxString stockText = ''.obs;
   RxString category = ''.obs;
   RxString weight = ''.obs;
+  RxString pagesText = ''.obs;
   RxList<XFile> productImages = <XFile>[].obs;
 
 
@@ -83,12 +84,12 @@ class AddProductController extends GetxController {
     final hasValidName = title.value.isNotEmpty || productName.value.isNotEmpty;
     final hasAuthor = author.value.isNotEmpty;
     final hasCondition = selectedCondition.value.isNotEmpty;
-    final hasWeight = weightValue > 0;
+    final hasPages = pagesValue > 0;
 
     return hasValidName &&
         hasAuthor &&
         hasCondition &&
-        hasWeight &&
+        hasPages &&
         priceValue > 0 &&
         productImages.length >= minImages &&
         productImages.length <= maxImages;
@@ -113,6 +114,14 @@ class AddProductController extends GetxController {
   double get weightValue {
     try {
       return double.parse(weight.value.replaceAll(',', ''));
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  int get pagesValue {
+    try {
+      return int.parse(pagesText.value.replaceAll(',', ''));
     } catch (e) {
       return 0;
     }
@@ -159,6 +168,10 @@ class AddProductController extends GetxController {
 
   void updateWeight(String value) {
     weight.value = value;
+  }
+
+  void updatePages(String value) {
+    pagesText.value = value;
   }
 
   void selectBookType(String value) {
@@ -248,8 +261,8 @@ class AddProductController extends GetxController {
         errorMessage.value = 'Nama penulis tidak boleh kosong';
       } else if (selectedCondition.value.isEmpty) {
         errorMessage.value = 'Kondisi buku harus dipilih';
-      } else if (weightValue <= 0) {
-        errorMessage.value = 'Berat buku harus diisi';
+      } else if (pagesValue <= 0) {
+        errorMessage.value = 'Jumlah halaman harus diisi';
       } else if (priceValue <= 0) {
         errorMessage.value = 'Harga harus lebih dari 0';
       } else if (productImages.length < minImages) {
@@ -311,6 +324,7 @@ class AddProductController extends GetxController {
         category: selectedGenre.value.isNotEmpty ? selectedGenre.value : 'Buku',
         imageUrls: imageUrls,
         weight: weightValue,
+        pages: pagesValue > 0 ? pagesValue : null,
         bookType: selectedBookType.value.isNotEmpty ? selectedBookType.value : null,
         conditionLevel: selectedCondition.value.isNotEmpty ? selectedCondition.value : null,
         author: author.value.isNotEmpty ? author.value : null,
@@ -352,6 +366,7 @@ class AddProductController extends GetxController {
     stockText.value = '';
     category.value = '';
     weight.value = '';
+    pagesText.value = '';
     selectedBookType.value = '';
     selectedGenre.value = '';
     selectedCondition.value = '';

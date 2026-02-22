@@ -221,6 +221,7 @@ class BookDetailScreen extends StatelessWidget {
   Widget _buildPriceTitleCondition(book) {
     return Container(
       color: AppColors.colorWhite,
+      width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.m),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -285,6 +286,7 @@ class BookDetailScreen extends StatelessWidget {
   Widget _buildSpecifications(book) {
     return Container(
       color: AppColors.colorWhite,
+      width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.m),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -295,11 +297,10 @@ class BookDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.m),
           _buildSpecRow('Penulis', book.author),
-          if (book.genre != null) _buildSpecRow('Genre', book.genre!),
           if (book.bookType != null) _buildSpecRow('Kategori', book.bookType!),
-          if (book.weight != null && book.weight! > 0) 
-            _buildSpecRow('Berat', '${book.weight!.toInt()} gram'),
-          _buildSpecRow('Status', book.status),
+          if (book.genre != null) _buildSpecRow('Genre', book.genre!),
+          if (book.pages != null && book.pages! > 0)
+            _buildSpecRow('Jumlah Halaman', '${book.pages!} halaman'),
         ],
       ),
     );
@@ -313,6 +314,7 @@ class BookDetailScreen extends StatelessWidget {
 
     return Container(
       color: AppColors.colorWhite,
+      width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.m),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

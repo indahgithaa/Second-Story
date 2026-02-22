@@ -154,13 +154,13 @@ class SellerAddProductScreen extends StatelessWidget {
 
               const SizedBox(height: 10),
 
-              _buildLabel('Berat Buku', required: true),
+              _buildLabel('Halaman Buku', required: true),
               const SizedBox(height: 10),
               TextField(
-                onChanged: controller.updateWeight,
+                onChanged: controller.updatePages,
                 keyboardType: TextInputType.number,
-                decoration: _inputDecoration('Masukkan berat produk (gram)').copyWith(
-                  suffixText: 'g',
+                decoration: _inputDecoration('Masukkan jumlah halaman').copyWith(
+                  suffixText: 'hal',
                 ),
               ),
 

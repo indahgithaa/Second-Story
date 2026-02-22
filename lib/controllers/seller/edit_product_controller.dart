@@ -18,6 +18,7 @@ class EditProductController extends GetxController {
   RxString description = ''.obs;
   RxString priceText = ''.obs;
   RxString weight = ''.obs;
+  RxString pagesText = ''.obs;
   RxString selectedBookType = ''.obs;
   RxString selectedGenre = ''.obs;
   RxString selectedCondition = ''.obs;
@@ -60,9 +61,9 @@ class EditProductController extends GetxController {
     final hasTitle = title.value.isNotEmpty;
     final hasAuthor = author.value.isNotEmpty;
     final hasCondition = selectedCondition.value.isNotEmpty;
-    final hasWeight = weightValue > 0;
+    final hasPages = pagesValue > 0;
 
-    return hasTitle && hasAuthor && hasCondition && hasWeight &&
+    return hasTitle && hasAuthor && hasCondition && hasPages &&
         priceValue > 0 && totalImageCount >= minImages && totalImageCount <= maxImages;
   }
 
@@ -77,6 +78,14 @@ class EditProductController extends GetxController {
   double get weightValue {
     try {
       return double.parse(weight.value.replaceAll(',', ''));
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  int get pagesValue {
+    try {
+      return int.parse(pagesText.value.replaceAll(',', ''));
     } catch (e) {
       return 0;
     }
@@ -128,6 +137,7 @@ class EditProductController extends GetxController {
     description.value = product.description ?? '';
     priceText.value = product.price.toStringAsFixed(0);
     weight.value = product.weight?.toStringAsFixed(0) ?? '';
+    pagesText.value = product.book.pages?.toString() ?? '';
     selectedBookType.value = product.bookType ?? '';
     selectedGenre.value = product.genre ?? '';
     selectedCondition.value = product.conditionLevel;
@@ -149,6 +159,7 @@ class EditProductController extends GetxController {
   void updateDescription(String value) => description.value = value;
   void updatePrice(String value) => priceText.value = value;
   void updateWeight(String value) => weight.value = value;
+  void updatePages(String value) => pagesText.value = value;
   void selectBookType(String value) => selectedBookType.value = value;
   void selectGenre(String value) => selectedGenre.value = value;
   void selectCondition(String value) => selectedCondition.value = value;
@@ -226,8 +237,8 @@ class EditProductController extends GetxController {
         errorMessage.value = 'Nama penulis tidak boleh kosong';
       } else if (selectedCondition.value.isEmpty) {
         errorMessage.value = 'Kondisi buku harus dipilih';
-      } else if (weightValue <= 0) {
-        errorMessage.value = 'Berat buku harus diisi';
+      } else if (pagesValue <= 0) {
+        errorMessage.value = 'Jumlah halaman harus diisi';
       } else if (priceValue <= 0) {
         errorMessage.value = 'Harga harus lebih dari 0';
       } else if (totalImageCount < minImages) {
@@ -276,6 +287,7 @@ class EditProductController extends GetxController {
         'description': description.value,
         'price': priceValue,
         'weight': weightValue,
+        'pages': pagesValue > 0 ? pagesValue : null,
         'condition_level': selectedCondition.value,
         'images': allImageUrls,
       };

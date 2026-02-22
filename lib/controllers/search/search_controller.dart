@@ -12,10 +12,52 @@ class SearchController extends GetxController {
 
   RxList<String> searchHistory = <String>[].obs;
   RxList<BookModel> searchResults = <BookModel>[].obs;
+  RxList<BookModel> _unfilteredResults = <BookModel>[].obs;
 
   RxBool isSearching = false.obs;
   RxBool isLoadingResults = false.obs;
   RxString searchQuery = ''.obs;
+
+  RxBool filterTrustedSeller = false.obs;
+  RxString filterCondition = ''.obs;
+  RxString filterCategory = ''.obs;
+  RxString filterGenre = ''.obs;
+  RxDouble filterMinPrice = 0.0.obs;
+  RxDouble filterMaxPrice = 1000000.0.obs;
+  RxBool filterPriceActive = false.obs;
+
+  static const double defaultMinPrice = 0.0;
+  static const double defaultMaxPrice = 1000000.0;
+
+  final List<String> conditionOptions = ['A', 'B', 'C', 'D'];
+  final List<String> categoryOptions = ['Fiksi', 'Non-Fiksi'];
+  final List<String> genreOptions = [
+    'Fiction',
+    'Non-Fiction',
+    'Fantasy',
+    'Romance',
+    'Thriller',
+    'Science Fiction',
+    'Mystery',
+    'Biography',
+    'History',
+    'Self-Help',
+    'Business',
+    'Children',
+    'Horror',
+    'Poetry',
+    'Young Adult',
+  ];
+
+  int get activeFilterCount {
+    int count = 0;
+    if (filterTrustedSeller.value) count++;
+    if (filterCondition.value.isNotEmpty) count++;
+    if (filterCategory.value.isNotEmpty) count++;
+    if (filterGenre.value.isNotEmpty) count++;
+    if (filterPriceActive.value) count++;
+    return count;
+  }
 
   static const int _maxHistoryItems = 5;
 
@@ -85,6 +127,7 @@ class SearchController extends GetxController {
   Future<void> loadSearchResults(String query) async {
     if (query.trim().isEmpty) {
       searchResults.clear();
+      _unfilteredResults.clear();
       return;
     }
 
@@ -97,6 +140,7 @@ class SearchController extends GetxController {
         (failure) {
           print('SearchController: Error loading search results: ${failure.message}');
           searchResults.clear();
+          _unfilteredResults.clear();
           isLoadingResults.value = false;
         },
         (books) {
@@ -108,14 +152,83 @@ class SearchController extends GetxController {
           }).toList();
 
           print('SearchController: Found ${filteredBooks.length} matching books');
-          searchResults.assignAll(filteredBooks);
+          _unfilteredResults.assignAll(filteredBooks);
+          _applyFilters();
           isLoadingResults.value = false;
         },
       );
     } catch (e) {
       print('SearchController: Exception: $e');
       searchResults.clear();
+      _unfilteredResults.clear();
       isLoadingResults.value = false;
+    }
+  }
+
+  void _applyFilters() {
+    List<BookModel> results = List.from(_unfilteredResults);
+
+    if (filterTrustedSeller.value) {
+      results = results.where((book) {
+        return book.sellerInfo?.isTrustedSeller == true;
+      }).toList();
+    }
+
+    if (filterCondition.value.isNotEmpty) {
+      results = results.where((book) {
+        return book.conditionLevel == filterCondition.value;
+      }).toList();
+    }
+
+    if (filterCategory.value.isNotEmpty) {
+      results = results.where((book) {
+        return book.bookType?.toLowerCase() == filterCategory.value.toLowerCase();
+      }).toList();
+    }
+
+    if (filterGenre.value.isNotEmpty) {
+      results = results.where((book) {
+        return book.genre?.toLowerCase() == filterGenre.value.toLowerCase();
+      }).toList();
+    }
+
+    if (filterPriceActive.value) {
+      results = results.where((book) {
+        return book.price >= filterMinPrice.value &&
+            book.price <= filterMaxPrice.value;
+      }).toList();
+    }
+
+    searchResults.assignAll(results);
+  }
+
+  void applyFilters() {
+    _applyFilters();
+  }
+
+  void resetFilters() {
+    filterTrustedSeller.value = false;
+    filterCondition.value = '';
+    filterCategory.value = '';
+    filterGenre.value = '';
+    filterMinPrice.value = defaultMinPrice;
+    filterMaxPrice.value = defaultMaxPrice;
+    filterPriceActive.value = false;
+    _applyFilters();
+  }
+
+  String getConditionLabel(String level) {
+    switch (level) {
+      case 'A':
+        return 'Like New';
+      case 'B':
+        return 'Very Good';
+      case 'C':
+        return 'Good';
+      case 'D':
+        return 'Needs Attention';
+      default:
+        return level;
     }
   }
 

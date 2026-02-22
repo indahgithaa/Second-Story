@@ -105,6 +105,7 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
   Widget _buildTicketHeader(ReportModel report) {
     return Container(
       color: AppColors.colorWhite,
+      width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.m),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -156,6 +157,7 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
 
     return Container(
       color: AppColors.colorWhite,
+      width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.m),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -210,6 +212,7 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
   Widget _buildComplaintInfo(ReportModel report) {
     return Container(
       color: AppColors.colorWhite,
+      width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.m),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -244,6 +247,7 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
   Widget _buildReportContent(ReportModel report) {
     return Container(
       color: AppColors.colorWhite,
+      width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.m),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -292,6 +296,7 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
   Widget _buildReporterInfo(ReportModel report) {
     return Container(
       color: AppColors.colorWhite,
+      width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.m),
       child: Row(
         children: [
@@ -325,6 +330,7 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
   Widget _buildRepliesSection(ReportModel report) {
     return Container(
       color: AppColors.colorWhite,
+      width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.m),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -346,9 +352,7 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
         crossAxisAlignment: isAdmin ? CrossAxisAlignment.start : CrossAxisAlignment.end,
         children: [
           Container(
-            constraints: BoxConstraints(
-              maxWidth: MediaQuery.of(context).size.width * 0.75,
-            ),
+            width: double.infinity,
             padding: const EdgeInsets.all(AppSpacing.m),
             decoration: BoxDecoration(
               color: isAdmin ? AppColors.colorBlue.withOpacity(0.05) : AppColors.colorPrimary.withOpacity(0.05),

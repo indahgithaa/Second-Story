@@ -386,8 +386,6 @@ class SellerProductsScreen extends StatelessWidget {
                         _buildStatusBadge(product.productStatus),
                         const SizedBox(width: AppSpacing.xs),
                         ConditionBadge(conditionLevel: product.conditionLevel),
-                        const Spacer(),
-                        _buildMoreMenu(product, controller),
                       ],
                     ),
                     const SizedBox(height: AppSpacing.xs),
@@ -430,34 +428,6 @@ class SellerProductsScreen extends StatelessWidget {
             _buildDefaultButtons(product, controller, isPending: isPending, isActive: isActive, isArchived: isArchived),
         ],
       ),
-    );
-  }
-
-  Widget _buildMoreMenu(SellerProductModel product, SellerProductController controller) {
-    return PopupMenuButton<String>(
-      icon: const Icon(Icons.more_vert, size: 20, color: AppColors.colorGrey),
-      padding: EdgeInsets.zero,
-      constraints: const BoxConstraints(),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-      ),
-      onSelected: (value) {
-        if (value == 'view') {
-          controller.viewBookDetail(product.id);
-        }
-      },
-      itemBuilder: (context) => [
-        PopupMenuItem<String>(
-          value: 'view',
-          child: Row(
-            children: [
-              const Icon(Icons.visibility_outlined, size: 18, color: AppColors.colorGrey),
-              const SizedBox(width: AppSpacing.s),
-              Text('Lihat Buku', style: TextStyles.dark14Regular),
-            ],
-          ),
-        ),
-      ],
     );
   }
 
@@ -508,6 +478,8 @@ class SellerProductsScreen extends StatelessWidget {
             child: Text('Hapus', style: TextStyles.grey14Regular.copyWith(color: AppColors.colorRed)),
           ),
         ),
+        const SizedBox(width: AppSpacing.s),
+        _buildMoreButton(product, controller),
       ],
     );
   }
@@ -544,6 +516,8 @@ class SellerProductsScreen extends StatelessWidget {
             child: Text('Aktifkan', style: TextStyles.white14SemiBold),
           ),
         ),
+        const SizedBox(width: AppSpacing.s),
+        _buildMoreButton(product, controller),
       ],
     );
   }
@@ -606,7 +580,62 @@ class SellerProductsScreen extends StatelessWidget {
             ),
           ),
         ),
+        const SizedBox(width: AppSpacing.s),
+        _buildMoreButton(product, controller),
       ],
+    );
+  }
+
+  Widget _buildMoreButton(SellerProductModel product, SellerProductController controller) {
+    return OutlinedButton(
+      onPressed: () {
+        _showProductOptionsSheet(product, controller);
+      },
+      style: OutlinedButton.styleFrom(
+        foregroundColor: AppColors.colorGrey,
+        side: const BorderSide(color: AppColors.colorLightGrey),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.s, horizontal: AppSpacing.m),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.medium),
+        ),
+        minimumSize: const Size(0, 0),
+      ),
+      child: const Icon(Icons.more_horiz, size: 20, color: AppColors.colorGrey),
+    );
+  }
+
+  void _showProductOptionsSheet(SellerProductModel product, SellerProductController controller) {
+    showModalBottomSheet(
+      context: Get.context!,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.large)),
+      ),
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: AppSpacing.s),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.colorGrey.withOpacity(0.3),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.m),
+            ListTile(
+              leading: const Icon(Icons.visibility_outlined, color: AppColors.colorPrimary),
+              title: Text('Lihat Buku', style: TextStyles.dark14Regular),
+              onTap: () {
+                Get.back();
+                controller.viewBookDetail(product.id);
+              },
+            ),
+            const SizedBox(height: AppSpacing.s),
+          ],
+        ),
+      ),
     );
   }
 

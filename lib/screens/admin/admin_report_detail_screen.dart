@@ -103,6 +103,7 @@ class _AdminReportDetailScreenState extends State<AdminReportDetailScreen> {
   Widget _buildTicketHeader(ReportModel report) {
     return Container(
       color: AppColors.colorWhite,
+      width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.m),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -151,6 +152,7 @@ class _AdminReportDetailScreenState extends State<AdminReportDetailScreen> {
 
     return Container(
       color: AppColors.colorWhite,
+      width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.m),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -202,6 +204,7 @@ class _AdminReportDetailScreenState extends State<AdminReportDetailScreen> {
   Widget _buildComplaintInfo(ReportModel report) {
     return Container(
       color: AppColors.colorWhite,
+      width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.m),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -233,6 +236,7 @@ class _AdminReportDetailScreenState extends State<AdminReportDetailScreen> {
   Widget _buildReportContent(ReportModel report) {
     return Container(
       color: AppColors.colorWhite,
+      width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.m),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -278,6 +282,7 @@ class _AdminReportDetailScreenState extends State<AdminReportDetailScreen> {
   Widget _buildReporterInfo(ReportModel report) {
     return Container(
       color: AppColors.colorWhite,
+      width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.m),
       child: Row(
         children: [
@@ -311,6 +316,7 @@ class _AdminReportDetailScreenState extends State<AdminReportDetailScreen> {
   Widget _buildRepliesSection(ReportModel report) {
     return Container(
       color: AppColors.colorWhite,
+      width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.m),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -332,9 +338,7 @@ class _AdminReportDetailScreenState extends State<AdminReportDetailScreen> {
         crossAxisAlignment: isAdmin ? CrossAxisAlignment.end : CrossAxisAlignment.start,
         children: [
           Container(
-            constraints: BoxConstraints(
-              maxWidth: MediaQuery.of(context).size.width * 0.75,
-            ),
+            width: double.infinity,
             padding: const EdgeInsets.all(AppSpacing.m),
             decoration: BoxDecoration(
               color: isAdmin ? AppColors.colorBlue.withOpacity(0.05) : AppColors.colorPrimary.withOpacity(0.05),

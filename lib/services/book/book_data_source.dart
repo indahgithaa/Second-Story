@@ -99,6 +99,7 @@ class BookDataSource {
                 : null,
             sellerInfo: sellerInfo,
             notes: data['notes'],
+            pages: (data['pages'] as num?)?.toInt(),
           );
 
           books.add(book);
@@ -189,6 +190,7 @@ class BookDataSource {
         sellerInfo: sellerInfo,
         images: images,
         notes: data['notes'],
+        pages: (data['pages'] as num?)?.toInt(),
         isOrdered: data['is_ordered'] == true,
         orderedBy: data['ordered_by'] as String?,
       );

@@ -30,6 +30,7 @@ class BookModel {
   final String? notes;
   
   final double? weight;
+  final int? pages;
   final String? bookType;
   final String? orderedBy;
   final bool isOrdered;
@@ -58,6 +59,7 @@ class BookModel {
     this.conditionDetail,
     this.notes,
     this.weight,
+    this.pages,
     this.bookType,
     this.orderedBy,
     this.isOrdered = false,
@@ -155,6 +157,7 @@ class BookModel {
           : null,
       notes: json['notes'] as String?,
       weight: (json['weight'] as num?)?.toDouble(),
+      pages: (json['pages'] as num?)?.toInt(),
       bookType: json['book_type'] as String?,
       orderedBy: json['ordered_by'] as String?,
       isOrdered: json['is_ordered'] as bool? ?? false,
@@ -186,6 +189,7 @@ class BookModel {
       'condition_detail': conditionDetail?.toJson(),
       'notes': notes,
       'weight': weight,
+      'pages': pages,
       'book_type': bookType,
       'ordered_by': orderedBy,
       'is_ordered': isOrdered,
