@@ -1,4 +1,6 @@
 import 'package:get/get.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../di/application_module.dart';
 import '../../routes/app_routes.dart';
 import '../../services/seller/seller_repository.dart';
@@ -6,6 +8,7 @@ import '../../services/seller/model/store_model.dart';
 import '../../services/seller/model/add_product_model.dart';
 import '../../services/order/model/order_model.dart';
 import '../../services/seller/order/seller_order_repository.dart';
+import '../auth/auth_controller.dart';
 
 class SellerDashboardController extends GetxController {
   final SellerRepository sellerRepository = locator();
@@ -25,6 +28,7 @@ class SellerDashboardController extends GetxController {
   RxBool isLoadingStore = false.obs;
   RxBool isLoadingProducts = false.obs;
   RxString errorMessage = ''.obs;
+  RxBool showTrustedSellerCongrats = false.obs;
 
   String? userId;
   String? storeId;
@@ -48,6 +52,7 @@ class SellerDashboardController extends GetxController {
     loadStore();
     loadProducts();
     loadOrderStatusCounts();
+    checkTrustedSellerStatus();
   }
 
   Future<void> loadStore() async {
@@ -202,26 +207,87 @@ class SellerDashboardController extends GetxController {
   }
 
   bool get needsVerification {
-    return store.value != null &&
-           (!store.value!.emailVerified || !store.value!.phoneVerified);
+    if (store.value == null) return false;
+    final authController = Get.find<AuthController>();
+    final user = authController.currentUser.value;
+    if (user == null) return false;
+    return !user.emailVerified;
   }
 
   String get verificationMessage {
     if (store.value == null) return '';
-
-    if (!store.value!.emailVerified && !store.value!.phoneVerified) {
-      return 'Verifikasi email dan no. HP untuk unlimited quota listing';
-    } else if (!store.value!.emailVerified) {
-      return 'Verifikasi email untuk unlimited quota listing';
-    } else if (!store.value!.phoneVerified) {
-      return 'Verifikasi no. HP untuk unlimited quota listing';
-    }
-
-    return '';
+    return 'Verifikasi Email untuk menjadi Verified Seller dan mulai jual buku tanpa batas.';
   }
 
   void navigateToVerification() {
-    Get.toNamed(AppRoutes.sellerVerifyContact);
+    Get.toNamed(AppRoutes.emailVerification)?.then((_) {
+      final authController = Get.find<AuthController>();
+      authController.refreshUserData();
+      loadStore();
+    });
+  }
+
+  void navigateToEditStoreProfile() {
+    if (store.value?.id != null) {
+      Get.toNamed(AppRoutes.sellerEditProfile, arguments: store.value!.id)?.then((_) {
+        loadStore();
+      });
+    }
+  }
+
+  Future<void> checkTrustedSellerStatus() async {
+    if (store.value?.id == null) return;
+    
+    final storeData = store.value!;
+    if (storeData.badgeLevel == 'trusted') return;
+    
+    try {
+      final result = await sellerOrderRepository.getSellerOrders(storeId: storeData.id!);
+      
+      result.fold(
+        (failure) {},
+        (orders) async {
+          final completedOrders = orders.where((o) => o.status == OrderStatus.completed).length;
+          final cancelledOrders = orders.where((o) => o.status == OrderStatus.cancelled).length;
+          final totalOrders = completedOrders + cancelledOrders;
+          
+          if (completedOrders < 10) return;
+          
+          if (totalOrders > 0) {
+            final cancelRatio = cancelledOrders / totalOrders;
+            if (cancelRatio >= 0.10) return;
+          }
+          
+          if (storeData.rating < 4.5) return;
+          
+          final firestore = locator<FirebaseFirestore>();
+          await firestore.collection('stores').doc(storeData.id).update({
+            'badge_level': 'trusted',
+            'updated_at': DateTime.now().toIso8601String(),
+          });
+          
+          if (userId != null) {
+            await firestore.collection('users').doc(userId).update({
+              'sellerLevel': 'trusted',
+              'isTrustedSeller': true,
+            });
+          }
+          
+          final prefs = locator<SharedPreferences>();
+          final shownKey = 'trusted_seller_shown_${storeData.id}';
+          final alreadyShown = prefs.getBool(shownKey) ?? false;
+          
+          if (!alreadyShown) {
+            showTrustedSellerCongrats.value = true;
+            await prefs.setBool(shownKey, true);
+          }
+          
+          loadStore();
+        },
+      );
+    } catch (e) {
+      print('Error checking trusted seller status: $e');
+    }
   }
 
 

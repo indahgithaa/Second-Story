@@ -21,6 +21,10 @@ class SellerVerificationStep extends StatelessWidget {
           _buildSectionLabel('Nama Lengkap', required: true),
           const SizedBox(height: 10),
           Obx(() => TextField(
+            controller: TextEditingController(text: controller.fullName.value)
+              ..selection = TextSelection.fromPosition(
+                TextPosition(offset: controller.fullName.value.length),
+              ),
             onChanged: controller.updateFullName,
             decoration: InputDecoration(
               hintText: 'Masukkan Nama Lengkap',
@@ -137,7 +141,11 @@ class SellerVerificationStep extends StatelessWidget {
 
           _buildSectionLabel('No. HP', required: true),
           const SizedBox(height: 10),
-          TextField(
+          Obx(() => TextField(
+            controller: TextEditingController(text: controller.phoneNumber.value)
+              ..selection = TextSelection.fromPosition(
+                TextPosition(offset: controller.phoneNumber.value.length),
+              ),
             onChanged: controller.updatePhoneNumber,
             keyboardType: TextInputType.phone,
             decoration: InputDecoration(
@@ -156,7 +164,7 @@ class SellerVerificationStep extends StatelessWidget {
                 borderSide: const BorderSide(color: AppColors.colorPrimary),
               ),
             ),
-          ),
+          )),
 
           const SizedBox(height: 10),
 

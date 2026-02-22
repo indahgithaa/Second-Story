@@ -343,15 +343,18 @@ class SellerProductController extends GetxController {
             return;
           }
           
-          final currentProductCount = products.length;
+          final activeAndPendingCount = products.where((p) => 
+            p.productStatus == ProductStatus.active || 
+            p.productStatus == ProductStatus.underReview
+          ).length;
           
-          if (currentProductCount >= productListingQuota) {
+          if (activeAndPendingCount >= productListingQuota) {
             Get.dialog(
               AlertDialog(
                 title: const Text('Batas Produk Tercapai'),
                 content: Text(
-                  'Anda telah mencapai batas maksimal $productListingQuota buku. '
-                  'Verifikasi email dan no. HP untuk menambahkan lebih banyak buku.',
+                  'Anda telah mencapai batas maksimal $productListingQuota buku (aktif + pending). '
+                  'Verifikasi email untuk menjadi Verified Seller dan jual buku tanpa batas.',
                 ),
                 actions: [
                   TextButton(
@@ -361,8 +364,7 @@ class SellerProductController extends GetxController {
                   TextButton(
                     onPressed: () {
                       Get.back();
-                      Get.until((route) => route.isFirst);
-                      Get.toNamed(AppRoutes.main);
+                      Get.toNamed(AppRoutes.emailVerification);
                     },
                     child: const Text('Verifikasi Sekarang'),
                   ),

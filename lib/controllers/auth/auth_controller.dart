@@ -184,11 +184,72 @@ class AuthController extends GetxController {
           errorMessage.value = error;
         },
         (_) {
-          //reset password
+
         },
       );
     } finally {
       isLoading.value = false;
     }
+  }
+
+  Future<bool> sendEmailVerification() async {
+    try {
+      isLoading.value = true;
+      errorMessage.value = '';
+
+      final result = await _authService.sendEmailVerification();
+      return result.fold(
+        (error) {
+          errorMessage.value = error;
+          return false;
+        },
+        (_) => true,
+      );
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<bool> checkEmailVerified() async {
+    final result = await _authService.checkEmailVerified();
+    return result.fold(
+      (error) => false,
+      (isVerified) {
+        if (isVerified && currentUser.value != null) {
+          currentUser.value = currentUser.value!.copyWith(emailVerified: true);
+        }
+        return isVerified;
+      },
+    );
+  }
+
+  Future<void> refreshUserData() async {
+    final user = _authService.currentUser;
+    if (user != null) {
+      final result = await _authService.getUserData(user.uid);
+      result.fold(
+        (error) {},
+        (appUser) {
+          currentUser.value = appUser;
+        },
+      );
+    }
+  }
+
+  Future<bool> updateUserFields(Map<String, dynamic> fields) async {
+    final user = currentUser.value;
+    if (user == null) return false;
+
+    final result = await _authService.updateUserFields(user.uid, fields);
+    return result.fold(
+      (error) {
+        errorMessage.value = error;
+        return false;
+      },
+      (_) {
+        refreshUserData();
+        return true;
+      },
+    );
   }
 }

@@ -31,6 +31,9 @@ import 'package:second_story/screens/report/report_detail_screen.dart';
 import 'package:second_story/screens/report/report_issue_screen.dart';
 import 'package:second_story/screens/admin/admin_reports_screen.dart';
 import 'package:second_story/screens/admin/admin_report_detail_screen.dart';
+import 'package:second_story/screens/auth/email_verification_screen.dart';
+import 'package:second_story/screens/profile/edit_profile_screen.dart';
+import 'package:second_story/screens/seller/seller_edit_profile_screen.dart';
 
 class AppRoutes {
   static const String splash = "/";
@@ -80,6 +83,10 @@ class AppRoutes {
   static const String adminReports = "/admin/reports";
   static const String adminReportDetail = "/admin/report-detail";
 
+  static const String emailVerification = "/email-verification";
+  static const String editProfile = "/profile/edit";
+  static const String sellerEditProfile = "/seller/edit-profile";
+
   static final routes = [
     GetPage(name: AppRoutes.splash, page: () => const SplashScreen()),
     GetPage(name: AppRoutes.onboarding, page: () => const OnboardingScreen()),
@@ -113,5 +120,8 @@ class AppRoutes {
     GetPage(name: AppRoutes.reportIssue, page: () => const ReportIssueScreen()),
     GetPage(name: AppRoutes.adminReports, page: () => const AdminReportsScreen()),
     GetPage(name: AppRoutes.adminReportDetail, page: () => const AdminReportDetailScreen()),
+    GetPage(name: AppRoutes.emailVerification, page: () => const EmailVerificationScreen()),
+    GetPage(name: AppRoutes.editProfile, page: () => const EditProfileScreen()),
+    GetPage(name: AppRoutes.sellerEditProfile, page: () => const SellerEditProfileScreen()),
   ];
 }

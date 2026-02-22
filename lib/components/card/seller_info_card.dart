@@ -51,17 +51,19 @@ class SellerInfoCard extends StatelessWidget {
                       verificationLevel: seller.sellerVerificationLevel,
                       label: seller.verificationLabel,
                     ),
-                    const SizedBox(width: AppSpacing.s),
-                    const Icon(
-                      Icons.star,
-                      size: 14,
-                      color: AppColors.colorStar,
-                    ),
-                    const SizedBox(width: 2),
-                    Text(
-                      seller.trustScore.toStringAsFixed(1),
-                      style: TextStyles.dark12Medium,
-                    ),
+                    if (seller.trustScore > 0) ...[
+                      const SizedBox(width: AppSpacing.s),
+                      const Icon(
+                        Icons.star,
+                        size: 14,
+                        color: AppColors.colorStar,
+                      ),
+                      const SizedBox(width: 2),
+                      Text(
+                        seller.trustScore.toStringAsFixed(1),
+                        style: TextStyles.dark12Medium,
+                      ),
+                    ],
                   ],
                 ),
                 if (seller.location != null) ...[

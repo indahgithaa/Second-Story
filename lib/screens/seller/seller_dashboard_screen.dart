@@ -4,7 +4,9 @@ import 'package:get/get.dart';
 import '../../components/badge/seller_badge.dart';
 import '../../components/verification/verification_banner.dart';
 import '../../controllers/seller/seller_dashboard_controller.dart';
+import '../../controllers/auth/auth_controller.dart';
 import '../../screens/main_screen.dart';
+import '../../screens/success/success_screen.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/app_sizes.dart';
 import '../../styles/text_styles.dart';
@@ -40,6 +42,19 @@ class SellerDashboardScreen extends StatelessWidget {
       return const Center(child: Text('Toko tidak ditemukan'));
     }
 
+    if (controller.showTrustedSellerCongrats.value) {
+      controller.showTrustedSellerCongrats.value = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Get.to(() => SuccessScreen(
+              title: 'Selamat, Kamu berhasil menjadi Trusted Seller!',
+              description:
+                  'Kamu berhasil meraih performa yang baik. Dapatkan pesanan lebih banyak dan keuntungan menarik lainnya untuk meningkatkan penjualan Anda!',
+              buttonText: 'Lanjutkan',
+              onButtonPressed: () => Get.back(),
+            ));
+      });
+    }
+
     return SingleChildScrollView(
       child: Column(
         children: [
@@ -58,6 +73,10 @@ class SellerDashboardScreen extends StatelessWidget {
   }
 
   Widget _buildHeader(SellerDashboardController controller, store) {
+    final authController = Get.find<AuthController>();
+    final user = authController.currentUser.value;
+    final effectiveBadgeLevel = user != null ? user.verificationLevel : store.badgeLevelAsInt;
+
     return Container(
       decoration: const BoxDecoration(
         color: AppColors.colorPrimary,
@@ -157,7 +176,7 @@ class SellerDashboardScreen extends StatelessWidget {
                             Row(
                               children: [
                                 SellerBadge(
-                                  verificationLevel: store.badgeLevelAsInt,
+                                  verificationLevel: effectiveBadgeLevel,
                                   fontSize: 10,
                                   iconSize: 12,
                                   padding: const EdgeInsets.symmetric(
@@ -166,10 +185,24 @@ class SellerDashboardScreen extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(width: AppSpacing.s),
+                                if (store.rating > 0) ...[
+                                  const Icon(Icons.star, size: 14, color: AppColors.colorStar),
+                                  const SizedBox(width: 2),
+                                  Text(
+                                    store.rating.toStringAsFixed(1),
+                                    style: TextStyles.dark12Medium,
+                                  ),
+                                ],
                               ],
                             ),
                           ],
                         ),
+                      ),
+
+                      IconButton(
+                        icon: const Icon(Icons.edit, color: AppColors.colorPrimary, size: 20),
+                        onPressed: controller.navigateToEditStoreProfile,
+                        tooltip: 'Ubah Profil',
                       ),
                     ],
                   ),

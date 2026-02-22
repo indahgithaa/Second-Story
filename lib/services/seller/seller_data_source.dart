@@ -109,9 +109,9 @@ class SellerDataSource {
       }
 
       String badgeLevel = 'unverified';
-      int productListingQuota = 3;
+      int productListingQuota = 3; 
       
-      if (emailVerified && phoneVerified) {
+      if (emailVerified) {
         badgeLevel = 'verified';
         productListingQuota = -1;
       }
@@ -383,13 +383,20 @@ class SellerDataSource {
             .where('store_id', isEqualTo: storeId)
             .get();
         
-        print('Existing products count: ${productsQuery.docs.length}');
+        final activeAndPendingCount = productsQuery.docs.where((doc) {
+          final data = doc.data();
+          final approvalStatus = data['approval_status'] as String?;
+          final isArchived = data['is_archived'] as bool? ?? false;
+          return !isArchived && (approvalStatus == 'pending' || approvalStatus == 'approved');
+        }).length;
         
-        if (productsQuery.docs.length >= productListingQuota) {
+        print('Active + pending products count: $activeAndPendingCount');
+        
+        if (activeAndPendingCount >= productListingQuota) {
           print('Quota exceeded');
           return Left(ErrorResponse(
             code: 403,
-            message: 'Anda telah mencapai batas maksimal $productListingQuota produk. Verifikasi email dan no. HP untuk menambahkan lebih banyak produk.',
+            message: 'Anda telah mencapai batas maksimal $productListingQuota produk (aktif + pending). Verifikasi email untuk menjadi Verified Seller dan jual buku tanpa batas.',
           ));
         }
       }

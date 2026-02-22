@@ -102,7 +102,9 @@ class ProfileController extends GetxController {
   }
 
   void navigateToEditProfile() {
-    print('Navigate to edit profile');
+    Get.toNamed(AppRoutes.editProfile)?.then((_) {
+      loadCurrentUser();
+    });
   }
 
   Future<void> checkIfUserHasStore() async {

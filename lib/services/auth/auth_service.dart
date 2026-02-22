@@ -235,4 +235,63 @@ class AuthService {
       return Left('Error: ${e.toString()}');
     }
   }
+
+  Future<Either<String, void>> sendEmailVerification() async {
+    try {
+      final user = _firebaseAuth.currentUser;
+      if (user == null) {
+        return const Left('User not authenticated');
+      }
+      await user.sendEmailVerification();
+      return const Right(null);
+    } on firebase_auth.FirebaseAuthException catch (e) {
+      return Left('Gagal mengirim email verifikasi: ${e.message}');
+    } catch (e) {
+      return Left('Error: ${e.toString()}');
+    }
+  }
+
+  Future<Either<String, bool>> checkEmailVerified() async {
+    try {
+      final user = _firebaseAuth.currentUser;
+      if (user == null) {
+        return const Left('User not authenticated');
+      }
+      await user.reload();
+      final refreshedUser = _firebaseAuth.currentUser;
+      final isVerified = refreshedUser?.emailVerified ?? false;
+      
+      if (isVerified) {
+        await _firestore.collection('users').doc(user.uid).update({
+          'emailVerified': true,
+        });
+
+        final storeQuery = await _firestore
+            .collection('stores')
+            .where('user_id', isEqualTo: user.uid)
+            .limit(1)
+            .get();
+        if (storeQuery.docs.isNotEmpty) {
+          await storeQuery.docs.first.reference.update({
+            'email_verified': true,
+            'badge_level': 'verified',
+            'product_listing_quota': -1,
+          });
+        }
+      }
+      
+      return Right(isVerified);
+    } catch (e) {
+      return Left('Error: ${e.toString()}');
+    }
+  }
+
+  Future<Either<String, void>> updateUserFields(String uid, Map<String, dynamic> fields) async {
+    try {
+      await _firestore.collection('users').doc(uid).update(fields);
+      return const Right(null);
+    } catch (e) {
+      return Left('Error updating user: ${e.toString()}');
+    }
+  }
 }

@@ -47,8 +47,9 @@ class SellerVerificationController extends GetxController {
     
     if (currentUser != null) {
       email.value = currentUser.email;
-      fullName.value = currentUser.username;
+      fullName.value = currentUser.fullName ?? currentUser.username;
       phoneNumber.value = currentUser.phoneNumber ?? '';
+      birthDate.value = currentUser.birthDate ?? '';
       isEmailVerified.value = currentUser.emailVerified;
       isPhoneVerified.value = currentUser.phoneVerified;
       
