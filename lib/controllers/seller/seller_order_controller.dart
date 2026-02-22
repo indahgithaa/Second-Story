@@ -248,8 +248,55 @@ class SellerOrderController extends GetxController {
     }
   }
 
-  void arrangeShipping(String orderId) {
-    Get.toNamed(AppRoutes.sellerArrangeShipping, arguments: orderId);
+  Future<void> arrangeShipping(String orderId) async {
+    try {
+      if (storeId == null) return;
+
+      showTextInputModal(
+        title: 'Input No. Resi Pengiriman',
+        hint: 'Masukkan nomor resi pengiriman...',
+        maxLines: 1,
+        confirmText: 'Kirim',
+        confirmColor: AppColors.colorPrimary,
+        required: true,
+        onConfirm: (trackingNumber) async {
+          isLoading.value = true;
+          final result = await _repository.shipOrder(
+            storeId: storeId!,
+            orderId: orderId,
+            trackingNumber: trackingNumber,
+          );
+
+          result.fold(
+            (error) {
+              Get.snackbar(
+                'Error',
+                error.message,
+                backgroundColor: AppColors.colorRed,
+                colorText: AppColors.colorWhite,
+              );
+            },
+            (_) {
+              Get.snackbar(
+                'Berhasil',
+                'Pesanan berhasil dikirim dengan No. Resi: $trackingNumber',
+                backgroundColor: AppColors.colorGreen,
+                colorText: AppColors.colorWhite,
+              );
+              loadOrders();
+            },
+          );
+          isLoading.value = false;
+        },
+      );
+    } catch (e) {
+      Get.snackbar(
+        'Error',
+        'Gagal mengatur pengiriman: ${e.toString()}',
+        backgroundColor: AppColors.colorRed,
+        colorText: AppColors.colorWhite,
+      );
+    }
   }
 
   void checkDetails(String orderId) {

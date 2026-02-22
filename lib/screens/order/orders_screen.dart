@@ -356,6 +356,32 @@ class OrdersScreen extends StatelessWidget {
             ),
           ),
 
+          if (order.status == OrderStatus.shipped && order.trackingNumber != null && order.trackingNumber!.isNotEmpty)
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
+              padding: const EdgeInsets.all(AppSpacing.m),
+              decoration: BoxDecoration(
+                color: AppColors.colorPurple.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(AppRadius.medium),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.local_shipping_outlined, size: 16, color: AppColors.colorPurple),
+                  const SizedBox(width: AppSpacing.xs),
+                  Text(
+                    'No. Resi: ',
+                    style: TextStyles.dark12SemiBold.copyWith(color: AppColors.colorPurple),
+                  ),
+                  Expanded(
+                    child: Text(
+                      order.trackingNumber!,
+                      style: TextStyles.dark12SemiBold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
           if (order.status == OrderStatus.cancelled && order.cancellationReason != null && order.cancellationReason!.isNotEmpty)
             Container(
               margin: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
@@ -454,7 +480,7 @@ class OrdersScreen extends StatelessWidget {
         buttons.add(
           ElevatedButton(
             onPressed: () {
-              controller.confirmReceived(order.id);
+              _showConfirmReceivedDialog(order.id, controller);
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.colorPrimary,
@@ -488,7 +514,7 @@ class OrdersScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppRadius.medium),
               ),
             ),
-            child: Text('Beri Ulasan', style: TextStyles.primary14Semibold),
+            child: Text('Beri Penilaian', style: TextStyles.primary14Semibold),
           ),
         );
         break;
@@ -533,6 +559,77 @@ class OrdersScreen extends StatelessWidget {
       case OrderStatus.cancelled:
         return AppColors.colorGrey;
     }
+  }
+
+  void _showConfirmReceivedDialog(String orderId, OrderController controller) {
+    Get.dialog(
+      Dialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.large),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.l),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.check_circle_outline,
+                color: AppColors.colorGreen,
+                size: 48,
+              ),
+              const SizedBox(height: AppSpacing.m),
+              Text(
+                'Terima Pesanan?',
+                style: TextStyles.dark18Semibold,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppSpacing.s),
+              Text(
+                'Pastikan pesanan sudah diterima dengan baik',
+                style: TextStyles.grey14Regular,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppSpacing.l),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Get.back(),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.colorGrey,
+                        side: const BorderSide(color: AppColors.colorLightGrey),
+                        padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.medium),
+                        ),
+                      ),
+                      child: Text('Belum', style: TextStyles.grey14Regular),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.m),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Get.back();
+                        controller.confirmReceived(orderId);
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.colorGreen,
+                        padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.medium),
+                        ),
+                      ),
+                      child: Text('Ya, Terima', style: TextStyles.white14SemiBold),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   void _showCancelOrderDialog(String orderId, OrderController controller) {
