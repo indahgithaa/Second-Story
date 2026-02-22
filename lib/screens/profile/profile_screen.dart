@@ -5,7 +5,7 @@ import 'package:second_story/routes/app_routes.dart';
 
 import '../../controllers/profile/profile_controller.dart';
 import '../../controllers/auth/auth_controller.dart';
-import '../../components/verification/verification_status_card.dart';
+import '../../components/verification/verification_banner.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/app_sizes.dart';
 import '../../styles/text_styles.dart';
@@ -344,14 +344,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildVerificationSection() {
     final authUser = authController.currentUser.value;
     if (authUser == null) return const SizedBox.shrink();
-    
-    return VerificationStatusCard(
-      isEmailVerified: authUser.emailVerified,
-      isPhoneVerified: authUser.phoneVerified,
-      onVerifyPressed: () {
-        
-      },
-    );
+
+    if (!authUser.emailVerified) {
+      return VerificationBanner(
+        message: 'Verifikasi Email dan Lengkapi Profil untuk meningkatkan keamanan akun.',
+        onTap: () {
+          Get.toNamed(AppRoutes.emailVerification)?.then((_) {
+            authController.refreshUserData();
+          });
+        },
+      );
+    }
+
+    if (!authUser.isProfileComplete) {
+      return VerificationBanner(
+        message: 'Lengkapi Profil untuk meningkatkan keamanan akun.',
+        onTap: () {
+          Get.toNamed(AppRoutes.editProfile)?.then((_) {
+            authController.refreshUserData();
+          });
+        },
+      );
+    }
+
+    return const SizedBox.shrink();
   }
 
   Widget _buildActivitySection() {
