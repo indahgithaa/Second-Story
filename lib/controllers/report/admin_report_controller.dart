@@ -73,7 +73,6 @@ class AdminReportController extends GetxController {
     final result = await reportRepository.getReportById(reportId);
     result.fold(
       (error) {
-        Get.snackbar('Error', error.message);
       },
       (report) {
         currentReport.value = report;
@@ -88,7 +87,6 @@ class AdminReportController extends GetxController {
 
   Future<void> pickReplyImages() async {
     if (replyAttachments.length >= maxAttachments) {
-      Get.snackbar('Perhatian', 'Maksimal $maxAttachments gambar');
       return;
     }
 
@@ -125,7 +123,6 @@ class AdminReportController extends GetxController {
 
   Future<void> sendReply(String reportId) async {
     if (replyMessage.value.trim().isEmpty && replyAttachments.isEmpty) {
-      Get.snackbar('Perhatian', 'Tulis balasan Anda');
       return;
     }
 
@@ -149,7 +146,6 @@ class AdminReportController extends GetxController {
 
       result.fold(
         (error) {
-          Get.snackbar('Error', error.message);
         },
         (reply) {
           replyMessage.value = '';
@@ -170,12 +166,10 @@ class AdminReportController extends GetxController {
 
     result.fold(
       (error) {
-        Get.snackbar('Error', error.message);
       },
       (success) {
         loadReportDetail(reportId);
         loadAllReports();
-        Get.snackbar('Berhasil', 'Laporan berhasil ditutup');
       },
     );
   }

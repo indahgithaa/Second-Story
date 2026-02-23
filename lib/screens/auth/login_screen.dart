@@ -26,6 +26,22 @@ class _LoginScreenState extends State<LoginScreen> {
   
   String? _emailError;
   String? _passwordError;
+  bool _isFormValid = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _emailController.addListener(_updateFormValidity);
+    _passwordController.addListener(_updateFormValidity);
+  }
+
+  void _updateFormValidity() {
+    final valid = _emailController.text.trim().isNotEmpty &&
+        _passwordController.text.isNotEmpty;
+    if (valid != _isFormValid) {
+      setState(() => _isFormValid = valid);
+    }
+  }
 
   @override
   void dispose() {
@@ -47,15 +63,8 @@ class _LoginScreenState extends State<LoginScreen> {
       );
       
       if (authController.errorMessage.value.isNotEmpty) {
-        final error = authController.errorMessage.value.toLowerCase();
         setState(() {
-          if (error.contains('email') || error.contains('terdaftar')) {
-            _emailError = authController.errorMessage.value;
-          } else if (error.contains('password') || error.contains('salah')) {
-            _passwordError = authController.errorMessage.value;
-          } else {
-            _passwordError = authController.errorMessage.value;
-          }
+          _passwordError = 'Password atau email salah.';
         });
         _formKey.currentState!.validate();
       }
@@ -146,7 +155,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 32),
                     Obx(() => CustomButtonPrimary(
                       text: AppConstants.ACTION_LOGIN,
-                      onPressed: authController.isLoading.value ? null : _handleLogin,
+                      onPressed: (!_isFormValid || authController.isLoading.value)
+                          ? null
+                          : _handleLogin,
                       isLoading: authController.isLoading.value,
                     )),
                     const SizedBox(height: 16),

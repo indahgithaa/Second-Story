@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -6,6 +5,8 @@ import '../../controllers/seller/add_product_controller.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/app_sizes.dart';
 import '../../styles/text_styles.dart';
+import 'widgets/seller_add_product_form_fields.dart';
+import 'widgets/seller_add_product_image_upload.dart';
 
 class SellerAddProductScreen extends StatelessWidget {
   const SellerAddProductScreen({super.key});
@@ -43,40 +44,44 @@ class SellerAddProductScreen extends StatelessWidget {
               Text('Tambahkan buku ke etalase tokomu', style: TextStyles.grey14Regular),
               const SizedBox(height: AppSpacing.l),
 
-              _buildLabel('Foto Buku', required: true),
+              buildAddProductLabel('Foto Buku', required: true),
               const SizedBox(height: 10),
-              Obx(() => _buildImageUpload(controller)),
+              Obx(() => SellerAddProductImageUpload(controller: controller)),
 
               const SizedBox(height: 10),
 
-              _buildLabel('Judul Buku', required: true),
+              buildAddProductLabel('Judul Buku', required: true),
               const SizedBox(height: 10),
               TextField(
                 onChanged: controller.updateTitle,
-                decoration: _inputDecoration('Masukkan Judul Buku', '0/255'),
+                decoration: addProductInputDecoration('Masukkan Judul Buku'),
                 maxLength: 255,
-                buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
+                buildCounter: (_, {required currentLength, required isFocused, maxLength}) {
+                  return Text('$currentLength/$maxLength', style: TextStyles.grey12Regular);
+                },
               ),
 
               const SizedBox(height: 10),
 
-              _buildLabel('Penulis', required: true),
+              buildAddProductLabel('Penulis', required: true),
               const SizedBox(height: 10),
               TextField(
                 onChanged: controller.updateAuthor,
-                decoration: _inputDecoration('Masukkan Nama Penulis'),
+                decoration: addProductInputDecoration('Masukkan Nama Penulis'),
               ),
 
               const SizedBox(height: 10),
 
-              _buildLabel('Deskripsi Buku', required: false),
+              buildAddProductLabel('Deskripsi Buku', required: false),
               const SizedBox(height: 10),
               TextField(
                 onChanged: controller.updateDescription,
-                decoration: _inputDecoration('Masukkan Deskripsi Buku', '0/3000'),
+                decoration: addProductInputDecoration('Masukkan Deskripsi Buku'),
                 maxLines: 4,
                 maxLength: 3000,
-                buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
+                buildCounter: (_, {required currentLength, required isFocused, maxLength}) {
+                  return Text('$currentLength/$maxLength', style: TextStyles.grey12Regular);
+                },
               ),
 
               const SizedBox(height: 10),
@@ -87,9 +92,9 @@ class SellerAddProductScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildLabel('Kategori', required: false),
+                        buildAddProductLabel('Kategori', required: false),
                         const SizedBox(height: 10),
-                        Obx(() => _buildDropdown(
+                        Obx(() => buildAddProductDropdown(
                           controller.selectedBookType.value,
                           controller.bookTypes,
                           'Pilih Kategori',
@@ -103,9 +108,9 @@ class SellerAddProductScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildLabel('Genre', required: false),
+                        buildAddProductLabel('Genre', required: false),
                         const SizedBox(height: 10),
-                        Obx(() => _buildDropdown(
+                        Obx(() => buildAddProductDropdown(
                           controller.selectedGenre.value,
                           controller.genres,
                           'Pilih Genre',
@@ -119,7 +124,7 @@ class SellerAddProductScreen extends StatelessWidget {
 
               const SizedBox(height: 10),
 
-              _buildLabel('Kondisi Buku', required: true),
+              buildAddProductLabel('Kondisi Buku', required: true),
               const SizedBox(height: 10),
               Obx(() {
                 String conditionValue = '';
@@ -131,7 +136,7 @@ class SellerAddProductScreen extends StatelessWidget {
                     conditionValue = '';
                   }
                 }
-                return _buildDropdown(
+                return buildAddProductDropdown(
                   conditionValue,
                   controller.conditions.map((e) => e['label']!).toList(),
                   'Pilih Kondisi',
@@ -144,22 +149,22 @@ class SellerAddProductScreen extends StatelessWidget {
 
               const SizedBox(height: 10),
 
-              _buildLabel('Harga', required: true),
+              buildAddProductLabel('Harga', required: true),
               const SizedBox(height: 10),
               TextField(
                 onChanged: controller.updatePrice,
                 keyboardType: TextInputType.number,
-                decoration: _inputDecoration('Masukkan Harga'),
+                decoration: addProductInputDecoration('Masukkan Harga'),
               ),
 
               const SizedBox(height: 10),
 
-              _buildLabel('Halaman Buku', required: true),
+              buildAddProductLabel('Halaman Buku', required: true),
               const SizedBox(height: 10),
               TextField(
                 onChanged: controller.updatePages,
                 keyboardType: TextInputType.number,
-                decoration: _inputDecoration('Masukkan jumlah halaman').copyWith(
+                decoration: addProductInputDecoration('Masukkan jumlah halaman').copyWith(
                   suffixText: 'hal',
                 ),
               ),
@@ -209,13 +214,6 @@ class SellerAddProductScreen extends StatelessWidget {
                         final success = await controller.submitProduct();
                         if (success) {
                           Get.back(result: true);
-                          Get.snackbar(
-                            'Berhasil',
-                            'Buku berhasil ditambahkan',
-                            snackPosition: SnackPosition.BOTTOM,
-                            backgroundColor: AppColors.colorGreen,
-                            colorText: AppColors.colorWhite,
-                          );
                         }
                       },
                 style: ElevatedButton.styleFrom(
@@ -238,181 +236,6 @@ class SellerAddProductScreen extends StatelessWidget {
               )),
             ),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLabel(String text, {bool required = false}) {
-    return RichText(
-      text: TextSpan(
-        text: text,
-        style: TextStyles.dark14Semibold,
-        children: [
-          if (required)
-            TextSpan(
-              text: ' *',
-              style: TextStyles.dark14Semibold.copyWith(color: AppColors.colorRed),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildImageUpload(AddProductController controller) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Wrap(
-          spacing: AppSpacing.s,
-          runSpacing: AppSpacing.s,
-          children: [
-            ...controller.productImages.asMap().entries.map((entry) {
-              return Stack(
-                children: [
-                  Container(
-                    width: 100,
-                    height: 100,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(AppRadius.medium),
-                      border: Border.all(color: AppColors.colorLightGrey),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(AppRadius.medium),
-                      child: Image.file(
-                        File(entry.value.path),
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    top: 4,
-                    right: 4,
-                    child: InkWell(
-                      onTap: () => controller.removeProductImage(entry.key),
-                      child: Container(
-                        padding: const EdgeInsets.all(2),
-                        decoration: const BoxDecoration(
-                          color: AppColors.colorBlack54,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(Icons.close, color: AppColors.colorWhite, size: 14),
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            }),
-            if (controller.productImages.length < 9)
-              InkWell(
-                onTap: () => _showImageSourceDialog(controller),
-                child: Container(
-                  width: 100,
-                  height: 100,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(AppRadius.medium),
-                    border: Border.all(color: AppColors.colorLightGrey, style: BorderStyle.solid),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.add, color: AppColors.colorPrimary),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text('Tambah Foto', style: TextStyles.primary12Regular, textAlign: TextAlign.center),
-                    ],
-                  ),
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.s),
-        Text('Minimal 4 foto (depan, belakang, samping buku)', style: TextStyles.grey12Regular),
-      ],
-    );
-  }
-
-  Widget _buildDropdown(String value, List<String> items, String hint, Function(String) onChanged) {
-    return DropdownButtonFormField<String>(
-      value: value.isEmpty ? null : value,
-      style: TextStyles.dark14Regular,
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: TextStyles.lightGrey14Regular,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.m,
-          vertical: AppSpacing.s,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.medium),
-          borderSide: const BorderSide(color: AppColors.colorLightGrey),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.medium),
-          borderSide: const BorderSide(color: AppColors.colorLightGrey),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.medium),
-          borderSide: const BorderSide(color: AppColors.colorPrimary),
-        ),
-      ),
-      items: items.map((item) => DropdownMenuItem(
-        value: item,
-        child: Text(item, style: TextStyles.dark14Regular),
-      )).toList(),
-      onChanged: (v) => v != null ? onChanged(v) : null,
-    );
-  }
-
-  InputDecoration _inputDecoration(String hint, [String? suffix]) {
-    return InputDecoration(
-      hintText: hint,
-      hintStyle: TextStyles.lightGrey14Regular,
-      suffixText: suffix,
-      suffixStyle: TextStyles.grey12Regular,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.m,
-        vertical: AppSpacing.s,
-      ),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        borderSide: const BorderSide(color: AppColors.colorLightGrey),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        borderSide: const BorderSide(color: AppColors.colorLightGrey),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        borderSide: const BorderSide(color: AppColors.colorPrimary),
-      ),
-    );
-  }
-
-  void _showImageSourceDialog(AddProductController controller) {
-    Get.dialog(
-      AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.large)),
-        title: Text('Pilih Sumber Gambar', style: TextStyles.dark16SemiBold),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.photo_library, color: AppColors.colorPrimary),
-              title: Text('Galeri', style: TextStyles.dark14Regular),
-              onTap: () {
-                Get.back();
-                controller.addProductImage();
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.camera_alt, color: AppColors.colorPrimary),
-              title: Text('Kamera', style: TextStyles.dark14Regular),
-              onTap: () {
-                Get.back();
-                controller.takeProductPhoto();
-              },
-            ),
-          ],
         ),
       ),
     );

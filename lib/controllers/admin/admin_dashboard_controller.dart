@@ -21,7 +21,6 @@ class AdminDashboardController extends GetxController {
       final dashboardStats = await _adminService.getDashboardStats();
       stats.value = dashboardStats;
     } catch (e) {
-      Get.snackbar('Error', 'Failed to load stats: $e');
     } finally {
       isLoadingStats.value = false;
     }

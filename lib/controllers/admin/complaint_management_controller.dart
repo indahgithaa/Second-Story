@@ -52,7 +52,6 @@ class ComplaintManagementController extends GetxController {
           ElevatedButton(
             onPressed: () async {
               if (resolutionController.text.trim().isEmpty) {
-                Get.snackbar('Error', 'Please provide resolution notes');
                 return;
               }
               Navigator.pop(context);
@@ -72,7 +71,6 @@ class ComplaintManagementController extends GetxController {
       await _adminService.resolveComplaint(complaintId, resolution);
       Get.find<AdminDashboardController>().refresh();
     } catch (e) {
-      Get.snackbar('Error', 'Failed to resolve: $e');
     } finally {
       isLoading.value = false;
     }

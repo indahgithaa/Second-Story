@@ -9,7 +9,8 @@ import '../../routes/app_routes.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/app_sizes.dart';
 import '../../styles/text_styles.dart';
-import '../../utils/image_util.dart';
+import 'widgets/home_carousel.dart';
+import 'widgets/home_genre_tabs.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -110,7 +111,7 @@ class _HomeScreenState extends State<HomeScreen> {
         SliverToBoxAdapter(
           child: Container(
             padding: const EdgeInsets.all(AppSpacing.m),
-            child: _buildCarousel(),
+            child: HomeCarousel(homeController: homeController),
           ),
         ),
 
@@ -140,7 +141,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     horizontal: AppSpacing.m,
                     vertical: AppSpacing.s,
                   ),
-                  child: _buildGenreTabs(),
+                  child: HomeGenreTabs(homeController: homeController),
                 ),
                 homeController.isLoadingBooks.value
                     ? const Center(
@@ -199,132 +200,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildCarousel() {
-    if (homeController.isLoadingCarousels.value) {
-      return Container(
-        height: 160,
-        decoration: BoxDecoration(
-          color: AppColors.colorLightGrey,
-          borderRadius: BorderRadius.circular(AppRadius.large),
-        ),
-        child: const Center(
-          child: CircularProgressIndicator(
-            color: AppColors.colorPrimary,
-          ),
-        ),
-      );
-    }
-
-    if (homeController.carouselList.isEmpty) {
-      return const SizedBox.shrink();
-    }
-
-    return Column(
-      children: [
-        SizedBox(
-          height: 160,
-          child: PageView.builder(
-            controller: homeController.pageController,
-            onPageChanged: homeController.onCarouselPageChanged,
-            itemCount: homeController.carouselList.length,
-            itemBuilder: (context, index) {
-              final carousel = homeController.carouselList[index];
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(AppRadius.large),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      ImageUtil.buildNetworkImage(
-                        carousel.imageUrl,
-                        fit: BoxFit.cover,
-                        errorWidget: Container(
-                          color: AppColors.colorPrimary.withOpacity(0.3),
-                          child: const Center(
-                            child: Icon(
-                              Icons.image,
-                              size: 48,
-                              color: AppColors.colorGrey,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-        const SizedBox(height: AppSpacing.s),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(
-            homeController.carouselList.length,
-            (index) => Container(
-              width: index == homeController.currentCarouselPage.value ? 24 : 8,
-              height: 8,
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              decoration: BoxDecoration(
-                color: index == homeController.currentCarouselPage.value
-                    ? AppColors.colorPrimary
-                    : AppColors.colorLightGrey,
-                borderRadius: BorderRadius.circular(4),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildGenreTabs() {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: homeController.genreList.map((genre) {
-          final isSelected = homeController.selectedGenre.value == genre;
-          return Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.s),
-            child: InkWell(
-              onTap: () => homeController.onGenreSelected(genre),
-              borderRadius: BorderRadius.circular(AppRadius.large),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.m,
-                  vertical: AppSpacing.s,
-                ),
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? AppColors.colorPrimary
-                      : AppColors.colorWhite,
-                  border: Border.all(
-                    color: isSelected
-                        ? AppColors.colorPrimary
-                        : AppColors.colorLightGrey,
-                    width: 1.5,
-                  ),
-                  borderRadius: BorderRadius.circular(AppRadius.large),
-                ),
-                child: Text(
-                  genre,
-                  style: TextStyles.dark16Regular.copyWith(
-                    fontSize: FontSize.s14,
-                    color: isSelected
-                        ? AppColors.colorWhite
-                        : AppColors.colorDark,
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                  ),
-                ),
-              ),
-            ),
-          );
-        }).toList(),
-      ),
     );
   }
 

@@ -144,15 +144,12 @@ class SellerProductController extends GetxController {
 
           result.fold(
             (error) {
-              Get.snackbar('Error', error.message, snackPosition: SnackPosition.BOTTOM);
             },
             (_) {
-              Get.snackbar('Berhasil', 'Buku berhasil diarsipkan', snackPosition: SnackPosition.BOTTOM);
               loadProducts();
             },
           );
         } catch (e) {
-          Get.snackbar('Error', 'Gagal mengarsipkan buku', snackPosition: SnackPosition.BOTTOM);
         }
       },
     );
@@ -176,15 +173,12 @@ class SellerProductController extends GetxController {
 
           result.fold(
             (error) {
-              Get.snackbar('Error', error.message, snackPosition: SnackPosition.BOTTOM);
             },
             (_) {
-              Get.snackbar('Berhasil', 'Buku berhasil dihapus', snackPosition: SnackPosition.BOTTOM);
               loadProducts();
             },
           );
         } catch (e) {
-          Get.snackbar('Error', 'Gagal menghapus buku', snackPosition: SnackPosition.BOTTOM);
         }
       },
     );
@@ -298,15 +292,12 @@ class SellerProductController extends GetxController {
 
           result.fold(
             (error) {
-              Get.snackbar('Error', error.message, snackPosition: SnackPosition.BOTTOM);
             },
             (_) {
-              Get.snackbar('Berhasil', 'Buku berhasil diaktifkan', snackPosition: SnackPosition.BOTTOM);
               loadProducts();
             },
           );
         } catch (e) {
-          Get.snackbar('Error', 'Gagal mengaktifkan buku', snackPosition: SnackPosition.BOTTOM);
         }
       },
     );
@@ -314,11 +305,6 @@ class SellerProductController extends GetxController {
 
   Future<void> addProduct() async {
     if (storeId == null) {
-      Get.snackbar(
-        'Error',
-        'Store ID tidak ditemukan',
-        snackPosition: SnackPosition.BOTTOM,
-      );
       return;
     }
 
@@ -327,11 +313,6 @@ class SellerProductController extends GetxController {
       
       await storeResult.fold(
         (error) {
-          Get.snackbar(
-            'Error',
-            'Gagal memuat informasi toko: ${error.message}',
-            snackPosition: SnackPosition.BOTTOM,
-          );
         },
         (store) async {
           final productListingQuota = store.productListingQuota;
@@ -379,11 +360,6 @@ class SellerProductController extends GetxController {
         },
       );
     } catch (e) {
-      Get.snackbar(
-        'Error',
-        'Terjadi kesalahan: ${e.toString()}',
-        snackPosition: SnackPosition.BOTTOM,
-      );
     }
   }
 }

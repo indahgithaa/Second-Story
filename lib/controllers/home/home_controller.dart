@@ -64,6 +64,11 @@ class HomeController extends GetxController {
       },
       (success) {
         print('HomeController: Loaded ${success.length} books');
+        success.sort((a, b) {
+          final aLevel = a.sellerInfo?.sellerVerificationLevel ?? 0;
+          final bLevel = b.sellerInfo?.sellerVerificationLevel ?? 0;
+          return bLevel.compareTo(aLevel);
+        });
         bookList.assignAll(success);
         isLoadingBooks.value = false;
       },

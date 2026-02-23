@@ -199,6 +199,11 @@ class SearchController extends GetxController {
       }).toList();
     }
 
+    results.sort((a, b) {
+      final aLevel = a.sellerInfo?.sellerVerificationLevel ?? 0;
+      final bLevel = b.sellerInfo?.sellerVerificationLevel ?? 0;
+      return bLevel.compareTo(aLevel);
+    });
     searchResults.assignAll(results);
   }
 

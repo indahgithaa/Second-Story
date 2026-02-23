@@ -83,7 +83,6 @@ class BookApprovalController extends GetxController {
           ElevatedButton(
             onPressed: () async {
               if (reasonController.text.trim().isEmpty) {
-                Get.snackbar('Error', 'Please provide a reason');
                 return;
               }
               Navigator.pop(context);
@@ -103,7 +102,6 @@ class BookApprovalController extends GetxController {
       await _adminService.approveBook(bookId);
       Get.find<AdminDashboardController>().refresh();
     } catch (e) {
-      Get.snackbar('Error', 'Failed to approve: $e');
     } finally {
       isLoading.value = false;
     }
@@ -115,7 +113,6 @@ class BookApprovalController extends GetxController {
       await _adminService.rejectBook(bookId, reason);
       Get.find<AdminDashboardController>().refresh();
     } catch (e) {
-      Get.snackbar('Error', 'Failed to reject: $e');
     } finally {
       isLoading.value = false;
     }

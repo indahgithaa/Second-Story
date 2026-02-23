@@ -17,7 +17,6 @@ class EditProductController extends GetxController {
   RxString author = ''.obs;
   RxString description = ''.obs;
   RxString priceText = ''.obs;
-  RxString weight = ''.obs;
   RxString pagesText = ''.obs;
   RxString selectedBookType = ''.obs;
   RxString selectedGenre = ''.obs;
@@ -70,14 +69,6 @@ class EditProductController extends GetxController {
   double get priceValue {
     try {
       return double.parse(priceText.value.replaceAll(',', ''));
-    } catch (e) {
-      return 0;
-    }
-  }
-
-  double get weightValue {
-    try {
-      return double.parse(weight.value.replaceAll(',', ''));
     } catch (e) {
       return 0;
     }
@@ -136,7 +127,6 @@ class EditProductController extends GetxController {
     author.value = product.author;
     description.value = product.description ?? '';
     priceText.value = product.price.toStringAsFixed(0);
-    weight.value = product.weight?.toStringAsFixed(0) ?? '';
     pagesText.value = product.book.pages?.toString() ?? '';
     selectedBookType.value = product.bookType ?? '';
     selectedGenre.value = product.genre ?? '';
@@ -158,7 +148,6 @@ class EditProductController extends GetxController {
   void updateAuthor(String value) => author.value = value;
   void updateDescription(String value) => description.value = value;
   void updatePrice(String value) => priceText.value = value;
-  void updateWeight(String value) => weight.value = value;
   void updatePages(String value) => pagesText.value = value;
   void selectBookType(String value) => selectedBookType.value = value;
   void selectGenre(String value) => selectedGenre.value = value;
@@ -286,7 +275,6 @@ class EditProductController extends GetxController {
         'author': author.value,
         'description': description.value,
         'price': priceValue,
-        'weight': weightValue,
         'pages': pagesValue > 0 ? pagesValue : null,
         'condition_level': selectedCondition.value,
         'images': allImageUrls,

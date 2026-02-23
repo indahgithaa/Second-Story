@@ -55,7 +55,6 @@ class ReportController extends GetxController {
 
   Future<void> pickImages() async {
     if (attachments.length >= maxAttachments) {
-      Get.snackbar('Perhatian', 'Maksimal $maxAttachments gambar');
       return;
     }
 
@@ -80,7 +79,6 @@ class ReportController extends GetxController {
 
   Future<void> pickReplyImages() async {
     if (replyAttachments.length >= maxAttachments) {
-      Get.snackbar('Perhatian', 'Maksimal $maxAttachments gambar');
       return;
     }
 
@@ -117,12 +115,10 @@ class ReportController extends GetxController {
 
   Future<void> submitBookReport() async {
     if (description.value.trim().isEmpty) {
-      Get.snackbar('Perhatian', 'Jelaskan laporan Anda');
       return;
     }
 
     if (bookInfo == null) {
-      Get.snackbar('Error', 'Informasi buku tidak ditemukan');
       return;
     }
 
@@ -146,7 +142,6 @@ class ReportController extends GetxController {
 
       result.fold(
         (error) {
-          Get.snackbar('Error', error.message);
         },
         (report) {
           Get.offNamed(AppRoutes.reportSuccess);
@@ -159,19 +154,15 @@ class ReportController extends GetxController {
 
   Future<void> submitComplaint() async {
     if (selectedCategory.value.isEmpty) {
-      Get.snackbar('Perhatian', 'Pilih kategori masalah');
       return;
     }
     if (selectedTopic.value.isEmpty) {
-      Get.snackbar('Perhatian', 'Pilih topik masalah');
       return;
     }
     if (title.value.trim().isEmpty) {
-      Get.snackbar('Perhatian', 'Masukkan judul laporan');
       return;
     }
     if (description.value.trim().isEmpty) {
-      Get.snackbar('Perhatian', 'Jelaskan laporan Anda');
       return;
     }
 
@@ -197,7 +188,6 @@ class ReportController extends GetxController {
 
       result.fold(
         (error) {
-          Get.snackbar('Error', error.message);
         },
         (report) {
           Get.offNamed(AppRoutes.reportSuccess);
@@ -250,7 +240,6 @@ class ReportController extends GetxController {
     final result = await reportRepository.getReportById(reportId);
     result.fold(
       (error) {
-        Get.snackbar('Error', error.message);
       },
       (report) {
         currentReport.value = report;
@@ -265,7 +254,6 @@ class ReportController extends GetxController {
 
   Future<void> sendReply(String reportId) async {
     if (replyMessage.value.trim().isEmpty && replyAttachments.isEmpty) {
-      Get.snackbar('Perhatian', 'Tulis balasan Anda');
       return;
     }
 
@@ -289,7 +277,6 @@ class ReportController extends GetxController {
 
       result.fold(
         (error) {
-          Get.snackbar('Error', error.message);
         },
         (reply) {
           replyMessage.value = '';
@@ -306,12 +293,10 @@ class ReportController extends GetxController {
     final result = await reportRepository.deleteReport(reportId);
     result.fold(
       (error) {
-        Get.snackbar('Error', error.message);
       },
       (success) {
         Get.back();
         loadMyReports();
-        Get.snackbar('Berhasil', 'Laporan berhasil dibatalkan');
       },
     );
   }

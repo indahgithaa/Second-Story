@@ -110,8 +110,8 @@ class SellerRepository {
     );
     
     result.fold(
-      (error) => print('[SellerRepository] ❌ Data source returned error: ${error.message}'),
-      (product) => print('[SellerRepository] ✅ Data source returned success: ${product.id}'),
+      (error) => print('Data source returned error: ${error.message}'),
+      (product) => print('Data source returned success: ${product.id}'),
     );
     
     return result;

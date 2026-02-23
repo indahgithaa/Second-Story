@@ -230,35 +230,15 @@ class CheckoutController extends GetxController {
   Future<void> createOrder() async {
     print('=== Creating Order ===');
     if (checkoutItem.value == null) {
-      Get.snackbar(
-        'Error',
-        'Data pesanan tidak ditemukan',
-        snackPosition: SnackPosition.BOTTOM,
-      );
       return;
     }
     if (shippingAddress.value == null) {
-      Get.snackbar(
-        'Alamat Pengiriman Belum Dipilih',
-        'Silakan pilih alamat pengiriman terlebih dahulu',
-        snackPosition: SnackPosition.BOTTOM,
-      );
       return;
     }
     if (selectedShipping.value == null) {
-      Get.snackbar(
-        'Metode Pengiriman Belum Dipilih',
-        'Silakan pilih metode pengiriman terlebih dahulu',
-        snackPosition: SnackPosition.BOTTOM,
-      );
       return;
     }
     if (selectedPaymentMethod.value == null) {
-      Get.snackbar(
-        'Metode Pembayaran Belum Dipilih',
-        'Silakan pilih metode pembayaran terlebih dahulu',
-        snackPosition: SnackPosition.BOTTOM,
-      );
       return;
     }
 
@@ -312,12 +292,6 @@ class CheckoutController extends GetxController {
       result.fold(
         (error) {
           print('Error creating order: ${error.message}');
-          Get.snackbar(
-            'Gagal Membuat Pesanan',
-            error.message,
-            snackPosition: SnackPosition.BOTTOM,
-            duration: const Duration(seconds: 3),
-          );
         },
         (orderId) {
           print('Order created successfully: $orderId with order number: $orderNumber');
@@ -336,12 +310,6 @@ class CheckoutController extends GetxController {
       print('Exception in createOrder: $e');
       print('Stack trace: $stackTrace');
       isCreatingOrder.value = false;
-      Get.snackbar(
-        'Error',
-        'Terjadi kesalahan: $e',
-        snackPosition: SnackPosition.BOTTOM,
-        duration: const Duration(seconds: 3),
-      );
     }
   }
 

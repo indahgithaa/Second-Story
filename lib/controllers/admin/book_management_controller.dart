@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:second_story/services/book/model/book_model.dart';
 import '../../di/application_module.dart';
 import '../../services/admin/admin_repository.dart';
-import '../../screens/admin/admin_books_screen.dart';
+import '../../screens/admin/widgets/admin_books_filter_tabs.dart';
 
 class BookManagementController extends GetxController {
   final AdminRepository _adminRepository = locator<AdminRepository>();
@@ -116,31 +116,12 @@ class BookManagementController extends GetxController {
       
       result.fold(
         (error) {
-          Get.snackbar(
-            'Error',
-            error,
-            snackPosition: SnackPosition.BOTTOM,
-            backgroundColor: Colors.red,
-            colorText: Colors.white,
-          );
         },
         (_) {
-          Get.snackbar(
-            'Berhasil',
-            'Buku berhasil disetujui',
-            snackPosition: SnackPosition.BOTTOM,
-            backgroundColor: Colors.green,
-            colorText: Colors.white,
-          );
           loadBooks();
         },
       );
     } catch (e) {
-      Get.snackbar(
-        'Error',
-        'Gagal menyetujui buku: ${e.toString()}',
-        snackPosition: SnackPosition.BOTTOM,
-      );
     }
   }
 
@@ -150,31 +131,12 @@ class BookManagementController extends GetxController {
       
       result.fold(
         (error) {
-          Get.snackbar(
-            'Error',
-            error,
-            snackPosition: SnackPosition.BOTTOM,
-            backgroundColor: Colors.red,
-            colorText: Colors.white,
-          );
         },
         (_) {
-          Get.snackbar(
-            'Berhasil',
-            'Buku ditolak',
-            snackPosition: SnackPosition.BOTTOM,
-            backgroundColor: Colors.orange,
-            colorText: Colors.white,
-          );
           loadBooks();
         },
       );
     } catch (e) {
-      Get.snackbar(
-        'Error',
-        'Gagal menolak buku: ${e.toString()}',
-        snackPosition: SnackPosition.BOTTOM,
-      );
     }
   }
 
@@ -184,31 +146,12 @@ class BookManagementController extends GetxController {
       
       result.fold(
         (error) {
-          Get.snackbar(
-            'Error',
-            error,
-            snackPosition: SnackPosition.BOTTOM,
-            backgroundColor: Colors.red,
-            colorText: Colors.white,
-          );
         },
         (_) {
-          Get.snackbar(
-            'Berhasil',
-            'Persetujuan buku dibatalkan',
-            snackPosition: SnackPosition.BOTTOM,
-            backgroundColor: Colors.blue,
-            colorText: Colors.white,
-          );
           loadBooks();
         },
       );
     } catch (e) {
-      Get.snackbar(
-        'Error',
-        'Gagal membatalkan persetujuan: ${e.toString()}',
-        snackPosition: SnackPosition.BOTTOM,
-      );
     }
   }
 
@@ -218,31 +161,12 @@ class BookManagementController extends GetxController {
       
       result.fold(
         (error) {
-          Get.snackbar(
-            'Error',
-            error,
-            snackPosition: SnackPosition.BOTTOM,
-            backgroundColor: Colors.red,
-            colorText: Colors.white,
-          );
         },
         (_) {
-          Get.snackbar(
-            'Berhasil',
-            'Penolakan buku dibatalkan',
-            snackPosition: SnackPosition.BOTTOM,
-            backgroundColor: Colors.blue,
-            colorText: Colors.white,
-          );
           loadBooks();
         },
       );
     } catch (e) {
-      Get.snackbar(
-        'Error',
-        'Gagal membatalkan penolakan: ${e.toString()}',
-        snackPosition: SnackPosition.BOTTOM,
-      );
     }
   }
 }

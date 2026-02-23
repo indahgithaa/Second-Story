@@ -85,11 +85,7 @@ class AdminService extends GetxService {
         'isPhoneVerified': true,
       });
 
-      Get.snackbar('Success', 'Seller verification approved',
-          snackPosition: SnackPosition.BOTTOM);
     } catch (e) {
-      Get.snackbar('Error', 'Failed to approve: $e',
-          snackPosition: SnackPosition.BOTTOM);
       rethrow;
     }
   }
@@ -107,11 +103,7 @@ class AdminService extends GetxService {
         'reviewedBy': currentUid,
       });
 
-      Get.snackbar('Success', 'Seller verification rejected',
-          snackPosition: SnackPosition.BOTTOM);
     } catch (e) {
-      Get.snackbar('Error', 'Failed to reject: $e',
-          snackPosition: SnackPosition.BOTTOM);
       rethrow;
     }
   }
@@ -151,11 +143,7 @@ class AdminService extends GetxService {
         'approvedBy': currentUid,
       });
 
-      Get.snackbar('Success', 'Book approved',
-          snackPosition: SnackPosition.BOTTOM);
     } catch (e) {
-      Get.snackbar('Error', 'Failed to approve: $e',
-          snackPosition: SnackPosition.BOTTOM);
       rethrow;
     }
   }
@@ -169,11 +157,7 @@ class AdminService extends GetxService {
         'approvedBy': currentUid,
       });
 
-      Get.snackbar('Success', 'Book rejected',
-          snackPosition: SnackPosition.BOTTOM);
     } catch (e) {
-      Get.snackbar('Error', 'Failed to reject: $e',
-          snackPosition: SnackPosition.BOTTOM);
       rethrow;
     }
   }
@@ -214,11 +198,7 @@ class AdminService extends GetxService {
         'resolvedBy': currentUid,
       });
 
-      Get.snackbar('Success', 'Complaint resolved',
-          snackPosition: SnackPosition.BOTTOM);
     } catch (e) {
-      Get.snackbar('Error', 'Failed to resolve: $e',
-          snackPosition: SnackPosition.BOTTOM);
       rethrow;
     }
   }

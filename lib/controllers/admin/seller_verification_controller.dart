@@ -26,7 +26,6 @@ class SellerVerificationController extends GetxController {
         break;
       }
     } catch (e) {
-      Get.snackbar('Error', 'Failed to load verifications: $e');
     } finally {
       isLoading.value = false;
     }
@@ -75,16 +74,8 @@ class SellerVerificationController extends GetxController {
     isLoading.value = true;
     try {
       await _adminService.approveSellerVerification(verificationId);
-      Get.snackbar(
-        'Success',
-        'Seller berhasil diverifikasi',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.green,
-        colorText: Colors.white,
-      );
       await loadVerifications();
     } catch (e) {
-      Get.snackbar('Error', 'Failed to approve: $e');
     } finally {
       isLoading.value = false;
     }
@@ -94,16 +85,8 @@ class SellerVerificationController extends GetxController {
     isLoading.value = true;
     try {
       await _adminService.rejectSellerVerification(verificationId, reason);
-      Get.snackbar(
-        'Success',
-        'Verifikasi ditolak',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.orange,
-        colorText: Colors.white,
-      );
       await loadVerifications();
     } catch (e) {
-      Get.snackbar('Error', 'Failed to reject: $e');
     } finally {
       isLoading.value = false;
     }

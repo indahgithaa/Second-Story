@@ -239,7 +239,6 @@ class _ComplaintCard extends StatelessWidget {
                 );
                 Get.back();
               } else {
-                Get.snackbar('Error', 'Please provide a response');
               }
             },
             style: ElevatedButton.styleFrom(backgroundColor: Colors.green),

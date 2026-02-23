@@ -12,6 +12,8 @@ import '../../controllers/auth/auth_controller.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/app_sizes.dart';
 import '../../styles/text_styles.dart';
+import 'widgets/seller_edit_profile_avatar.dart';
+import 'widgets/seller_edit_profile_form_helpers.dart';
 
 class SellerEditProfileScreen extends StatefulWidget {
   const SellerEditProfileScreen({super.key});
@@ -70,8 +72,6 @@ class _SellerEditProfileScreenState extends State<SellerEditProfileScreen> {
       final result = await _sellerRepository.getStore(storeId);
       result.fold(
         (error) {
-          Get.snackbar('Error', error.message,
-              snackPosition: SnackPosition.BOTTOM);
         },
         (store) {
           setState(() {
@@ -115,8 +115,6 @@ class _SellerEditProfileScreenState extends State<SellerEditProfileScreen> {
         final result = await storageService.uploadProductImage(xFile);
         result.fold(
           (error) {
-            Get.snackbar('Error', 'Gagal upload foto: ${error.message}',
-                snackPosition: SnackPosition.BOTTOM);
           },
           (url) {
             imageUrl = url;
@@ -144,10 +142,6 @@ class _SellerEditProfileScreenState extends State<SellerEditProfileScreen> {
       final storeId = _store!.id!;
       await firestore.collection('stores').doc(storeId).update(updates);
 
-      Get.snackbar('Berhasil', 'Profil toko berhasil diperbarui',
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: AppColors.colorGreen.withOpacity(0.9),
-          colorText: AppColors.colorWhite);
       Get.back(result: true);
     } finally {
       setState(() => _isLoading = false);
@@ -187,76 +181,20 @@ class _SellerEditProfileScreenState extends State<SellerEditProfileScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Center(
-                        child: Stack(
-                          children: [
-                            Container(
-                              width: 100,
-                              height: 100,
-                              decoration: BoxDecoration(
-                                color: AppColors.colorLightGrey,
-                                shape: BoxShape.circle,
-                              ),
-                              child: _selectedImage != null
-                                  ? ClipOval(
-                                      child: Image.file(_selectedImage!,
-                                          fit: BoxFit.cover,
-                                          width: 100,
-                                          height: 100),
-                                    )
-                                  : (_storeImageUrl != null
-                                      ? ClipOval(
-                                          child: Image.network(
-                                              _storeImageUrl!,
-                                              fit: BoxFit.cover,
-                                              width: 100,
-                                              height: 100),
-                                        )
-                                      : const Icon(Icons.store,
-                                          size: 50,
-                                          color: AppColors.colorGrey)),
-                            ),
-                            Positioned(
-                              bottom: 0,
-                              right: 0,
-                              child: GestureDetector(
-                                onTap: _pickImage,
-                                child: Container(
-                                  width: 32,
-                                  height: 32,
-                                  decoration: BoxDecoration(
-                                    color: AppColors.colorPrimary,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                        color: AppColors.colorWhite,
-                                        width: 2),
-                                  ),
-                                  child: const Icon(Icons.camera_alt,
-                                      size: 16,
-                                      color: AppColors.colorWhite),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      const SizedBox(height: AppSpacing.s),
-                      Center(
-                        child: Text(
-                          'Foto profil tidak mempengaruhi verifikasi',
-                          style: TextStyles.grey12Regular,
-                        ),
+                      SellerEditProfileAvatar(
+                        selectedImage: _selectedImage,
+                        storeImageUrl: _storeImageUrl,
+                        onPickImage: _pickImage,
                       ),
 
                       const SizedBox(height: AppSpacing.xl),
 
-                      _buildLabel('Nama Toko', required: true),
+                      buildEditProfileLabel('Nama Toko', required: true),
                       const SizedBox(height: AppSpacing.s),
                       TextFormField(
                         controller: _storeNameController,
                         decoration:
-                            _inputDecoration('Masukkan nama toko'),
+                            editProfileInputDecoration('Masukkan nama toko'),
                         validator: (v) => v == null || v.isEmpty
                             ? 'Nama toko tidak boleh kosong'
                             : null,
@@ -264,14 +202,14 @@ class _SellerEditProfileScreenState extends State<SellerEditProfileScreen> {
 
                       const SizedBox(height: AppSpacing.m),
 
-                      _buildLabel('Email'),
+                      buildEditProfileLabel('Email'),
                       const SizedBox(height: AppSpacing.s),
                       TextFormField(
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
                         enabled: canEditEmail,
                         decoration:
-                            _inputDecoration('Email toko').copyWith(
+                            editProfileInputDecoration('Email toko').copyWith(
                           fillColor: canEditEmail
                               ? AppColors.colorWhite
                               : AppColors.colorBackground,
@@ -292,13 +230,13 @@ class _SellerEditProfileScreenState extends State<SellerEditProfileScreen> {
 
                       const SizedBox(height: AppSpacing.m),
 
-                      _buildLabel('No. HP', required: true),
+                      buildEditProfileLabel('No. HP', required: true),
                       const SizedBox(height: AppSpacing.s),
                       TextFormField(
                         controller: _phoneController,
                         keyboardType: TextInputType.phone,
                         decoration:
-                            _inputDecoration('Masukkan no. HP'),
+                            editProfileInputDecoration('Masukkan no. HP'),
                         validator: (v) => v == null || v.isEmpty
                             ? 'No. HP tidak boleh kosong'
                             : null,
@@ -306,90 +244,23 @@ class _SellerEditProfileScreenState extends State<SellerEditProfileScreen> {
 
                       const SizedBox(height: AppSpacing.m),
 
-                      _buildLabel('Deskripsi Toko'),
+                      buildEditProfileLabel('Deskripsi Toko'),
                       const SizedBox(height: AppSpacing.s),
                       TextFormField(
                         controller: _descriptionController,
                         maxLines: 4,
-                        decoration: _inputDecoration(
+                        decoration: editProfileInputDecoration(
                             'Deskripsi toko (opsional)'),
                       ),
 
-                      const SizedBox(height: AppSpacing.xl),
-
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          onPressed: _isLoading ? null : _saveProfile,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.colorPrimary,
-                            padding: const EdgeInsets.symmetric(
-                                vertical: AppSpacing.m),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                  AppRadius.medium),
-                            ),
-                          ),
-                          child: _isLoading
-                              ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    valueColor:
-                                        AlwaysStoppedAnimation<Color>(
-                                            AppColors.colorWhite),
-                                  ),
-                                )
-                              : Text('Simpan',
-                                  style: TextStyles.white14SemiBold),
-                        ),
-                      ),
                     ],
                   ),
                 ),
               ),
-      ),
-    );
-  }
-
-  Widget _buildLabel(String text, {bool required = false}) {
-    return RichText(
-      text: TextSpan(
-        text: text,
-        style: TextStyles.dark14Semibold,
-        children: [
-          if (required)
-            TextSpan(
-              text: ' *',
-              style: TextStyles.dark14Semibold.copyWith(
-                color: AppColors.colorRed,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  InputDecoration _inputDecoration(String hint) {
-    return InputDecoration(
-      hintText: hint,
-      hintStyle: TextStyles.lightGrey14Regular,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        borderSide: const BorderSide(color: AppColors.colorLightGrey),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        borderSide: const BorderSide(color: AppColors.colorLightGrey),
-      ),
-      disabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        borderSide: const BorderSide(color: AppColors.colorLightGrey),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        borderSide: const BorderSide(color: AppColors.colorPrimary),
+        bottomNavigationBar: SellerEditProfileBottomBar(
+          isLoading: _isLoading,
+          onSave: _saveProfile,
+        ),
       ),
     );
   }

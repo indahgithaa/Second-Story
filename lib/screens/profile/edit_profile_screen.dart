@@ -8,6 +8,9 @@ import '../../services/storage/supabase_storage_service.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/app_sizes.dart';
 import '../../styles/text_styles.dart';
+import '../../components/button/custom_primary_button.dart';
+import 'widgets/edit_profile_avatar.dart';
+import 'widgets/edit_profile_input_decoration.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -102,8 +105,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         final result = await storageService.uploadProductImage(xFile);
         result.fold(
           (error) {
-            Get.snackbar('Error', 'Gagal upload foto: ${error.message}',
-                snackPosition: SnackPosition.BOTTOM);
           },
           (url) {
             imageUrl = url;
@@ -128,10 +129,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       if (fields.isNotEmpty) {
         final success = await authController.updateUserFields(fields);
         if (success) {
-          Get.snackbar('Berhasil', 'Profil berhasil diperbarui',
-              snackPosition: SnackPosition.BOTTOM,
-              backgroundColor: AppColors.colorGreen.withOpacity(0.9),
-              colorText: AppColors.colorWhite);
           Get.back(result: true);
         }
       }
@@ -170,54 +167,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Center(
-                  child: Stack(
-                    children: [
-                      Container(
-                        width: 100,
-                        height: 100,
-                        decoration: BoxDecoration(
-                          color: AppColors.colorLightGrey,
-                          shape: BoxShape.circle,
-                        ),
-                        child: _selectedImage != null
-                            ? ClipOval(
-                                child: Image.file(_selectedImage!,
-                                    fit: BoxFit.cover,
-                                    width: 100,
-                                    height: 100),
-                              )
-                            : (_profileImageUrl != null
-                                ? ClipOval(
-                                    child: Image.network(_profileImageUrl!,
-                                        fit: BoxFit.cover,
-                                        width: 100,
-                                        height: 100),
-                                  )
-                                : const Icon(Icons.person,
-                                    size: 50, color: AppColors.colorGrey)),
-                      ),
-                      Positioned(
-                        bottom: 0,
-                        right: 0,
-                        child: GestureDetector(
-                          onTap: _pickImage,
-                          child: Container(
-                            width: 32,
-                            height: 32,
-                            decoration: BoxDecoration(
-                              color: AppColors.colorPrimary,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                  color: AppColors.colorWhite, width: 2),
-                            ),
-                            child: const Icon(Icons.camera_alt,
-                                size: 16, color: AppColors.colorWhite),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                EditProfileAvatar(
+                  selectedImage: _selectedImage,
+                  profileImageUrl: _profileImageUrl,
+                  onPickImage: _pickImage,
                 ),
 
                 const SizedBox(height: AppSpacing.xl),
@@ -226,7 +179,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 const SizedBox(height: AppSpacing.s),
                 TextFormField(
                   controller: _fullNameController,
-                  decoration: _inputDecoration('Masukkan nama lengkap'),
+                  decoration: editProfileInputDecoration('Masukkan nama lengkap'),
                   validator: (v) =>
                       v == null || v.isEmpty ? 'Nama tidak boleh kosong' : null,
                 ),
@@ -238,7 +191,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 TextFormField(
                   initialValue: user?.email ?? '',
                   enabled: false,
-                  decoration: _inputDecoration('Email').copyWith(
+                  decoration: editProfileInputDecoration('Email').copyWith(
                     fillColor: AppColors.colorBackground,
                     filled: true,
                     suffixIcon: user?.emailVerified == true
@@ -256,7 +209,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 TextFormField(
                   controller: _phoneController,
                   keyboardType: TextInputType.phone,
-                  decoration: _inputDecoration('Masukkan no. HP'),
+                  decoration: editProfileInputDecoration('Masukkan no. HP'),
                 ),
 
                 const SizedBox(height: AppSpacing.m),
@@ -266,7 +219,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 InkWell(
                   onTap: _selectBirthDate,
                   child: InputDecorator(
-                    decoration: _inputDecoration('Pilih tanggal lahir').copyWith(
+                    decoration: editProfileInputDecoration('Pilih tanggal lahir').copyWith(
                       suffixIcon: const Icon(Icons.calendar_today,
                           color: AppColors.colorGrey, size: 20),
                     ),
@@ -281,35 +234,30 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ),
                 ),
 
-                const SizedBox(height: AppSpacing.xl),
-
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: _isLoading ? null : _saveProfile,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.colorPrimary,
-                      padding:
-                          const EdgeInsets.symmetric(vertical: AppSpacing.m),
-                      shape: RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.circular(AppRadius.medium),
-                      ),
-                    ),
-                    child: _isLoading
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                  AppColors.colorWhite),
-                            ),
-                          )
-                        : Text('Simpan', style: TextStyles.white14SemiBold),
-                  ),
-                ),
               ],
+            ),
+          ),
+        ),
+        bottomNavigationBar: Container(
+          decoration: BoxDecoration(
+            color: AppColors.colorWhite,
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.colorBlack.withOpacity(0.1),
+                blurRadius: 8,
+                offset: const Offset(0, -2),
+              ),
+            ],
+          ),
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.m),
+              child: CustomButtonPrimary(
+                text: 'Simpan',
+                isLoading: _isLoading,
+                onPressed: _isLoading ? null : _saveProfile,
+              ),
             ),
           ),
         ),
@@ -319,28 +267,5 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   Widget _buildLabel(String text) {
     return Text(text, style: TextStyles.dark14Semibold);
-  }
-
-  InputDecoration _inputDecoration(String hint) {
-    return InputDecoration(
-      hintText: hint,
-      hintStyle: TextStyles.lightGrey14Regular,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        borderSide: const BorderSide(color: AppColors.colorLightGrey),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        borderSide: const BorderSide(color: AppColors.colorLightGrey),
-      ),
-      disabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        borderSide: const BorderSide(color: AppColors.colorLightGrey),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        borderSide: const BorderSide(color: AppColors.colorPrimary),
-      ),
-    );
   }
 }

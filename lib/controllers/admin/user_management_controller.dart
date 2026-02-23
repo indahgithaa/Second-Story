@@ -165,14 +165,8 @@ class UserManagementController extends GetxController {
 
     result.fold(
       (error) {
-        Get.snackbar('Error', error, snackPosition: SnackPosition.BOTTOM);
       },
       (response) {
-        Get.snackbar(
-          'Success',
-          'User promoted to admin',
-          snackPosition: SnackPosition.BOTTOM,
-        );
         loadUsers();
       },
     );
@@ -189,14 +183,8 @@ class UserManagementController extends GetxController {
 
     result.fold(
       (error) {
-        Get.snackbar('Error', error, snackPosition: SnackPosition.BOTTOM);
       },
       (response) {
-        Get.snackbar(
-          'Success',
-          'Admin demoted successfully',
-          snackPosition: SnackPosition.BOTTOM,
-        );
         loadUsers();
       },
     );

@@ -10,6 +10,8 @@ import 'admin_books_screen.dart';
 import 'seller_verification_screen.dart';
 import 'admin_reports_screen.dart';
 import 'user_management_screen.dart';
+import 'widgets/admin_dashboard_quick_action_item.dart';
+import 'widgets/admin_dashboard_stat_card.dart';
 
 class AdminDashboardOverviewScreen extends StatelessWidget {
   const AdminDashboardOverviewScreen({super.key});
@@ -91,7 +93,7 @@ class AdminDashboardOverviewScreen extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: _StatCard(
+                  child: AdminDashboardStatCard(
                     title: 'Buku Pending',
                     count: controller.pendingBooks,
                     icon: Icons.book_outlined,
@@ -101,7 +103,7 @@ class AdminDashboardOverviewScreen extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.s),
                 Expanded(
-                  child: _StatCard(
+                  child: AdminDashboardStatCard(
                     title: 'Seller Terverifikasi',
                     count: controller.pendingVerifications,
                     icon: Icons.verified_user_outlined,
@@ -115,7 +117,7 @@ class AdminDashboardOverviewScreen extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: _StatCard(
+                  child: AdminDashboardStatCard(
                     title: 'Komplain Aktif',
                     count: controller.openComplaints,
                     icon: Icons.report_problem_outlined,
@@ -125,7 +127,7 @@ class AdminDashboardOverviewScreen extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.s),
                 Expanded(
-                  child: _StatCard(
+                  child: AdminDashboardStatCard(
                     title: 'Total Pengguna',
                     count: controller.totalUsers,
                     icon: Icons.people_outlined,
@@ -167,21 +169,21 @@ class AdminDashboardOverviewScreen extends StatelessWidget {
             ),
             child: Column(
               children: [
-                _QuickActionItem(
+                AdminDashboardQuickActionItem(
                   icon: Icons.library_books_outlined,
                   title: 'Kelola Buku',
                   subtitle: 'Review dan approval buku',
                   onTap: () => Get.to(() => const AdminBooksScreen()),
                 ),
                 const Divider(height: 24),
-                _QuickActionItem(
+                AdminDashboardQuickActionItem(
                   icon: Icons.store_outlined,
                   title: 'Kelola Seller',
                   subtitle: 'Verifikasi seller baru',
                   onTap: () => Get.to(() => const SellerVerificationScreen()),
                 ),
                 const Divider(height: 24),
-                _QuickActionItem(
+                AdminDashboardQuickActionItem(
                   icon: Icons.people_alt_outlined,
                   title: 'Kelola Laporan dan Komplain',
                   subtitle: 'Manajemen komplain pengguna',
@@ -191,150 +193,6 @@ class AdminDashboardOverviewScreen extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _StatCard extends StatelessWidget {
-  final String title;
-  final int count;
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _StatCard({
-    required this.title,
-    required this.count,
-    required this.icon,
-    required this.color,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final timeString = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
-    
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.large),
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.m),
-        decoration: BoxDecoration(
-          color: AppColors.colorWhite,
-          borderRadius: BorderRadius.circular(AppRadius.large),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.colorBlack.withOpacity(0.06),
-              blurRadius: 10,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: color.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(AppRadius.medium),
-                  ),
-                  child: Icon(
-                    icon,
-                    color: color,
-                    size: 24,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.s),
-            Text(
-              count.toString(),
-              style: TextStyles.dark24Bold.copyWith(fontSize: 28),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              title,
-              style: TextStyles.dark14Semibold.copyWith(fontSize: 13),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Terakhir update $timeString',
-              style: TextStyles.grey12Regular.copyWith(fontSize: 10),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _QuickActionItem extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  const _QuickActionItem({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.medium),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.colorPrimary.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(AppRadius.medium),
-              ),
-              child: Icon(
-                icon,
-                color: AppColors.colorPrimary,
-                size: 24,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.s),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyles.dark14Semibold,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: TextStyles.grey12Regular,
-                  ),
-                ],
-              ),
-            ),
-            const Icon(
-              Icons.arrow_forward_ios,
-              color: AppColors.colorGrey,
-              size: 16,
-            ),
-          ],
-        ),
       ),
     );
   }

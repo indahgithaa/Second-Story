@@ -89,13 +89,6 @@ class ConfirmationDialog extends StatelessWidget {
             if (showTextField) {
               final text = textController.text.trim();
               if (text.isEmpty) {
-                Get.snackbar(
-                  'Perhatian',
-                  'Field ini harus diisi',
-                  snackPosition: SnackPosition.BOTTOM,
-                  backgroundColor: AppColors.colorRed,
-                  colorText: AppColors.colorWhite,
-                );
                 return;
               }
               if (onConfirm != null) {

@@ -214,7 +214,6 @@ class _BookCard extends StatelessWidget {
                 controller.rejectBook(book.id, reasonController.text.trim());
                 Get.back();
               } else {
-                Get.snackbar('Error', 'Please provide a reason');
               }
             },
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),

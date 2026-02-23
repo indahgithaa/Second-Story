@@ -2,15 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'dart:async';
-import 'package:second_story/routes/app_routes.dart';
 import '../../components/input/custom_text_field.dart';
 import '../../components/input/custom_password_field.dart';
-import '../../components/button/custom_primary_button.dart';
-import '../../components/button/custom_social_auth_button.dart';
 import '../../resources/constants/app_constants.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/text_styles.dart';
 import '../../controllers/auth/auth_controller.dart';
+import 'widgets/signup_terms_and_footer.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -29,11 +27,29 @@ class _SignupScreenState extends State<SignupScreen> {
   bool _agreedToTerms = false;
   bool _isCheckingUsername = false;
   bool _isUsernameAvailable = false;
+  bool _isFormValid = false;
   Timer? _debounceTimer;
   
   String? _usernameError;
   String? _emailError;
   String? _passwordError;
+
+  @override
+  void initState() {
+    super.initState();
+    _usernameController.addListener(_updateFormValidity);
+    _emailController.addListener(_updateFormValidity);
+    _passwordController.addListener(_updateFormValidity);
+  }
+
+  void _updateFormValidity() {
+    final valid = _usernameController.text.trim().isNotEmpty &&
+        _emailController.text.trim().isNotEmpty &&
+        _passwordController.text.isNotEmpty;
+    if (valid != _isFormValid) {
+      setState(() => _isFormValid = valid);
+    }
+  }
 
   @override
   void dispose() {
@@ -47,7 +63,23 @@ class _SignupScreenState extends State<SignupScreen> {
   void _checkUsernameAvailability(String username) {
     if (_debounceTimer?.isActive ?? false) _debounceTimer!.cancel();
     
+    if (username.contains(' ')) {
+      setState(() {
+        _isCheckingUsername = false;
+        _isUsernameAvailable = false;
+      });
+      return;
+    }
+
     if (username.length < 3) {
+      setState(() {
+        _isCheckingUsername = false;
+        _isUsernameAvailable = false;
+      });
+      return;
+    }
+
+    if (!RegExp(r'^[a-zA-Z][a-zA-Z0-9_]*$').hasMatch(username)) {
       setState(() {
         _isCheckingUsername = false;
         _isUsernameAvailable = false;
@@ -88,7 +120,7 @@ class _SignupScreenState extends State<SignupScreen> {
           if (error.contains('username')) {
             _usernameError = authController.errorMessage.value;
           } else if (error.contains('email')) {
-            _emailError = authController.errorMessage.value;
+            _emailError = 'Email sudah terdaftar';
           } else if (error.contains('password') || error.contains('lemah')) {
             _passwordError = authController.errorMessage.value;
           } else {
@@ -164,10 +196,19 @@ class _SignupScreenState extends State<SignupScreen> {
                         if (value == null || value.isEmpty) {
                           return 'Username tidak boleh kosong';
                         }
+                        if (value.contains(' ')) {
+                          return 'Username tidak boleh mengandung spasi';
+                        }
                         if (value.length < 3) {
                           return 'Username minimal 3 karakter';
                         }
-                        if (!RegExp(r'^[a-zA-Z0-9_]+$').hasMatch(value)) {
+                        if (value.length > 20) {
+                          return 'Username maksimal 20 karakter';
+                        }
+                        if (!RegExp(r'^[a-zA-Z]').hasMatch(value)) {
+                          return 'Username harus diawali huruf';
+                        }
+                        if (!RegExp(r'^[a-zA-Z][a-zA-Z0-9_]*$').hasMatch(value)) {
                           return 'Username hanya boleh huruf, angka, dan underscore';
                         }
                         if (!_isUsernameAvailable) {
@@ -215,109 +256,16 @@ class _SignupScreenState extends State<SignupScreen> {
                       },
                     ),
                     const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: Checkbox(
-                            value: _agreedToTerms,
-                            onChanged: (value) {
-                              setState(() {
-                                _agreedToTerms = value ?? false;
-                              });
-                            },
-                            activeColor: AppColors.colorPrimary,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Row(
-                            children: [
-                              Text(
-                                'Saya setuju dengan',
-                                style: TextStyles.grey14Regular,
-                              ),
-                              const SizedBox(width: 4),
-                              GestureDetector(
-                                onTap: () {},
-                                child: Text(
-                                  'Syarat dan Ketentuan',
-                                  style: TextStyles.primary14Regular.copyWith(
-                                    decoration: TextDecoration.underline,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+                    SignupTermsAndFooter(
+                      agreedToTerms: _agreedToTerms,
+                      onTermsChanged: (value) {
+                        setState(() {
+                          _agreedToTerms = value ?? false;
+                        });
+                      },
+                      isFormValid: _isFormValid,
+                      onSignup: _handleSignup,
                     ),
-                    const SizedBox(height: 32),
-                    Obx(() => CustomButtonPrimary(
-                      text: AppConstants.ACTION_SIGNUP,
-                      onPressed: authController.isLoading.value ? null : _handleSignup,
-                      isLoading: authController.isLoading.value,
-                    )),
-                    const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Container(
-                            height: 1,
-                            color: AppColors.colorLightGrey,
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: Text(
-                            'Atau',
-                            style: TextStyles.grey16Regular,
-                          ),
-                        ),
-                        Expanded(
-                          child: Container(
-                            height: 1,
-                            color: AppColors.colorLightGrey,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    CustomSecondaryButton(
-                      text: AppConstants.ACTION_GOOGLE_LOGIN,
-                      onPressed: (){},
-                      icon: Image.asset(
-                        'assets/images/google.png',
-                        width: 24,
-                        height: 24,
-                      ),
-                    ),
-                    const SizedBox(height: 32),
-                    Center(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            'Sudah punya akun? ',
-                            style: TextStyles.grey16Regular,
-                          ),
-                          GestureDetector(
-                            onTap: () {
-                              Get.offNamed(AppRoutes.login);
-                            },
-                            child: Text(
-                              'Masuk',
-                              style: TextStyles.primary16Semibold,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 24),
                   ],
                 ),
               ),

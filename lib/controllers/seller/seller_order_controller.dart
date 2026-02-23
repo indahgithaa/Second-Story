@@ -161,20 +161,8 @@ class SellerOrderController extends GetxController {
 
                 result.fold(
                   (error) {
-                    Get.snackbar(
-                      'Error',
-                      error.message,
-                      backgroundColor: AppColors.colorRed,
-                      colorText: AppColors.colorWhite,
-                    );
                   },
                   (_) {
-                    Get.snackbar(
-                      'Berhasil',
-                      'Pesanan berhasil dikonfirmasi',
-                      backgroundColor: AppColors.colorGreen,
-                      colorText: AppColors.colorWhite,
-                    );
                     loadOrders();
                   },
                 );
@@ -189,12 +177,6 @@ class SellerOrderController extends GetxController {
         ),
       );
     } catch (e) {
-      Get.snackbar(
-        'Error',
-        'Gagal mengkonfirmasi pesanan: ${e.toString()}',
-        backgroundColor: AppColors.colorRed,
-        colorText: AppColors.colorWhite,
-      );
     }
   }
 
@@ -218,20 +200,8 @@ class SellerOrderController extends GetxController {
 
           result.fold(
             (error) {
-              Get.snackbar(
-                'Error',
-                error.message,
-                backgroundColor: AppColors.colorRed,
-                colorText: AppColors.colorWhite,
-              );
             },
             (_) {
-              Get.snackbar(
-                'Berhasil',
-                'Pesanan berhasil ditolak',
-                backgroundColor: AppColors.colorGreen,
-                colorText: AppColors.colorWhite,
-              );
               loadOrders();
             },
           );
@@ -239,12 +209,6 @@ class SellerOrderController extends GetxController {
         },
       );
     } catch (e) {
-      Get.snackbar(
-        'Error',
-        'Gagal menolak pesanan: ${e.toString()}',
-        backgroundColor: AppColors.colorRed,
-        colorText: AppColors.colorWhite,
-      );
     }
   }
 
@@ -269,20 +233,8 @@ class SellerOrderController extends GetxController {
 
           result.fold(
             (error) {
-              Get.snackbar(
-                'Error',
-                error.message,
-                backgroundColor: AppColors.colorRed,
-                colorText: AppColors.colorWhite,
-              );
             },
             (_) {
-              Get.snackbar(
-                'Berhasil',
-                'Pesanan berhasil dikirim dengan No. Resi: $trackingNumber',
-                backgroundColor: AppColors.colorGreen,
-                colorText: AppColors.colorWhite,
-              );
               loadOrders();
             },
           );
@@ -290,12 +242,6 @@ class SellerOrderController extends GetxController {
         },
       );
     } catch (e) {
-      Get.snackbar(
-        'Error',
-        'Gagal mengatur pengiriman: ${e.toString()}',
-        backgroundColor: AppColors.colorRed,
-        colorText: AppColors.colorWhite,
-      );
     }
   }
 

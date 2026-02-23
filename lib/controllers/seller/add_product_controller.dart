@@ -15,7 +15,6 @@ class AddProductController extends GetxController {
   RxString priceText = ''.obs;
   RxString stockText = ''.obs;
   RxString category = ''.obs;
-  RxString weight = ''.obs;
   RxString pagesText = ''.obs;
   RxList<XFile> productImages = <XFile>[].obs;
 
@@ -111,14 +110,6 @@ class AddProductController extends GetxController {
     }
   }
 
-  double get weightValue {
-    try {
-      return double.parse(weight.value.replaceAll(',', ''));
-    } catch (e) {
-      return 0;
-    }
-  }
-
   int get pagesValue {
     try {
       return int.parse(pagesText.value.replaceAll(',', ''));
@@ -164,10 +155,6 @@ class AddProductController extends GetxController {
 
   void updateCategory(String value) {
     category.value = value;
-  }
-
-  void updateWeight(String value) {
-    weight.value = value;
   }
 
   void updatePages(String value) {
@@ -323,25 +310,25 @@ class AddProductController extends GetxController {
         stock: 1,
         category: selectedGenre.value.isNotEmpty ? selectedGenre.value : 'Buku',
         imageUrls: imageUrls,
-        weight: weightValue,
+        weight: 0,
         pages: pagesValue > 0 ? pagesValue : null,
         bookType: selectedBookType.value.isNotEmpty ? selectedBookType.value : null,
         conditionLevel: selectedCondition.value.isNotEmpty ? selectedCondition.value : null,
         author: author.value.isNotEmpty ? author.value : null,
       );
 
-      print('[AddProductController] Repository result received');
+      print('Repository result received');
       isLoading.value = false;
 
       return result.fold(
         (failure) {
-          print('[AddProductController] ❌ ADD PRODUCT FAILED');
+          print('ADD PRODUCT FAILED');
           print('  Error: ${failure.message}');
           errorMessage.value = 'Gagal menambahkan buku: ${failure.message}';
           return false;
         },
         (product) {
-          print('[AddProductController] ✅ ADD PRODUCT SUCCESS');
+          print('ADD PRODUCT SUCCESS');
           print('  Product ID: ${product.id}');
           print('  Product Name: ${product.productName}');
           resetForm();
@@ -365,7 +352,6 @@ class AddProductController extends GetxController {
     priceText.value = '';
     stockText.value = '';
     category.value = '';
-    weight.value = '';
     pagesText.value = '';
     selectedBookType.value = '';
     selectedGenre.value = '';

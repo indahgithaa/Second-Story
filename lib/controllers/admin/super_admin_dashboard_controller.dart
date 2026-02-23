@@ -99,19 +99,9 @@ class SuperAdminDashboardController extends GetxController {
     result.fold(
       (error) {
         errorMessage.value = error;
-        Get.snackbar(
-          'Error',
-          error,
-          snackPosition: SnackPosition.BOTTOM,
-        );
       },
       (response) {
         success = true;
-        Get.snackbar(
-          'Success',
-          'User promoted to admin successfully',
-          snackPosition: SnackPosition.BOTTOM,
-        );
         loadAllUsers();
         loadStatistics();
         loadRecentLogs();
@@ -140,19 +130,9 @@ class SuperAdminDashboardController extends GetxController {
     result.fold(
       (error) {
         errorMessage.value = error;
-        Get.snackbar(
-          'Error',
-          error,
-          snackPosition: SnackPosition.BOTTOM,
-        );
       },
       (response) {
         success = true;
-        Get.snackbar(
-          'Success',
-          'Admin demoted successfully',
-          snackPosition: SnackPosition.BOTTOM,
-        );
         loadAllUsers();
         loadStatistics();
         loadRecentLogs();

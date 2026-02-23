@@ -56,21 +56,9 @@ class AdminBookDetailController extends GetxController {
       final bookController = Get.find<BookManagementController>();
       await bookController.approveBook(bookId);
       
-      Get.snackbar(
-        'Berhasil',
-        'Buku berhasil disetujui',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Get.theme.colorScheme.primary,
-        colorText: Get.theme.colorScheme.onPrimary,
-      );
       
       await loadBookDetail(showLoading: false);
     } catch (e) {
-      Get.snackbar(
-        'Error',
-        'Gagal menyetujui buku',
-        snackPosition: SnackPosition.BOTTOM,
-      );
     }
 
     isLoading.value = false;
@@ -87,21 +75,9 @@ class AdminBookDetailController extends GetxController {
       final bookController = Get.find<BookManagementController>();
       await bookController.rejectBook(bookId, reason);
       
-      Get.snackbar(
-        'Berhasil',
-        'Buku telah ditolak',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Get.theme.colorScheme.error,
-        colorText: Get.theme.colorScheme.onError,
-      );
       
       await loadBookDetail(showLoading: false);
     } catch (e) {
-      Get.snackbar(
-        'Error',
-        'Gagal menolak buku',
-        snackPosition: SnackPosition.BOTTOM,
-      );
     }
 
     isLoading.value = false;
@@ -118,21 +94,9 @@ class AdminBookDetailController extends GetxController {
       final bookController = Get.find<BookManagementController>();
       await bookController.cancelApproval(bookId);
       
-      Get.snackbar(
-        'Berhasil',
-        'Persetujuan buku dibatalkan',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Get.theme.colorScheme.primary,
-        colorText: Get.theme.colorScheme.onPrimary,
-      );
       
       await loadBookDetail(showLoading: false);
     } catch (e) {
-      Get.snackbar(
-        'Error',
-        'Gagal membatalkan persetujuan',
-        snackPosition: SnackPosition.BOTTOM,
-      );
     }
 
     isLoading.value = false;
@@ -149,21 +113,9 @@ class AdminBookDetailController extends GetxController {
       final bookController = Get.find<BookManagementController>();
       await bookController.cancelRejection(bookId);
       
-      Get.snackbar(
-        'Berhasil',
-        'Penolakan buku dibatalkan',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Get.theme.colorScheme.primary,
-        colorText: Get.theme.colorScheme.onPrimary,
-      );
       
       await loadBookDetail(showLoading: false);
     } catch (e) {
-      Get.snackbar(
-        'Error',
-        'Gagal membatalkan penolakan',
-        snackPosition: SnackPosition.BOTTOM,
-      );
     }
 
     isLoading.value = false;

@@ -39,7 +39,18 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
   @override
   void initState() {
     super.initState();
-    _sendVerificationEmail();
+    _checkIfAlreadyVerified();
+  }
+
+  Future<void> _checkIfAlreadyVerified() async {
+    final alreadyVerified = await authController.checkEmailVerified();
+    if (alreadyVerified) {
+      setState(() {
+        _isVerified = true;
+      });
+    } else {
+      _sendVerificationEmail();
+    }
   }
 
   @override
@@ -83,13 +94,6 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
         setState(() {
           _isVerified = true;
         });
-        Get.snackbar(
-          'Berhasil',
-          'Email berhasil diverifikasi!',
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: AppColors.colorGreen.withOpacity(0.9),
-          colorText: AppColors.colorWhite,
-        );
         await Future.delayed(const Duration(seconds: 1));
         Get.back(result: true);
       }
@@ -199,30 +203,31 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                   ),
                 ),
               const Spacer(),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed:
-                      _resendCountdown > 0 ? null : _sendVerificationEmail,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.colorPrimary,
-                    disabledBackgroundColor:
-                        AppColors.colorPrimary.withOpacity(0.5),
-                    padding:
-                        const EdgeInsets.symmetric(vertical: AppSpacing.m),
-                    shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(AppRadius.medium),
+              if (!_isVerified)
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed:
+                        _resendCountdown > 0 ? null : _sendVerificationEmail,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.colorPrimary,
+                      disabledBackgroundColor:
+                          AppColors.colorPrimary.withOpacity(0.5),
+                      padding:
+                          const EdgeInsets.symmetric(vertical: AppSpacing.m),
+                      shape: RoundedRectangleBorder(
+                        borderRadius:
+                            BorderRadius.circular(AppRadius.medium),
+                      ),
+                    ),
+                    child: Text(
+                      _resendCountdown > 0
+                          ? 'Kirim Ulang ($_resendCountdown detik)'
+                          : 'Kirim Ulang Email Verifikasi',
+                      style: TextStyles.white14SemiBold,
                     ),
                   ),
-                  child: Text(
-                    _resendCountdown > 0
-                        ? 'Kirim Ulang ($_resendCountdown detik)'
-                        : 'Kirim Ulang Email Verifikasi',
-                    style: TextStyles.white14SemiBold,
-                  ),
                 ),
-              ),
               const SizedBox(height: AppSpacing.m),
             ],
           ),

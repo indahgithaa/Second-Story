@@ -99,13 +99,6 @@ class TextInputModal extends StatelessWidget {
                     onPressed: () {
                       final text = textController.text.trim();
                       if (required && text.isEmpty) {
-                        Get.snackbar(
-                          'Perhatian',
-                          'Field ini harus diisi',
-                          snackPosition: SnackPosition.BOTTOM,
-                          backgroundColor: AppColors.colorRed,
-                          colorText: AppColors.colorWhite,
-                        );
                         return;
                       }
                       onConfirm(text);

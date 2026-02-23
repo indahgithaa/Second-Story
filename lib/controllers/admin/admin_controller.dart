@@ -67,7 +67,6 @@ class AdminController extends GetxController {
     final adminId = authController.currentUser.value?.uid;
 
     if (adminId == null) {
-      Get.snackbar('Error', 'Admin ID not found');
       return;
     }
 
@@ -75,9 +74,8 @@ class AdminController extends GetxController {
 
     final result = await _adminRepository.approveBook(bookId, adminId);
     result.fold(
-      (error) => Get.snackbar('Error', error),
+      (error) => {},
       (_) {
-        Get.snackbar('Success', 'Book approved successfully');
         pendingBooks.removeWhere((book) => book.id == bookId);
         loadDashboardStats();
       },
@@ -91,7 +89,6 @@ class AdminController extends GetxController {
     final adminId = authController.currentUser.value?.uid;
 
     if (adminId == null) {
-      Get.snackbar('Error', 'Admin ID not found');
       return;
     }
 
@@ -99,9 +96,8 @@ class AdminController extends GetxController {
 
     final result = await _adminRepository.rejectBook(bookId, adminId, reason);
     result.fold(
-      (error) => Get.snackbar('Error', error),
+      (error) => {},
       (_) {
-        Get.snackbar('Success', 'Book rejected');
         pendingBooks.removeWhere((book) => book.id == bookId);
         loadDashboardStats();
       },
@@ -133,7 +129,6 @@ class AdminController extends GetxController {
     final adminId = authController.currentUser.value?.uid;
 
     if (adminId == null) {
-      Get.snackbar('Error', 'Admin ID not found');
       return;
     }
 
@@ -147,9 +142,8 @@ class AdminController extends GetxController {
     );
 
     result.fold(
-      (error) => Get.snackbar('Error', error),
+      (error) => {},
       (_) {
-        Get.snackbar('Success', 'Complaint updated');
         loadComplaints(status: complaintFilter.value);
         loadDashboardStats();
       },
@@ -176,7 +170,6 @@ class AdminController extends GetxController {
     final adminId = authController.currentUser.value?.uid;
 
     if (adminId == null) {
-      Get.snackbar('Error', 'Admin ID not found');
       return;
     }
 
@@ -189,9 +182,8 @@ class AdminController extends GetxController {
     );
 
     result.fold(
-      (error) => Get.snackbar('Error', error),
+      (error) => {},
       (_) {
-        Get.snackbar('Success', 'Seller verified as trusted');
         pendingVerifications.removeWhere((v) => v.id == verificationId);
         loadDashboardStats();
       },
@@ -205,7 +197,6 @@ class AdminController extends GetxController {
     final adminId = authController.currentUser.value?.uid;
 
     if (adminId == null) {
-      Get.snackbar('Error', 'Admin ID not found');
       return;
     }
 
@@ -218,9 +209,8 @@ class AdminController extends GetxController {
     );
 
     result.fold(
-      (error) => Get.snackbar('Error', error),
+      (error) => {},
       (_) {
-        Get.snackbar('Success', 'Seller verification rejected');
         pendingVerifications.removeWhere((v) => v.id == verificationId);
         loadDashboardStats();
       },
@@ -247,9 +237,8 @@ class AdminController extends GetxController {
 
     final result = await _adminAuthService.promoteUser(userId, newRole);
     result.fold(
-      (error) => Get.snackbar('Error', error),
+      (error) => {},
       (_) {
-        Get.snackbar('Success', 'User promoted to ${newRole.displayName}');
         loadUsers();
       },
     );
@@ -262,9 +251,8 @@ class AdminController extends GetxController {
 
     final result = await _adminAuthService.demoteUser(userId);
     result.fold(
-      (error) => Get.snackbar('Error', error),
+      (error) => {},
       (_) {
-        Get.snackbar('Success', 'User demoted to buyer');
         loadUsers();
       },
     );

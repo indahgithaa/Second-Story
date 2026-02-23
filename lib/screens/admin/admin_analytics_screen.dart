@@ -4,6 +4,7 @@ import '../../controllers/admin/admin_dashboard_controller.dart';
 import '../../styles/app_colors.dart';
 import '../../styles/app_sizes.dart';
 import '../../styles/text_styles.dart';
+import 'widgets/admin_analytics_row.dart';
 
 class AdminAnalyticsScreen extends StatelessWidget {
   const AdminAnalyticsScreen({super.key});
@@ -88,7 +89,7 @@ class AdminAnalyticsScreen extends StatelessWidget {
             ),
             child: Column(
               children: [
-                _buildAnalyticsRow(
+                const AdminAnalyticsRow(
                   icon: Icons.shopping_cart_outlined,
                   title: 'Total Transaksi',
                   value: '1,234',
@@ -96,7 +97,7 @@ class AdminAnalyticsScreen extends StatelessWidget {
                   color: AppColors.colorGreen,
                 ),
                 const Divider(height: 24),
-                _buildAnalyticsRow(
+                const AdminAnalyticsRow(
                   icon: Icons.attach_money,
                   title: 'Total Revenue',
                   value: 'Rp 45.6M',
@@ -104,7 +105,7 @@ class AdminAnalyticsScreen extends StatelessWidget {
                   color: AppColors.colorBlue,
                 ),
                 const Divider(height: 24),
-                _buildAnalyticsRow(
+                const AdminAnalyticsRow(
                   icon: Icons.trending_up,
                   title: 'Rata-rata Transaksi',
                   value: 'Rp 36.9K',
@@ -145,7 +146,7 @@ class AdminAnalyticsScreen extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-                    _buildAnalyticsRow(
+                    AdminAnalyticsRow(
                       icon: Icons.people_outline,
                       title: 'Total Pengguna',
                       value: controller.totalUsers.toString(),
@@ -153,7 +154,7 @@ class AdminAnalyticsScreen extends StatelessWidget {
                       color: AppColors.colorPrimary,
                     ),
                     const Divider(height: 24),
-                    _buildAnalyticsRow(
+                    AdminAnalyticsRow(
                       icon: Icons.store_outlined,
                       title: 'Total Seller',
                       value: '${controller.pendingVerifications + 120}',
@@ -161,7 +162,7 @@ class AdminAnalyticsScreen extends StatelessWidget {
                       color: AppColors.colorGreen,
                     ),
                     const Divider(height: 24),
-                    _buildAnalyticsRow(
+                    const AdminAnalyticsRow(
                       icon: Icons.verified_outlined,
                       title: 'Total Trusted Seller',
                       value: '85',
@@ -202,7 +203,7 @@ class AdminAnalyticsScreen extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-                    _buildAnalyticsRow(
+                    AdminAnalyticsRow(
                       icon: Icons.book_outlined,
                       title: 'Total Buku',
                       value: '${controller.pendingBooks + 450}',
@@ -210,7 +211,7 @@ class AdminAnalyticsScreen extends StatelessWidget {
                       color: AppColors.colorBlue,
                     ),
                     const Divider(height: 24),
-                    _buildAnalyticsRow(
+                    AdminAnalyticsRow(
                       icon: Icons.pending_outlined,
                       title: 'Pending Approval',
                       value: controller.pendingBooks.toString(),
@@ -218,7 +219,7 @@ class AdminAnalyticsScreen extends StatelessWidget {
                       color: AppColors.colorOrange,
                     ),
                     const Divider(height: 24),
-                    _buildAnalyticsRow(
+                    const AdminAnalyticsRow(
                       icon: Icons.verified_outlined,
                       title: 'Buku Disetujui',
                       value: '450',
@@ -230,72 +231,6 @@ class AdminAnalyticsScreen extends StatelessWidget {
               )),
         ],
       ),
-    );
-  }
-
-  Widget _buildAnalyticsRow({
-    required IconData icon,
-    required String title,
-    required String value,
-    required double percentage,
-    required Color color,
-  }) {
-    final isPositive = percentage >= 0;
-    final percentageColor = isPositive ? AppColors.colorGreen : AppColors.colorRed;
-    
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: color.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(AppRadius.medium),
-          ),
-          child: Icon(
-            icon,
-            color: color,
-            size: 24,
-          ),
-        ),
-        const SizedBox(width: AppSpacing.s),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: TextStyles.dark14Semibold,
-              ),
-            ],
-          ),
-        ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              value,
-              style: TextStyles.dark18Bold,
-            ),
-            const SizedBox(height: 2),
-            Row(
-              children: [
-                Icon(
-                  isPositive ? Icons.arrow_upward : Icons.arrow_downward,
-                  size: 12,
-                  color: percentageColor,
-                ),
-                Text(
-                  '${isPositive ? '+' : ''}${percentage.toStringAsFixed(1)}%',
-                  style: TextStyles.grey12Regular.copyWith(
-                    color: percentageColor,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ],
     );
   }
 }

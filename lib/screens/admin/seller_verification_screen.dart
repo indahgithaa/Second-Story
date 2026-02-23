@@ -229,7 +229,6 @@ class _VerificationCard extends StatelessWidget {
                 );
                 Get.back();
               } else {
-                Get.snackbar('Error', 'Please provide a reason');
               }
             },
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
