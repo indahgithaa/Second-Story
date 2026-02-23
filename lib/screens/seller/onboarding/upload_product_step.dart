@@ -27,7 +27,7 @@ class UploadProductStep extends StatelessWidget {
 
           buildUploadProductLabel('Foto Buku', required: true),
           const SizedBox(height: 10),
-          Obx(() => UploadProductImageUpload(controller: controller)),
+          UploadProductImageUpload(controller: controller),
 
           const SizedBox(height: 10),
 

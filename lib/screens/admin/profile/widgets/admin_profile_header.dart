@@ -51,40 +51,53 @@ class AdminProfileHeader extends StatelessWidget {
               style: TextStyles.white20Bold,
             ),
             const SizedBox(height: 4),
-            Obx(() => Text(
-                  authController.currentUser.value?.email ?? 'admin@secondstory.com',
-                  style: TextStyles.white14Regular.copyWith(
-                    color: AppColors.colorWhite.withOpacity(0.9),
-                  ),
-                )),
+            Obx(() {
+              final user = authController.currentUser.value;
+              return Text(
+                user?.email ?? 'admin@secondstory.com',
+                style: TextStyles.white14Regular.copyWith(
+                  color: AppColors.colorWhite.withOpacity(0.9),
+                ),
+              );
+            }),
             const SizedBox(height: AppSpacing.s),
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.m,
-                vertical: AppSpacing.s,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.colorWhite.withOpacity(0.2),
-                borderRadius: BorderRadius.circular(AppRadius.large),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.verified,
-                    color: AppColors.colorWhite,
-                    size: 16,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    'Super Admin',
-                    style: TextStyles.white14Regular.copyWith(
-                      fontWeight: FontWeight.w600,
+            Obx(() {
+              final user = authController.currentUser.value;
+              if (user == null) return const SizedBox.shrink();
+              String roleLabel = 'Admin';
+              if (user.isSuperAdmin) {
+                roleLabel = 'Super Admin';
+              } else if (user.isAdmin) {
+                roleLabel = 'Admin';
+              }
+              return Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.m,
+                  vertical: AppSpacing.s,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.colorWhite.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(AppRadius.large),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.verified,
+                      color: AppColors.colorWhite,
+                      size: 16,
                     ),
-                  ),
-                ],
-              ),
-            ),
+                    const SizedBox(width: 6),
+                    Text(
+                      roleLabel,
+                      style: TextStyles.white14Regular.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
           ],
         ),
       ),

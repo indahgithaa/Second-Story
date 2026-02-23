@@ -13,7 +13,7 @@ class SellerAddProductImageUpload extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return Obx(() => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Wrap(
@@ -81,7 +81,7 @@ class SellerAddProductImageUpload extends StatelessWidget {
         const SizedBox(height: AppSpacing.s),
         Text('Minimal 4 foto (depan, belakang, samping buku)', style: TextStyles.grey12Regular),
       ],
-    );
+    ));
   }
 
   void _showImageSourceDialog() {

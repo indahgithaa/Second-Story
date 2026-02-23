@@ -23,7 +23,7 @@ class SellerEditProductForm extends StatelessWidget {
       children: [
         _buildLabel('Foto Buku', required: true),
         const SizedBox(height: 10),
-        Obx(() => SellerEditProductImageUpload(controller: controller, enabled: enabled)),
+        SellerEditProductImageUpload(controller: controller, enabled: enabled),
 
         const SizedBox(height: 10),
 

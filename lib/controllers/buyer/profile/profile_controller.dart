@@ -4,6 +4,7 @@ import 'package:second_story/routes/app_routes.dart';
 import 'package:second_story/services/buyer/profile/profile_repository.dart';
 import 'package:second_story/services/buyer/profile/model/user_model.dart';
 import 'package:second_story/services/seller/profile/seller_repository.dart';
+import 'package:second_story/controllers/shared/auth/auth_controller.dart';
 
 class ProfileController extends GetxController {
   final ProfileRepository profileRepository = locator();
@@ -22,11 +23,27 @@ class ProfileController extends GetxController {
 
   @override
   void onInit() {
-    loadProfileData();
     super.onInit();
+    try {
+      final authController = Get.find<AuthController>();
+      if (authController.isAuthenticated.value) {
+        loadProfileData();
+      }
+    } catch (e) {
+      print('AuthController not found, skipping profile data load');
+    }
   }
 
   void loadProfileData() {
+    try {
+      final authController = Get.find<AuthController>();
+      if (!authController.isAuthenticated.value) {
+        return;
+      }
+    } catch (e) {
+      return;
+    }
+    
     loadCurrentUser();
     loadUserBalance();
     loadCounts();
@@ -34,6 +51,15 @@ class ProfileController extends GetxController {
   }
 
   Future<void> loadCurrentUser() async {
+    try {
+      final authController = Get.find<AuthController>();
+      if (!authController.isAuthenticated.value) {
+        return;
+      }
+    } catch (e) {
+      return;
+    }
+    
     isLoadingUser.value = true;
     final result = await profileRepository.getCurrentUser();
     result.fold(
@@ -49,6 +75,15 @@ class ProfileController extends GetxController {
   }
 
   Future<void> loadUserBalance() async {
+    try {
+      final authController = Get.find<AuthController>();
+      if (!authController.isAuthenticated.value) {
+        return;
+      }
+    } catch (e) {
+      return;
+    }
+    
     isLoadingBalance.value = true;
     final result = await profileRepository.getUserBalance();
     result.fold(
@@ -64,6 +99,15 @@ class ProfileController extends GetxController {
   }
 
   Future<void> loadCounts() async {
+    try {
+      final authController = Get.find<AuthController>();
+      if (!authController.isAuthenticated.value) {
+        return;
+      }
+    } catch (e) {
+      return;
+    }
+    
     isLoadingCounts.value = true;
 
     final favoriteResult = await profileRepository.getFavoriteCount();

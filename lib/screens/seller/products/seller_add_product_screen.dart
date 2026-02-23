@@ -21,7 +21,7 @@ class SellerAddProductScreen extends StatelessWidget {
         statusBarIconBrightness: Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: AppColors.colorBackground,
+        backgroundColor: AppColors.colorWhite,
         appBar: AppBar(
           backgroundColor: AppColors.colorWhite,
           surfaceTintColor: AppColors.colorWhite,
@@ -46,7 +46,7 @@ class SellerAddProductScreen extends StatelessWidget {
 
               buildAddProductLabel('Foto Buku', required: true),
               const SizedBox(height: 10),
-              Obx(() => SellerAddProductImageUpload(controller: controller)),
+              SellerAddProductImageUpload(controller: controller),
 
               const SizedBox(height: 10),
 

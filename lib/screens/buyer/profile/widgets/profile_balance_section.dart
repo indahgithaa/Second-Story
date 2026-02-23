@@ -61,14 +61,17 @@ class ProfileBalanceSection extends StatelessWidget {
                             style: TextStyles.dark14Regular,
                           ),
                           const SizedBox(height: 4),
-                          Obx(() => Text(
-                            isAuthenticated
-                                ? 'Rp ${profileController.userBalance.value.toStringAsFixed(0)}'
-                                : 'Masuk untuk melihat saldo',
-                            style: isAuthenticated
-                                ? TextStyles.primary16Medium
-                                : TextStyles.coolGrey12Regular,
-                          )),
+                          Obx(() {
+                            final balance = profileController.userBalance.value;
+                            return Text(
+                              isAuthenticated
+                                  ? 'Rp ${balance.toStringAsFixed(0)}'
+                                  : 'Masuk untuk melihat saldo',
+                              style: isAuthenticated
+                                  ? TextStyles.primary16Medium
+                                  : TextStyles.coolGrey12Regular,
+                            );
+                          }),
                         ],
                       ),
                     ),
