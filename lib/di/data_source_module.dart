@@ -1,13 +1,13 @@
 import 'package:get_it/get_it.dart';
-import '../services/book/book_data_source.dart';
-import '../services/home/home_data_source.dart';
-import '../services/profile/profile_data_source.dart';
-import '../services/checkout/checkout_data_source.dart';
-import '../services/seller/seller_data_source.dart';
-import '../services/order/order_data_source.dart';
-import '../services/seller/order/seller_order_data_source.dart';
-import '../services/seller/product/seller_product_data_source.dart';
-import '../services/report/report_data_source.dart';
+import 'package:second_story/services/shared/book/book_data_source.dart';
+import 'package:second_story/services/buyer/home/home_data_source.dart';
+import 'package:second_story/services/buyer/profile/profile_data_source.dart';
+import 'package:second_story/services/buyer/checkout/checkout_data_source.dart';
+import 'package:second_story/services/seller/profile/seller_data_source.dart';
+import 'package:second_story/services/buyer/order/order_data_source.dart';
+import 'package:second_story/services/seller/orders/seller_order_data_source.dart';
+import 'package:second_story/services/seller/products/seller_product_data_source.dart';
+import 'package:second_story/services/buyer/report/report_data_source.dart';
 
 void initDataSourcesModule(GetIt locator) {
   locator.registerLazySingleton<BookDataSource>(() => BookDataSource());

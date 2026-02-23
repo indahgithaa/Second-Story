@@ -1,4 +1,4 @@
-import '../services/checkout/model/voucher_model.dart';
+import 'package:second_story/services/buyer/checkout/model/voucher_model.dart';
 
 class PaymentCalculationUtil {
 

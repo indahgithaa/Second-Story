@@ -7,8 +7,8 @@ import 'package:second_story/firebase_options.dart';
 import 'package:second_story/config/supabase_config.dart';
 import 'package:second_story/routes/app_routes.dart';
 import 'package:second_story/styles/app_colors.dart';
-import 'package:second_story/controllers/auth/auth_controller.dart';
-import 'package:second_story/services/admin/admin_service.dart';
+import 'package:second_story/controllers/shared/auth/auth_controller.dart';
+import 'package:second_story/services/admin/dashboard/admin_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

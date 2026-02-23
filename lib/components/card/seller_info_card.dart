@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import '../../components/badge/seller_badge.dart';
-import '../../services/book/model/book_model.dart';
-import '../../styles/app_colors.dart';
-import '../../styles/app_sizes.dart';
-import '../../styles/text_styles.dart';
+import 'package:second_story/components/badge/seller_badge.dart';
+import 'package:second_story/services/shared/book/model/book_model.dart';
+import 'package:second_story/styles/app_colors.dart';
+import 'package:second_story/styles/app_sizes.dart';
+import 'package:second_story/styles/text_styles.dart';
 
 class SellerInfoCard extends StatelessWidget {
   final SellerInfo seller;

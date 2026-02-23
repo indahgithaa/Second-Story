@@ -3,10 +3,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../services/book/book_repository.dart';
-import '../services/auth/auth_service.dart';
-import '../services/admin/admin_repository.dart';
-import '../services/admin/admin_auth_service.dart';
+import 'package:second_story/services/shared/book/book_repository.dart';
+import 'package:second_story/services/shared/auth/auth_service.dart';
+import 'package:second_story/services/admin/dashboard/admin_repository.dart';
+import 'package:second_story/services/admin/dashboard/admin_auth_service.dart';
 import 'data_source_module.dart';
 import 'repository_module.dart';
 

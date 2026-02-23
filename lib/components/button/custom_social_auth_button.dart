@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../styles/app_colors.dart';
-import '../../styles/text_styles.dart';
+import 'package:second_story/styles/app_colors.dart';
+import 'package:second_story/styles/text_styles.dart';
 
 class CustomSecondaryButton extends StatelessWidget {
   final String text;

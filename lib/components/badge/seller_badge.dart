@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../styles/app_colors.dart';
+import 'package:second_story/styles/app_colors.dart';
 
 class SellerBadge extends StatelessWidget {
   final int verificationLevel;
