@@ -1,7 +1,7 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:second_story/services/admin/dashboard/supabase_admin_service.dart';
-import 'package:second_story/models/profile_model.dart';
+import 'package:second_story/services/admin/dashboard/model/profile_model.dart';
 
 class UserManagementController extends GetxController {
   final SupabaseAdminService _adminService = SupabaseAdminService();

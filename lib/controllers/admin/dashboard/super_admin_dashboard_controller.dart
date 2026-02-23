@@ -1,8 +1,8 @@
 import 'package:get/get.dart';
 import 'package:second_story/services/admin/dashboard/supabase_admin_service.dart';
-import 'package:second_story/models/profile_model.dart';
-import 'package:second_story/models/admin_log_model.dart';
-import 'package:second_story/models/admin_statistics_model.dart';
+import 'package:second_story/services/admin/dashboard/model/profile_model.dart';
+import 'package:second_story/services/admin/dashboard/model/admin_log_model.dart';
+import 'package:second_story/services/admin/dashboard/model/admin_statistics_model.dart';
 
 class SuperAdminDashboardController extends GetxController {
   final SupabaseAdminService _adminService = SupabaseAdminService();

@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
 import 'package:second_story/services/admin/dashboard/admin_service.dart';
-import 'package:second_story/services/admin/sellers/models/seller_verification_model.dart';
+import 'package:second_story/services/shared/seller_verification/models/seller_verification_model.dart';
 import 'package:second_story/screens/admin/sellers/admin_sellers_screen.dart';
 
 class SellerVerificationController extends GetxController {
@@ -21,29 +21,13 @@ class SellerVerificationController extends GetxController {
     try {
       final stream = _adminService.getVerifications();
       await for (final verificationsList in stream.take(1)) {
-        verifications.value = verificationsList.map((v) => _convertToRequest(v)).toList();
+        verifications.value = verificationsList;
         break;
       }
     } catch (e) {
     } finally {
       isLoading.value = false;
     }
-  }
-
-  SellerVerificationRequest _convertToRequest(dynamic verification) {
-    return SellerVerificationRequest(
-      id: verification.id ?? '',
-      userId: verification.userId ?? '',
-      userName: verification.businessName ?? '',
-      userEmail: verification.email ?? '',
-      fullName: verification.businessName ?? '',
-      phoneNumber: verification.phoneNumber ?? '',
-      address: verification.address ?? '',
-      shippingServices: [],
-      status: VerificationStatus.fromString(verification.status ?? 'pending'),
-      createdAt: verification.createdAt ?? DateTime.now(),
-      updatedAt: verification.updatedAt ?? DateTime.now(),
-    );
   }
 
   void setTab(VerificationTab tab) {

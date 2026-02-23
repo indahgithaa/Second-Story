@@ -45,12 +45,12 @@ class SellerVerificationRequest {
   SellerVerificationRequest({
     required this.id,
     required this.userId,
-    required this.userName,
-    required this.userEmail,
+    this.userName = '',
+    this.userEmail = '',
     required this.fullName,
     required this.phoneNumber,
-    required this.address,
-    required this.shippingServices,
+    this.address = '',
+    this.shippingServices = const [],
     required this.status,
     required this.createdAt,
     required this.updatedAt,
@@ -61,23 +61,57 @@ class SellerVerificationRequest {
 
   factory SellerVerificationRequest.fromJson(Map<String, dynamic> json) {
     return SellerVerificationRequest(
-      id: json['id'] as String,
-      userId: json['user_id'] as String,
-      userName: json['user_name'] as String,
-      userEmail: json['user_email'] as String,
-      fullName: json['full_name'] as String,
-      phoneNumber: json['phone_number'] as String,
-      address: json['address'] as String,
-      shippingServices: List<String>.from(json['shipping_services'] as List),
-      status: VerificationStatus.fromString(json['status'] as String),
-      createdAt: DateTime.parse(json['created_at'] as String),
-      updatedAt: DateTime.parse(json['updated_at'] as String),
+      id: json['id'] as String? ?? '',
+      userId: json['user_id'] as String? ?? '',
+      userName: json['user_name'] as String? ?? '',
+      userEmail: json['user_email'] as String? ?? '',
+      fullName: json['full_name'] as String? ?? '',
+      phoneNumber: json['phone_number'] as String? ?? '',
+      address: json['address'] as String? ?? '',
+      shippingServices: json['shipping_services'] != null
+          ? List<String>.from(json['shipping_services'] as List)
+          : [],
+      status: VerificationStatus.fromString(json['status'] as String? ?? 'pending'),
+      createdAt: _parseDateTime(json['created_at']),
+      updatedAt: _parseDateTime(json['updated_at']),
       reviewedByAdminId: json['reviewed_by_admin_id'] as String?,
       rejectionReason: json['rejection_reason'] as String?,
       reviewedAt: json['reviewed_at'] != null
-          ? DateTime.parse(json['reviewed_at'] as String)
+          ? _parseDateTime(json['reviewed_at'])
           : null,
     );
+  }
+
+  /// Factory for Firestore documents using camelCase keys.
+  factory SellerVerificationRequest.fromFirestore(
+      String id, Map<String, dynamic> data) {
+    return SellerVerificationRequest(
+      id: id,
+      userId: data['userId'] as String? ?? '',
+      userName: data['businessName'] as String? ?? data['userName'] as String? ?? '',
+      userEmail: data['email'] as String? ?? data['userEmail'] as String? ?? '',
+      fullName: data['businessName'] as String? ?? data['fullName'] as String? ?? '',
+      phoneNumber: data['phoneNumber'] as String? ?? '',
+      address: data['address'] as String? ?? '',
+      shippingServices: data['shippingServices'] != null
+          ? List<String>.from(data['shippingServices'] as List)
+          : [],
+      status: VerificationStatus.fromString(data['status'] as String? ?? 'pending'),
+      createdAt: _parseDateTime(data['createdAt']),
+      updatedAt: _parseDateTime(data['updatedAt'] ?? data['createdAt']),
+      reviewedByAdminId: data['reviewedBy'] as String? ?? data['reviewedByAdminId'] as String?,
+      rejectionReason: data['rejectionReason'] as String?,
+      reviewedAt: data['reviewedAt'] != null
+          ? _parseDateTime(data['reviewedAt'])
+          : null,
+    );
+  }
+
+  static DateTime _parseDateTime(dynamic value) {
+    if (value == null) return DateTime.now();
+    if (value is String) return DateTime.parse(value);
+    if (value is int) return DateTime.fromMillisecondsSinceEpoch(value);
+    return DateTime.now();
   }
 
   Map<String, dynamic> toJson() {
@@ -132,4 +166,8 @@ class SellerVerificationRequest {
       reviewedAt: reviewedAt ?? this.reviewedAt,
     );
   }
+
+  bool get isPending => status.isPending;
+  bool get isApproved => status.isApproved;
+  bool get isRejected => status.isRejected;
 }

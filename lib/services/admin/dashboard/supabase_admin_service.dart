@@ -1,8 +1,8 @@
 import 'package:dartz/dartz.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:second_story/models/profile_model.dart';
-import 'package:second_story/models/admin_log_model.dart';
-import 'package:second_story/models/admin_statistics_model.dart';
+import 'package:second_story/services/admin/dashboard/model/profile_model.dart';
+import 'package:second_story/services/admin/dashboard/model/admin_log_model.dart';
+import 'package:second_story/services/admin/dashboard/model/admin_statistics_model.dart';
 
 class SupabaseAdminService {
   final SupabaseClient _supabase = Supabase.instance.client;

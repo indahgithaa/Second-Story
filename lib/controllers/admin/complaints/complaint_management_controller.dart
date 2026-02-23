@@ -1,7 +1,7 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:second_story/services/admin/dashboard/admin_service.dart';
-import 'package:second_story/models/complaint_model.dart';
+import 'package:second_story/services/shared/complaint/models/complaint_model.dart';
 import 'package:second_story/controllers/admin/dashboard/admin_dashboard_controller.dart';
 
 class ComplaintManagementController extends GetxController {

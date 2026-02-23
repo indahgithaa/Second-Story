@@ -1,30 +1,6 @@
-enum UserRole {
-  buyer('buyer'),
-  seller('seller'),
-  admin('admin'),
-  superAdmin('super_admin');
+import 'package:second_story/services/shared/auth/models/user_role.dart';
 
-  final String value;
-  const UserRole(this.value);
-
-  static UserRole fromString(String role) {
-    switch (role) {
-      case 'buyer':
-        return UserRole.buyer;
-      case 'seller':
-        return UserRole.seller;
-      case 'admin':
-        return UserRole.admin;
-      case 'super_admin':
-        return UserRole.superAdmin;
-      default:
-        throw ArgumentError('Invalid role: $role');
-    }
-  }
-
-  bool get isAdmin => this == UserRole.admin || this == UserRole.superAdmin;
-  bool get isSuperAdmin => this == UserRole.superAdmin;
-}
+export 'package:second_story/services/shared/auth/models/user_role.dart';
 
 class ProfileModel {
   final String id;

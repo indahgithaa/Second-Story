@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:second_story/controllers/admin/dashboard/admin_controller.dart';
-import 'package:second_story/services/admin/sellers/models/seller_verification_model.dart';
+import 'package:second_story/services/shared/seller_verification/models/seller_verification_model.dart';
 import 'package:second_story/styles/app_colors.dart';
 
 class SellerVerificationScreen extends StatefulWidget {

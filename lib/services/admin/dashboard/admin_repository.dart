@@ -2,8 +2,8 @@ import 'package:dartz/dartz.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:second_story/services/shared/book/model/book_model.dart';
 import 'package:second_story/services/shared/book/model/book_approval_status.dart';
-import 'package:second_story/services/admin/complaints/models/complaint_model.dart';
-import 'package:second_story/services/admin/sellers/models/seller_verification_model.dart';
+import 'package:second_story/services/shared/complaint/models/complaint_model.dart';
+import 'package:second_story/services/shared/seller_verification/models/seller_verification_model.dart';
 
 class AdminRepository {
   final FirebaseFirestore _firestore;

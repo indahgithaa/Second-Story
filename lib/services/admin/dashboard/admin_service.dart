@@ -1,10 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
-import 'package:second_story/models/seller_verification_model.dart';
-import 'package:second_story/models/book_model.dart';
-import 'package:second_story/models/complaint_model.dart';
-import 'package:second_story/models/user_model.dart';
+import 'package:second_story/services/shared/seller_verification/models/seller_verification_model.dart';
+import 'package:second_story/services/shared/book/model/book_model.dart';
+import 'package:second_story/services/shared/complaint/models/complaint_model.dart';
+import 'package:second_story/services/shared/auth/models/user_model.dart' as app_user;
 
 class AdminService extends GetxService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -25,7 +25,7 @@ class AdminService extends GetxService {
     }
   }
 
-  Stream<List<SellerVerificationModel>> getPendingVerifications() {
+  Stream<List<SellerVerificationRequest>> getPendingVerifications() {
     return _firestore
         .collection('seller_verifications')
         .where('status', isEqualTo: 'pending')
@@ -33,11 +33,11 @@ class AdminService extends GetxService {
         .snapshots()
         .map((snapshot) => snapshot.docs
             .map((doc) =>
-                SellerVerificationModel.fromFirestore(doc.id, doc.data()))
+                SellerVerificationRequest.fromFirestore(doc.id, doc.data()))
             .toList());
   }
 
-  Stream<List<SellerVerificationModel>> getVerifications(
+  Stream<List<SellerVerificationRequest>> getVerifications(
       {String? statusFilter}) {
     Query<Map<String, dynamic>> query =
         _firestore.collection('seller_verifications');
@@ -52,7 +52,7 @@ class AdminService extends GetxService {
         .snapshots()
         .map((snapshot) => snapshot.docs
             .map((doc) =>
-                SellerVerificationModel.fromFirestore(doc.id, doc.data()))
+                SellerVerificationRequest.fromFirestore(doc.id, doc.data()))
             .toList());
   }
 
@@ -67,7 +67,7 @@ class AdminService extends GetxService {
         throw 'Verification not found';
       }
 
-      final verification = SellerVerificationModel.fromFirestore(
+      final verification = SellerVerificationRequest.fromFirestore(
           verificationDoc.id, verificationDoc.data()!);
 
       await _firestore
@@ -115,7 +115,11 @@ class AdminService extends GetxService {
         .orderBy('createdAt', descending: true)
         .snapshots()
         .map((snapshot) => snapshot.docs
-            .map((doc) => BookModel.fromFirestore(doc.id, doc.data()))
+            .map((doc) {
+              final data = doc.data();
+              data['id'] = doc.id;
+              return BookModel.fromJson(data);
+            })
             .toList());
   }
 
@@ -131,7 +135,11 @@ class AdminService extends GetxService {
         .limit(50)
         .snapshots()
         .map((snapshot) => snapshot.docs
-            .map((doc) => BookModel.fromFirestore(doc.id, doc.data()))
+            .map((doc) {
+              final data = doc.data();
+              data['id'] = doc.id;
+              return BookModel.fromJson(data);
+            })
             .toList());
   }
 
@@ -242,18 +250,18 @@ class AdminService extends GetxService {
     }
   }
 
-  Stream<List<UserModel>> getAllUsers() {
+  Stream<List<app_user.User>> getAllUsers() {
     return _firestore
         .collection('users')
         .orderBy('createdAt', descending: true)
         .limit(100)
         .snapshots()
         .map((snapshot) => snapshot.docs
-            .map((doc) => UserModel.fromFirestore(doc.data()))
+            .map((doc) => app_user.User.fromMap(doc.data(), doc.id))
             .toList());
   }
 
-  Stream<List<UserModel>> searchUsers(String query) {
+  Stream<List<app_user.User>> searchUsers(String query) {
     return _firestore
         .collection('users')
         .where('fullName', isGreaterThanOrEqualTo: query)
@@ -261,7 +269,7 @@ class AdminService extends GetxService {
         .limit(20)
         .snapshots()
         .map((snapshot) => snapshot.docs
-            .map((doc) => UserModel.fromFirestore(doc.data()))
+            .map((doc) => app_user.User.fromMap(doc.data(), doc.id))
             .toList());
   }
 }
