@@ -126,7 +126,7 @@ class ProfileController extends GetxController {
   }
 
   void navigateToFavorites() {
-    print('Navigate to favorites');
+    Get.toNamed(AppRoutes.favorites);
   }
 
   void navigateToReviews() {

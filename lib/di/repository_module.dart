@@ -8,6 +8,7 @@ import 'package:second_story/services/seller/orders/seller_order_repository.dart
 import 'package:second_story/services/seller/products/seller_product_repository.dart';
 import 'package:second_story/services/shared/shipping/shipping_repository.dart';
 import 'package:second_story/services/buyer/report/report_repository.dart';
+import 'package:second_story/services/buyer/favorite/favorite_repository.dart';
 
 void initRepositoriesModule(GetIt locator) {
   locator.registerLazySingleton<HomeRepository>(() => HomeRepository(locator()));
@@ -19,4 +20,5 @@ void initRepositoriesModule(GetIt locator) {
   locator.registerLazySingleton<SellerProductRepository>(() => SellerProductRepository(locator()));
   locator.registerLazySingleton<ShippingRepository>(() => ShippingRepository());
   locator.registerLazySingleton<ReportRepository>(() => ReportRepository(locator()));
+  locator.registerLazySingleton<FavoriteRepository>(() => FavoriteRepository(locator()));
 }

@@ -34,6 +34,7 @@ import 'package:second_story/screens/admin/reports/admin_report_detail_screen.da
 import 'package:second_story/screens/shared/auth/email_verification_screen.dart';
 import 'package:second_story/screens/buyer/profile/edit_profile_screen.dart';
 import 'package:second_story/screens/seller/profile/seller_edit_profile_screen.dart';
+import 'package:second_story/screens/buyer/favorite/favorite_screen.dart';
 
 class AppRoutes {
   static const String splash = "/";
@@ -86,6 +87,7 @@ class AppRoutes {
   static const String emailVerification = "/email-verification";
   static const String editProfile = "/profile/edit";
   static const String sellerEditProfile = "/seller/edit-profile";
+  static const String favorites = "/favorites";
 
   static final routes = [
     GetPage(name: AppRoutes.splash, page: () => const SplashScreen()),
@@ -123,5 +125,6 @@ class AppRoutes {
     GetPage(name: AppRoutes.emailVerification, page: () => const EmailVerificationScreen()),
     GetPage(name: AppRoutes.editProfile, page: () => const EditProfileScreen()),
     GetPage(name: AppRoutes.sellerEditProfile, page: () => const SellerEditProfileScreen()),
+    GetPage(name: AppRoutes.favorites, page: () => const FavoriteScreen()),
   ];
 }

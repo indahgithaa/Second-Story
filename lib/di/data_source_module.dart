@@ -8,6 +8,7 @@ import 'package:second_story/services/buyer/order/order_data_source.dart';
 import 'package:second_story/services/seller/orders/seller_order_data_source.dart';
 import 'package:second_story/services/seller/products/seller_product_data_source.dart';
 import 'package:second_story/services/buyer/report/report_data_source.dart';
+import 'package:second_story/services/buyer/favorite/favorite_data_source.dart';
 
 void initDataSourcesModule(GetIt locator) {
   locator.registerLazySingleton<BookDataSource>(() => BookDataSource());
@@ -23,6 +24,12 @@ void initDataSourcesModule(GetIt locator) {
   locator.registerLazySingleton<SellerOrderDataSource>(() => SellerOrderDataSource());
   locator.registerLazySingleton<SellerProductDataSource>(() => SellerProductDataSource());
   locator.registerLazySingleton<ReportDataSource>(() => ReportDataSource());
+  locator.registerLazySingleton<FavoriteDataSource>(
+    () => FavoriteDataSource(
+      firebaseAuth: locator(),
+      firestore: locator(),
+    ),
+  );
 }
 
 void initHomeDataSource(GetIt locator) {

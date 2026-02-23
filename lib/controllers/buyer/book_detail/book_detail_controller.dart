@@ -3,10 +3,12 @@ import 'package:second_story/di/application_module.dart';
 import 'package:second_story/routes/app_routes.dart';
 import 'package:second_story/services/shared/book/book_repository.dart';
 import 'package:second_story/services/shared/book/model/book_model.dart';
+import 'package:second_story/services/buyer/favorite/favorite_repository.dart';
 import 'package:second_story/controllers/shared/auth/auth_controller.dart';
 
 class BookDetailController extends GetxController {
   final BookRepository _bookRepository = locator<BookRepository>();
+  final FavoriteRepository _favoriteRepository = locator<FavoriteRepository>();
   final AuthController _authController = Get.find<AuthController>();
 
   final RxBool isLoading = true.obs;
@@ -52,8 +54,11 @@ class BookDetailController extends GetxController {
   }
 
   Future<void> checkWishlistStatus(String bookId) async {
-    await Future.delayed(const Duration(milliseconds: 300));
-    isInWishlist.value = false;
+    final result = await _favoriteRepository.isFavorite(bookId);
+    result.fold(
+      (error) => isInWishlist.value = false,
+      (isFav) => isInWishlist.value = isFav,
+    );
   }
 
   Future<void> toggleWishlist() async {
@@ -65,9 +70,28 @@ class BookDetailController extends GetxController {
 
     isAddingToWishlist.value = true;
 
-    await Future.delayed(const Duration(milliseconds: 500));
+    if (isInWishlist.value) {
+      final result = await _favoriteRepository.removeFavorite(book.value!.id);
+      result.fold(
+        (error) => Get.snackbar('Error', error.message),
+        (_) {
+          isInWishlist.value = false;
+          Get.snackbar('Berhasil', 'Buku dihapus dari favorit',
+              snackPosition: SnackPosition.BOTTOM);
+        },
+      );
+    } else {
+      final result = await _favoriteRepository.addFavorite(book.value!.id);
+      result.fold(
+        (error) => Get.snackbar('Error', error.message),
+        (_) {
+          isInWishlist.value = true;
+          Get.snackbar('Berhasil', 'Buku ditambahkan ke favorit',
+              snackPosition: SnackPosition.BOTTOM);
+        },
+      );
+    }
 
-    isInWishlist.value = !isInWishlist.value;
     isAddingToWishlist.value = false;
   }
 
