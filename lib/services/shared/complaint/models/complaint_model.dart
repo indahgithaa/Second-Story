@@ -95,7 +95,6 @@ class ComplaintModel {
     );
   }
 
-  /// Factory for Firestore documents using camelCase keys.
   factory ComplaintModel.fromFirestore(String id, Map<String, dynamic> data) {
     return ComplaintModel(
       id: id,

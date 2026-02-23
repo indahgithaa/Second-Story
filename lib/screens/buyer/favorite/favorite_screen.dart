@@ -94,7 +94,7 @@ class FavoriteScreen extends StatelessWidget {
               padding: const EdgeInsets.all(AppSpacing.m),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
-                childAspectRatio: 0.55,
+                childAspectRatio: 0.65,
                 crossAxisSpacing: AppSpacing.s,
                 mainAxisSpacing: AppSpacing.s,
               ),

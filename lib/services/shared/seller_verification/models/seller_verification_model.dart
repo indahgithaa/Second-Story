@@ -82,7 +82,6 @@ class SellerVerificationRequest {
     );
   }
 
-  /// Factory for Firestore documents using camelCase keys.
   factory SellerVerificationRequest.fromFirestore(
       String id, Map<String, dynamic> data) {
     return SellerVerificationRequest(

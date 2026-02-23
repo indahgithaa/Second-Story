@@ -16,6 +16,30 @@ class FavoriteDataSource {
 
   String? get _currentUserId => _firebaseAuth.currentUser?.uid;
 
+  int _getBadgeVerificationLevel(String? badgeLevel) {
+    switch (badgeLevel) {
+      case 'trusted':
+        return 2;
+      case 'verified':
+        return 1;
+      default:
+        return 0;
+    }
+  }
+
+  DateTime _parseDate(dynamic value) {
+    if (value == null) return DateTime.now();
+    if (value is Timestamp) return value.toDate();
+    if (value is String) {
+      try {
+        return DateTime.parse(value);
+      } catch (_) {
+        return DateTime.now();
+      }
+    }
+    return DateTime.now();
+  }
+
   Future<Either<ErrorResponse, bool>> isFavorite(String bookId) async {
     try {
       final userId = _currentUserId;
@@ -81,7 +105,6 @@ class FavoriteDataSource {
       final favSnapshot = await _firestore
           .collection('favorites')
           .where('userId', isEqualTo: userId)
-          .orderBy('createdAt', descending: true)
           .get();
 
       if (favSnapshot.docs.isEmpty) {
@@ -94,7 +117,6 @@ class FavoriteDataSource {
 
       final List<BookModel> books = [];
 
-      // Firestore 'whereIn' supports max 10 items per query
       for (var i = 0; i < bookIds.length; i += 10) {
         final chunk = bookIds.sublist(
           i,
@@ -108,8 +130,53 @@ class FavoriteDataSource {
 
         for (final doc in booksSnapshot.docs) {
           final data = doc.data();
-          data['id'] = doc.id;
-          books.add(BookModel.fromJson(data));
+
+          String? storeId = data['store_id'] as String?;
+          SellerInfo? sellerInfo;
+
+          if (storeId != null) {
+            final storeDoc =
+                await _firestore.collection('stores').doc(storeId).get();
+            if (storeDoc.exists) {
+              final storeData = storeDoc.data()!;
+              sellerInfo = SellerInfo(
+                id: storeId,
+                fullname: storeData['store_name'] ?? 'Unknown Seller',
+                location: 'Indonesia',
+                trustScore:
+                    (storeData['rating'] as num?)?.toDouble() ?? 0.0,
+                totalTransactions:
+                    storeData['total_sales'] as int? ?? 0,
+                sellerVerificationLevel:
+                    _getBadgeVerificationLevel(
+                        storeData['badge_level'] as String?),
+              );
+            }
+          }
+
+          final book = BookModel(
+            id: doc.id,
+            sellerId: storeId ?? '',
+            title: data['product_name'] ?? 'Untitled',
+            author: data['author'] ?? 'Unknown Author',
+            description: data['description'] as String?,
+            price: (data['price'] as num?)?.toDouble() ?? 0.0,
+            conditionLevel: data['condition_level'] as String? ?? 'C',
+            genre: data['category'] as String?,
+            status: 'Available',
+            isActive: true,
+            viewsCount: data['views_count'] as int? ?? 0,
+            createdAt: _parseDate(data['created_at']),
+            updatedAt: _parseDate(data['updated_at']),
+            coverImageUrl: (data['images'] as List?)?.isNotEmpty == true
+                ? data['images'][0]
+                : null,
+            sellerInfo: sellerInfo,
+            notes: data['notes'] as String?,
+            pages: (data['pages'] as num?)?.toInt(),
+          );
+
+          books.add(book);
         }
       }
 

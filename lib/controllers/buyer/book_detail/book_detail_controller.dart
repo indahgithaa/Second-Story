@@ -73,22 +73,14 @@ class BookDetailController extends GetxController {
     if (isInWishlist.value) {
       final result = await _favoriteRepository.removeFavorite(book.value!.id);
       result.fold(
-        (error) => Get.snackbar('Error', error.message),
-        (_) {
-          isInWishlist.value = false;
-          Get.snackbar('Berhasil', 'Buku dihapus dari favorit',
-              snackPosition: SnackPosition.BOTTOM);
-        },
+        (error) => print('Error removing favorite: ${error.message}'),
+        (_) => isInWishlist.value = false,
       );
     } else {
       final result = await _favoriteRepository.addFavorite(book.value!.id);
       result.fold(
-        (error) => Get.snackbar('Error', error.message),
-        (_) {
-          isInWishlist.value = true;
-          Get.snackbar('Berhasil', 'Buku ditambahkan ke favorit',
-              snackPosition: SnackPosition.BOTTOM);
-        },
+        (error) => print('Error adding favorite: ${error.message}'),
+        (_) => isInWishlist.value = true,
       );
     }
 

@@ -51,7 +51,7 @@ class FavoriteController extends GetxController {
 
     final result = await _favoriteRepository.isFavorite(bookId);
     result.fold(
-      (error) => Get.snackbar('Error', error.message),
+      (error) => print('Error checking favorite: ${error.message}'),
       (isFav) async {
         if (isFav) {
           await _removeFavorite(bookId);
@@ -65,24 +65,16 @@ class FavoriteController extends GetxController {
   Future<void> _addFavorite(String bookId) async {
     final result = await _favoriteRepository.addFavorite(bookId);
     result.fold(
-      (error) => Get.snackbar('Error', error.message),
-      (_) {
-        Get.snackbar('Berhasil', 'Buku ditambahkan ke favorit',
-            snackPosition: SnackPosition.BOTTOM);
-        loadFavorites();
-      },
+      (error) => print('Error adding favorite: ${error.message}'),
+      (_) => loadFavorites(),
     );
   }
 
   Future<void> _removeFavorite(String bookId) async {
     final result = await _favoriteRepository.removeFavorite(bookId);
     result.fold(
-      (error) => Get.snackbar('Error', error.message),
-      (_) {
-        favoriteBooks.removeWhere((book) => book.id == bookId);
-        Get.snackbar('Berhasil', 'Buku dihapus dari favorit',
-            snackPosition: SnackPosition.BOTTOM);
-      },
+      (error) => print('Error removing favorite: ${error.message}'),
+      (_) => favoriteBooks.removeWhere((book) => book.id == bookId),
     );
   }
 
