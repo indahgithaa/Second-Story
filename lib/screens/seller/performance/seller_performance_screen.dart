@@ -238,7 +238,6 @@ class _ReviewCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Buyer info & rating
             Row(
               children: [
                 CircleAvatar(
@@ -281,7 +280,6 @@ class _ReviewCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.m),
 
-            // Book info
             Row(
               children: [
                 Container(
@@ -325,13 +323,11 @@ class _ReviewCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.m),
 
-            // Review text
             Text(
               review.review,
               style: TextStyles.dark14Regular.copyWith(height: 1.5),
             ),
 
-            // Seller reply
             if (review.hasSellerReply) ...[
               const SizedBox(height: AppSpacing.m),
               Container(
@@ -373,7 +369,6 @@ class _ReviewCard extends StatelessWidget {
               ),
             ],
 
-            // Reply button for seller
             if (!review.hasSellerReply) ...[
               const SizedBox(height: AppSpacing.m),
               SizedBox(
@@ -459,7 +454,6 @@ class _ReviewCard extends StatelessWidget {
 
                 Navigator.of(context).pop();
 
-                // Show final confirmation
                 showConfirmationDialog(
                   title: 'Kirim Balasan?',
                   message:

@@ -30,11 +30,10 @@ class ProfileController extends GetxController {
         loadProfileData();
       }
     } catch (e) {
-      print('AuthController not found, skipping profile data load');
     }
   }
 
-  void loadProfileData() {
+  Future<void> loadProfileData() async {
     try {
       final authController = Get.find<AuthController>();
       if (!authController.isAuthenticated.value) {
@@ -43,28 +42,22 @@ class ProfileController extends GetxController {
     } catch (e) {
       return;
     }
-    
-    loadCurrentUser();
-    loadUserBalance();
-    loadCounts();
-    checkIfUserHasStore();
+
+    // Run all independent loads in parallel
+    await Future.wait([
+      loadCurrentUser(),
+      loadUserBalance(),
+      loadCounts(),
+    ]);
+    // After user is loaded, check store (depends on currentUser)
+    await checkIfUserHasStore();
   }
 
   Future<void> loadCurrentUser() async {
-    try {
-      final authController = Get.find<AuthController>();
-      if (!authController.isAuthenticated.value) {
-        return;
-      }
-    } catch (e) {
-      return;
-    }
-    
     isLoadingUser.value = true;
     final result = await profileRepository.getCurrentUser();
     result.fold(
       (failure) {
-        print('Error loading user: ${failure.message}');
         isLoadingUser.value = false;
       },
       (user) {
@@ -75,20 +68,10 @@ class ProfileController extends GetxController {
   }
 
   Future<void> loadUserBalance() async {
-    try {
-      final authController = Get.find<AuthController>();
-      if (!authController.isAuthenticated.value) {
-        return;
-      }
-    } catch (e) {
-      return;
-    }
-    
     isLoadingBalance.value = true;
     final result = await profileRepository.getUserBalance();
     result.fold(
       (failure) {
-        print('Error loading balance: ${failure.message}');
         isLoadingBalance.value = false;
       },
       (balance) {
@@ -99,26 +82,21 @@ class ProfileController extends GetxController {
   }
 
   Future<void> loadCounts() async {
-    try {
-      final authController = Get.find<AuthController>();
-      if (!authController.isAuthenticated.value) {
-        return;
-      }
-    } catch (e) {
-      return;
-    }
-    
     isLoadingCounts.value = true;
 
-    final favoriteResult = await profileRepository.getFavoriteCount();
-    favoriteResult.fold(
-      (failure) => print('Error loading favorite count: ${failure.message}'),
+    // Parallelize both count fetches
+    final results = await Future.wait([
+      profileRepository.getFavoriteCount(),
+      profileRepository.getReviewsCount(),
+    ]);
+
+    results[0].fold(
+      (failure) {},
       (count) => favoriteCount.value = count,
     );
 
-    final reviewsResult = await profileRepository.getReviewsCount();
-    reviewsResult.fold(
-      (failure) => print('Error loading reviews count: ${failure.message}'),
+    results[1].fold(
+      (failure) {},
       (count) => reviewsCount.value = count,
     );
 
@@ -130,19 +108,15 @@ class ProfileController extends GetxController {
   }
 
   void navigateToReviews() {
-    print('Navigate to reviews');
   }
 
   void navigateToBalanceDetail() {
-    print('Navigate to balance detail');
   }
 
   void navigateToGuide() {
-    print('Navigate to guide');
   }
 
   void navigateToContactUs() {
-    print('Navigate to contact us');
   }
 
   void navigateToEditProfile() {
@@ -178,6 +152,5 @@ class ProfileController extends GetxController {
   }
 
   void navigateToAuth() {
-    print('Navigate to authentication screen');
   }
 }

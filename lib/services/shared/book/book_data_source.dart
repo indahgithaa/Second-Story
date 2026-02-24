@@ -24,9 +24,6 @@ class BookDataSource {
 
   Future<Either<ErrorResponse, List<BookModel>>> getBooks({String? genre}) async {
     try {
-      print('Fetching books from Firestore collection: books');
-      if (genre != null) print('   Filter by genre: $genre');
-      
       Query query = _firestore.collection('books');
 
       query = query.where('approval_status', isEqualTo: 'approved');
@@ -39,15 +36,33 @@ class BookDataSource {
       try {
         querySnapshot = await query.orderBy('created_at', descending: true).get();
       } catch (e) {
-        print('OrderBy failed (missing index?), fetching without order: $e');
         querySnapshot = await query.get();
       }
 
-      print('   Found ${querySnapshot.docs.length} documents');
-
       if (querySnapshot.docs.isEmpty) {
-        print('No books found in collection');
         return const Right([]);
+      }
+
+      final storeIds = <String>{};
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        if (data['is_ordered'] != true) {
+          final storeId = data['store_id'] as String?;
+          if (storeId != null) storeIds.add(storeId);
+        }
+      }
+
+      final storeMap = <String, Map<String, dynamic>>{};
+      if (storeIds.isNotEmpty) {
+        final storeFutures = storeIds.map(
+          (id) => _firestore.collection('stores').doc(id).get(),
+        );
+        final storeDocs = await Future.wait(storeFutures);
+        for (var storeDoc in storeDocs) {
+          if (storeDoc.exists) {
+            storeMap[storeDoc.id] = storeDoc.data()!;
+          }
+        }
       }
 
       List<BookModel> books = [];
@@ -56,28 +71,22 @@ class BookDataSource {
           final data = doc.data() as Map<String, dynamic>;
           
           if (data['is_ordered'] == true) {
-            print('   Skipping ordered book: ${doc.id} - ${data['product_name']}');
             continue;
           }
-          
-          print('   Processing book: ${doc.id} - ${data['product_name']}');
           
           String? storeId = data['store_id'];
           SellerInfo? sellerInfo;
           
-          if (storeId != null) {
-            final storeDoc = await _firestore.collection('stores').doc(storeId).get();
-            if (storeDoc.exists) {
-              final storeData = storeDoc.data()!;
-              sellerInfo = SellerInfo(
-                id: storeId,
-                fullname: storeData['store_name'] ?? 'Unknown Seller',
-                location: 'Indonesia',
-                trustScore: (storeData['rating'] as num?)?.toDouble() ?? 0.0,
-                totalTransactions: storeData['total_sales'] as int? ?? 0,
-                sellerVerificationLevel: _getBadgeVerificationLevel(storeData['badge_level'] as String?),
-              );
-            }
+          if (storeId != null && storeMap.containsKey(storeId)) {
+            final storeData = storeMap[storeId]!;
+            sellerInfo = SellerInfo(
+              id: storeId,
+              fullname: storeData['store_name'] ?? 'Unknown Seller',
+              location: 'Indonesia',
+              trustScore: (storeData['rating'] as num?)?.toDouble() ?? 0.0,
+              totalTransactions: storeData['total_sales'] as int? ?? 0,
+              sellerVerificationLevel: _getBadgeVerificationLevel(storeData['badge_level'] as String?),
+            );
           }
 
           final book = BookModel(
@@ -103,14 +112,11 @@ class BookDataSource {
           );
 
           books.add(book);
-          print('Added: ${book.title} - Rp ${book.price}');
         } catch (e) {
-          print('Error parsing book ${doc.id}: $e');
           continue;
         }
       }
 
-      print('Successfully loaded ${books.length} books');
       return Right(books);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));

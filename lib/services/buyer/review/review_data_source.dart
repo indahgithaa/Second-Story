@@ -10,7 +10,6 @@ class ReviewDataSource {
 
   String? get _currentUserId => _auth.currentUser?.uid;
 
-  /// Create a new review for a completed order
   Future<Either<ErrorResponse, ReviewModel>> createReview({
     required String orderId,
     required ReviewBookInfo bookInfo,
@@ -24,7 +23,6 @@ class ReviewDataSource {
         return Left(ErrorResponse(code: 401, message: 'User belum login'));
       }
 
-      // Check if review already exists for this order
       final existing = await _firestore
           .collection('reviews')
           .where('order_id', isEqualTo: orderId)
@@ -54,7 +52,6 @@ class ReviewDataSource {
           .collection('reviews')
           .add(reviewModel.toFirestore());
 
-      // Update store rating
       await _updateStoreRating(bookInfo.storeId ?? bookInfo.sellerId);
 
       return Right(reviewModel.copyWith(id: docRef.id));
@@ -66,7 +63,6 @@ class ReviewDataSource {
     }
   }
 
-  /// Check if a review exists for a specific order
   Future<Either<ErrorResponse, ReviewModel?>> getReviewByOrderId(
       String orderId) async {
     try {
@@ -95,11 +91,9 @@ class ReviewDataSource {
     }
   }
 
-  /// Get all reviews for a store/seller
   Future<Either<ErrorResponse, List<ReviewModel>>> getReviewsByStoreId(
       String storeId) async {
     try {
-      // Try by store_id in book_info first
       final snapshot = await _firestore
           .collection('reviews')
           .where('book_info.store_id', isEqualTo: storeId)
@@ -110,7 +104,6 @@ class ReviewDataSource {
           .map((doc) => ReviewModel.fromFirestore(doc.id, doc.data()))
           .toList();
 
-      // If empty, try by seller_id in book_info
       if (reviews.isEmpty) {
         final snapshot2 = await _firestore
             .collection('reviews')
@@ -132,7 +125,6 @@ class ReviewDataSource {
     }
   }
 
-  /// Seller replies to a review
   Future<Either<ErrorResponse, ReviewModel>> replyToReview({
     required String reviewId,
     required String reply,
@@ -162,10 +154,8 @@ class ReviewDataSource {
     }
   }
 
-  /// Update the average store rating after a new review
   Future<void> _updateStoreRating(String storeId) async {
     try {
-      // Get all reviews for this store
       final snapshot = await _firestore
           .collection('reviews')
           .where('book_info.store_id', isEqualTo: storeId)
@@ -173,7 +163,6 @@ class ReviewDataSource {
 
       List<QueryDocumentSnapshot> allDocs = snapshot.docs.toList();
 
-      // Also check by seller_id
       if (allDocs.isEmpty) {
         final snapshot2 = await _firestore
             .collection('reviews')
@@ -192,7 +181,6 @@ class ReviewDataSource {
 
       final avgRating = totalRating / allDocs.length;
 
-      // Update store document
       await _firestore.collection('stores').doc(storeId).update({
         'rating': double.parse(avgRating.toStringAsFixed(1)),
         'total_reviews': allDocs.length,
@@ -203,7 +191,6 @@ class ReviewDataSource {
     }
   }
 
-  /// Get count of reviews that need seller reply for a given store
   Future<Either<ErrorResponse, int>> getUnrepliedReviewCount(
       String storeId) async {
     try {

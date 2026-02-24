@@ -21,15 +21,13 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _initialize() async {
-    await Future.delayed(const Duration(seconds: 2));
+    // Brief splash for branding (reduced from 2.5s)
+    await Future.delayed(const Duration(milliseconds: 800));
     
     final authController = Get.find<AuthController>();
     
-    await Future.delayed(const Duration(milliseconds: 500));
-    
     if (authController.isAuthenticated.value && authController.currentUser.value != null) {
       final user = authController.currentUser.value!;
-      print('User logged in: ${user.email}, isAdmin: ${user.isAdmin}, role: ${user.role.value}');
       
       if (user.isAdmin || user.isSuperAdmin) {
         Get.offAllNamed(AppRoutes.adminMain);

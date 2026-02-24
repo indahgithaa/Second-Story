@@ -66,7 +66,6 @@ class BookModel {
   });
 
   factory BookModel.fromJson(Map<String, dynamic> json) {
-    print('Parsing book: ${json['id']} - ${json['product_name'] ?? json['title']}');
     
     DateTime _parseDateTime(dynamic value, DateTime fallback) {
       if (value == null) return fallback;
@@ -122,8 +121,6 @@ class BookModel {
     }
     
     coverImageUrl ??= json['cover_image_url'] as String?;
-
-    print('Parsed: $title by ${json['author'] ?? "Unknown"} - ${images?.length ?? 0} images');
 
     return BookModel(
       id: json['id'] as String? ?? '',

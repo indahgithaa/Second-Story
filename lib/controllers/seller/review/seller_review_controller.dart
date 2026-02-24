@@ -67,7 +67,6 @@ class SellerReviewController extends GetxController {
         Get.snackbar('Gagal', error.message);
       },
       (updatedReview) {
-        // Update the review in the list
         final index = reviews.indexWhere((r) => r.id == reviewId);
         if (index != -1) {
           reviews[index] = updatedReview;

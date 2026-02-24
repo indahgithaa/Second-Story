@@ -130,12 +130,13 @@ class ProfileDataSource {
         return Left(ErrorResponse(code: 401, message: 'User not authenticated'));
       }
 
-      final favoritesSnapshot = await _firestore
+      final countQuery = await _firestore
           .collection('favorites')
           .where('userId', isEqualTo: currentUser.uid)
+          .count()
           .get();
 
-      return Right(favoritesSnapshot.docs.length);
+      return Right(countQuery.count ?? 0);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));
     }
@@ -148,12 +149,13 @@ class ProfileDataSource {
         return Left(ErrorResponse(code: 401, message: 'User not authenticated'));
       }
 
-      final reviewsSnapshot = await _firestore
+      final countQuery = await _firestore
           .collection('reviews')
           .where('userId', isEqualTo: currentUser.uid)
+          .count()
           .get();
 
-      return Right(reviewsSnapshot.docs.length);
+      return Right(countQuery.count ?? 0);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));
     }

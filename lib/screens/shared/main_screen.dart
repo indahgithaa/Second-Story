@@ -22,6 +22,14 @@ class _MainScreenState extends State<MainScreen> {
   late int currentIndex;
   final authController = Get.find<AuthController>();
 
+  // Cache screen widgets to avoid rebuilding on every tab switch
+  late final List<Widget> _screens = [
+    const HomeScreen(),
+    const OrdersScreen(),
+    _buildPlaceholderScreen('Chat', Icons.chat_bubble_outline),
+    const ProfileScreen(),
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -31,7 +39,10 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: _buildBody(),
+      body: IndexedStack(
+        index: currentIndex,
+        children: _screens,
+      ),
       bottomNavigationBar: CustomBottomNavBar(
         currentIndex: currentIndex,
         onTap: (value) {
@@ -42,29 +53,10 @@ class _MainScreenState extends State<MainScreen> {
           
           setState(() {
             currentIndex = value;
-            print("Index $currentIndex");
           });
         },
       ),
     );
-  }
-
-  Widget _buildBody() {
-    switch (currentIndex) {
-      case 0:
-        return const HomeScreen();
-      case 1:
-        return const OrdersScreen();
-      case 2:
-        return _buildPlaceholderScreen('Chat', Icons.chat_bubble_outline);
-      case 3:
-        return const ProfileScreen();
-      default:
-        setState(() {
-          currentIndex = 0;
-        });
-        return const HomeScreen();
-    }
   }
 
   Widget _buildPlaceholderScreen(String title, IconData icon) {

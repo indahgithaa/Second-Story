@@ -18,6 +18,7 @@ class SellerOrderController extends GetxController {
   final RxString errorMessage = ''.obs;
   final RxString searchQuery = ''.obs;
   final RxBool isSearchVisible = false.obs;
+  bool _hasLoaded = false;
 
   String? storeId;
 
@@ -39,7 +40,9 @@ class SellerOrderController extends GetxController {
       storeId = args;
     }
 
-    loadOrders();
+    if (!_hasLoaded) {
+      loadOrders();
+    }
   }
 
   OrderStatus? _getStatusFromParam(String param) {
@@ -75,6 +78,7 @@ class SellerOrderController extends GetxController {
         },
         (data) {
           orders.value = data;
+          _hasLoaded = true;
           filterOrders();
         },
       );
@@ -163,7 +167,11 @@ class SellerOrderController extends GetxController {
                   (error) {
                   },
                   (_) {
-                    loadOrders();
+                    final index = orders.indexWhere((o) => o.id == orderId);
+                    if (index != -1) {
+                      orders[index] = orders[index].copyWith(status: OrderStatus.packing);
+                      filterOrders();
+                    }
                   },
                 );
                 isLoading.value = false;
@@ -202,7 +210,11 @@ class SellerOrderController extends GetxController {
             (error) {
             },
             (_) {
-              loadOrders();
+              final index = orders.indexWhere((o) => o.id == orderId);
+              if (index != -1) {
+                orders[index] = orders[index].copyWith(status: OrderStatus.cancelled);
+                filterOrders();
+              }
             },
           );
           isLoading.value = false;
@@ -235,7 +247,14 @@ class SellerOrderController extends GetxController {
             (error) {
             },
             (_) {
-              loadOrders();
+              final index = orders.indexWhere((o) => o.id == orderId);
+              if (index != -1) {
+                orders[index] = orders[index].copyWith(
+                  status: OrderStatus.shipped,
+                  trackingNumber: trackingNumber,
+                );
+                filterOrders();
+              }
             },
           );
           isLoading.value = false;

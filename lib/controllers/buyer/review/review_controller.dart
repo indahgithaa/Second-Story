@@ -15,7 +15,6 @@ class ReviewController extends GetxController {
 
   final Rx<ReviewModel?> existingReview = Rx<ReviewModel?>(null);
 
-  // Arguments passed from order card
   String? orderId;
   ReviewBookInfo? bookInfo;
   bool viewOnly = false;

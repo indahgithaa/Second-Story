@@ -11,8 +11,6 @@ class HomeDataSource {
 
   Future<Either<ErrorResponse, List<CarouselModel>>> getCarousels() async {
     try {
-      await Future.delayed(const Duration(milliseconds: 500));
-
       final carousels = [
         CarouselModel(
           id: '1',

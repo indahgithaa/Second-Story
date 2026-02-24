@@ -11,18 +11,22 @@ class HomeController extends GetxController {
 
   RxList<CarouselModel> carouselList = <CarouselModel>[].obs;
   RxList<BookModel> bookList = <BookModel>[].obs;
+  RxList<BookModel> _allBooks = <BookModel>[].obs; // cache for client-side genre filter
   RxList<String> genreList = <String>[].obs;
 
   final Rx<String?> selectedGenre = Rx<String?>(null);
   RxBool isLoadingCarousels = false.obs;
   RxBool isLoadingBooks = false.obs;
+  bool _hasLoaded = false;
 
   final RxInt currentCarouselPage = 0.obs;
   final PageController pageController = PageController();
 
   @override
   void onInit() {
-    loadData();
+    if (!_hasLoaded) {
+      loadData();
+    }
     super.onInit();
   }
 
@@ -32,9 +36,12 @@ class HomeController extends GetxController {
     super.onClose();
   }
 
-  void loadData() {
-    loadCarousels();
-    loadBooks();
+  Future<void> loadData() async {
+    // Load carousels and books in parallel
+    await Future.wait([
+      loadCarousels(),
+      loadBooks(),
+    ]);
     loadGenres();
   }
 
@@ -43,7 +50,6 @@ class HomeController extends GetxController {
     final result = await homeRepository.getCarousels();
     result.fold(
       (failure) {
-        print('Error loading carousels: ${failure.message}');
         isLoadingCarousels.value = false;
       },
       (success) {
@@ -54,25 +60,34 @@ class HomeController extends GetxController {
   }
 
   Future<void> loadBooks() async {
-    print('🏠 HomeController: Loading books...');
     isLoadingBooks.value = true;
-    final result = await homeRepository.getBooks(genre: selectedGenre.value);
+    final result = await homeRepository.getBooks();
     result.fold(
       (failure) {
-        print('HomeController: Error loading books: ${failure.message}');
         isLoadingBooks.value = false;
       },
       (success) {
-        print('HomeController: Loaded ${success.length} books');
         success.sort((a, b) {
           final aLevel = a.sellerInfo?.sellerVerificationLevel ?? 0;
           final bLevel = b.sellerInfo?.sellerVerificationLevel ?? 0;
           return bLevel.compareTo(aLevel);
         });
-        bookList.assignAll(success);
+        _allBooks.assignAll(success);
+        _hasLoaded = true;
+        _applyGenreFilter();
         isLoadingBooks.value = false;
       },
     );
+  }
+
+  void _applyGenreFilter() {
+    if (selectedGenre.value == null) {
+      bookList.assignAll(_allBooks);
+    } else {
+      bookList.assignAll(
+        _allBooks.where((b) => b.genre == selectedGenre.value).toList(),
+      );
+    }
   }
 
   void loadGenres() {
@@ -86,7 +101,8 @@ class HomeController extends GetxController {
     } else {
       selectedGenre.value = genre;
     }
-    loadBooks();
+    // Filter locally from cached books — no Firestore roundtrip
+    _applyGenreFilter();
   }
 
   void onCarouselPageChanged(int index) {

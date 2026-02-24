@@ -65,29 +65,33 @@ class CheckoutController extends GetxController {
     errorMessage.value = '';
 
     try {
-      final addressResult = await _checkoutRepository.getDefaultAddress();
-      addressResult.fold(
+      final sellerId = checkoutItem.value?.book.sellerId ?? '';
+
+      // Run all independent fetches in parallel
+      final results = await Future.wait([
+        _checkoutRepository.getDefaultAddress(),
+        _checkoutRepository.getShippingOptions(sellerId),
+        _checkoutRepository.getPaymentMethods(),
+        _checkoutRepository.getAvailableVouchers(),
+      ]);
+
+      // Process results
+      (results[0] as dynamic).fold(
         (error) => errorMessage.value = error.message,
         (address) => shippingAddress.value = address,
       );
 
-      if (checkoutItem.value != null) {
-        final shippingResult = await _checkoutRepository.getShippingOptions(
-          checkoutItem.value!.book.sellerId,
-        );
-        shippingResult.fold(
-          (error) {},
-          (options) {
-            availableShippingOptions.value = options;
-            if (options.isNotEmpty) {
-              selectedShipping.value = options.first;
-            }
-          },
-        );
-      }
+      (results[1] as dynamic).fold(
+        (error) {},
+        (options) {
+          availableShippingOptions.value = options;
+          if (options.isNotEmpty) {
+            selectedShipping.value = options.first;
+          }
+        },
+      );
 
-      final paymentResult = await _checkoutRepository.getPaymentMethods();
-      paymentResult.fold(
+      (results[2] as dynamic).fold(
         (error) {},
         (methods) {
           paymentMethods.value = methods;
@@ -120,8 +124,7 @@ class CheckoutController extends GetxController {
         },
       );
 
-      final voucherResult = await _checkoutRepository.getAvailableVouchers();
-      voucherResult.fold(
+      (results[3] as dynamic).fold(
         (error) {},
         (vouchers) => availableVouchers.value = vouchers,
       );

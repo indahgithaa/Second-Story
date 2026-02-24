@@ -50,11 +50,12 @@ class SellerDashboardController extends GetxController {
     }
   }
 
-  void loadDashboardData() {
-    loadStore();
-    loadProducts();
-    loadOrderStatusCounts();
-    checkTrustedSellerStatus();
+  Future<void> loadDashboardData() async {
+    await loadStore();
+    await Future.wait([
+      loadProducts(),
+      _loadOrderCountsAndCheckTrusted(),
+    ]);
   }
 
   Future<void> loadStore() async {
@@ -73,11 +74,6 @@ class SellerDashboardController extends GetxController {
         (storeData) {
           store.value = storeData;
           isLoadingStore.value = false;
-
-
-          if (storeData.id != null) {
-            loadProducts();
-          }
         },
       );
       return;
@@ -96,11 +92,6 @@ class SellerDashboardController extends GetxController {
           if (storeData != null) {
             store.value = storeData;
             isLoadingStore.value = false;
-
-
-            if (storeData.id != null) {
-              loadProducts();
-            }
           } else {
             errorMessage.value = 'Toko tidak ditemukan';
             isLoadingStore.value = false;
@@ -129,15 +120,15 @@ class SellerDashboardController extends GetxController {
     );
   }
 
-  Future<void> loadOrderStatusCounts() async {
+  Future<void> _loadOrderCountsAndCheckTrusted() async {
     if (store.value?.id == null) return;
-    
+
     try {
       final result = await sellerOrderRepository.getSellerOrders(storeId: store.value!.id!);
-      
+
       result.fold(
         (failure) {
-          print('Error loading order counts: ${failure.message}');
+          print('Error loading order data: ${failure.message}');
         },
         (ordersList) {
           needsConfirmationCount.value = ordersList
@@ -150,13 +141,14 @@ class SellerDashboardController extends GetxController {
               .where((order) => order.status == OrderStatus.cancelled)
               .length;
           needsReviewReplyCount.value = 0;
-          
-          // Load unreplied review count
+
           _loadUnrepliedReviewCount();
+
+          _evaluateTrustedSeller(ordersList);
         },
       );
     } catch (e) {
-      print('Error loading order counts: $e');
+      print('Error loading order data: $e');
     }
   }
 
@@ -249,56 +241,48 @@ class SellerDashboardController extends GetxController {
     }
   }
 
-  Future<void> checkTrustedSellerStatus() async {
-    if (store.value?.id == null) return;
-    
-    final storeData = store.value!;
+  Future<void> _evaluateTrustedSeller(List<OrderModel> orders) async {
+    final storeData = store.value;
+    if (storeData == null || storeData.id == null) return;
     if (storeData.badgeLevel == 'trusted') return;
-    
+
     try {
-      final result = await sellerOrderRepository.getSellerOrders(storeId: storeData.id!);
-      
-      result.fold(
-        (failure) {},
-        (orders) async {
-          final completedOrders = orders.where((o) => o.status == OrderStatus.completed).length;
-          final cancelledOrders = orders.where((o) => o.status == OrderStatus.cancelled).length;
-          final totalOrders = completedOrders + cancelledOrders;
-          
-          if (completedOrders < 10) return;
-          
-          if (totalOrders > 0) {
-            final cancelRatio = cancelledOrders / totalOrders;
-            if (cancelRatio >= 0.10) return;
-          }
-          
-          if (storeData.rating < 4.5) return;
-          
-          final firestore = locator<FirebaseFirestore>();
-          await firestore.collection('stores').doc(storeData.id).update({
-            'badge_level': 'trusted',
-            'updated_at': DateTime.now().toIso8601String(),
-          });
-          
-          if (userId != null) {
-            await firestore.collection('users').doc(userId).update({
-              'sellerLevel': 'trusted',
-              'isTrustedSeller': true,
-            });
-          }
-          
-          final prefs = locator<SharedPreferences>();
-          final shownKey = 'trusted_seller_shown_${storeData.id}';
-          final alreadyShown = prefs.getBool(shownKey) ?? false;
-          
-          if (!alreadyShown) {
-            showTrustedSellerCongrats.value = true;
-            await prefs.setBool(shownKey, true);
-          }
-          
-          loadStore();
-        },
-      );
+      final completedOrders = orders.where((o) => o.status == OrderStatus.completed).length;
+      final cancelledOrders = orders.where((o) => o.status == OrderStatus.cancelled).length;
+      final totalOrders = completedOrders + cancelledOrders;
+
+      if (completedOrders < 10) return;
+
+      if (totalOrders > 0) {
+        final cancelRatio = cancelledOrders / totalOrders;
+        if (cancelRatio >= 0.10) return;
+      }
+
+      if (storeData.rating < 4.5) return;
+
+      final firestore = locator<FirebaseFirestore>();
+      await firestore.collection('stores').doc(storeData.id).update({
+        'badge_level': 'trusted',
+        'updated_at': DateTime.now().toIso8601String(),
+      });
+
+      if (userId != null) {
+        await firestore.collection('users').doc(userId).update({
+          'sellerLevel': 'trusted',
+          'isTrustedSeller': true,
+        });
+      }
+
+      final prefs = locator<SharedPreferences>();
+      final shownKey = 'trusted_seller_shown_${storeData.id}';
+      final alreadyShown = prefs.getBool(shownKey) ?? false;
+
+      if (!alreadyShown) {
+        showTrustedSellerCongrats.value = true;
+        await prefs.setBool(shownKey, true);
+      }
+
+      await loadStore();
     } catch (e) {
       print('Error checking trusted seller status: $e');
     }

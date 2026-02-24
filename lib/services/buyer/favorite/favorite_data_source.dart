@@ -128,30 +128,46 @@ class FavoriteDataSource {
             .where(FieldPath.documentId, whereIn: chunk)
             .get();
 
+        // Batch-fetch all unique stores in parallel (eliminates N+1)
+        final storeIds = <String>{};
+        for (final doc in booksSnapshot.docs) {
+          final storeId = doc.data()['store_id'] as String?;
+          if (storeId != null) storeIds.add(storeId);
+        }
+
+        final storeMap = <String, Map<String, dynamic>>{};
+        if (storeIds.isNotEmpty) {
+          final storeFutures = storeIds.map(
+            (id) => _firestore.collection('stores').doc(id).get(),
+          );
+          final storeDocs = await Future.wait(storeFutures);
+          for (var storeDoc in storeDocs) {
+            if (storeDoc.exists) {
+              storeMap[storeDoc.id] = storeDoc.data()!;
+            }
+          }
+        }
+
         for (final doc in booksSnapshot.docs) {
           final data = doc.data();
 
           String? storeId = data['store_id'] as String?;
           SellerInfo? sellerInfo;
 
-          if (storeId != null) {
-            final storeDoc =
-                await _firestore.collection('stores').doc(storeId).get();
-            if (storeDoc.exists) {
-              final storeData = storeDoc.data()!;
-              sellerInfo = SellerInfo(
-                id: storeId,
-                fullname: storeData['store_name'] ?? 'Unknown Seller',
-                location: 'Indonesia',
-                trustScore:
-                    (storeData['rating'] as num?)?.toDouble() ?? 0.0,
-                totalTransactions:
-                    storeData['total_sales'] as int? ?? 0,
-                sellerVerificationLevel:
-                    _getBadgeVerificationLevel(
-                        storeData['badge_level'] as String?),
-              );
-            }
+          if (storeId != null && storeMap.containsKey(storeId)) {
+            final storeData = storeMap[storeId]!;
+            sellerInfo = SellerInfo(
+              id: storeId,
+              fullname: storeData['store_name'] ?? 'Unknown Seller',
+              location: 'Indonesia',
+              trustScore:
+                  (storeData['rating'] as num?)?.toDouble() ?? 0.0,
+              totalTransactions:
+                  storeData['total_sales'] as int? ?? 0,
+              sellerVerificationLevel:
+                  _getBadgeVerificationLevel(
+                      storeData['badge_level'] as String?),
+            );
           }
 
           final book = BookModel(

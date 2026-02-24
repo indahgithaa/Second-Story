@@ -14,11 +14,14 @@ class OrderController extends GetxController {
   final RxString errorMessage = ''.obs;
   final Rx<OrderStatus?> selectedStatus = Rx<OrderStatus?>(null);
   final RxString searchQuery = ''.obs;
+  bool _hasLoaded = false;
 
   @override
   void onInit() {
     super.onInit();
-    loadOrders();
+    if (!_hasLoaded) {
+      loadOrders();
+    }
   }
 
   Future<void> loadOrders() async {
@@ -36,6 +39,7 @@ class OrderController extends GetxController {
       },
       (ordersList) {
         orders.value = ordersList;
+        _hasLoaded = true;
         applyFilters();
         isLoading.value = false;
       },
@@ -84,7 +88,11 @@ class OrderController extends GetxController {
 
       },
       (_) {
-        loadOrders();
+        final index = orders.indexWhere((o) => o.id == orderId);
+        if (index != -1) {
+          orders[index] = orders[index].copyWith(status: OrderStatus.cancelled);
+          applyFilters();
+        }
       },
     );
   }
@@ -97,7 +105,11 @@ class OrderController extends GetxController {
 
       },
       (_) {
-        loadOrders();
+        final index = orders.indexWhere((o) => o.id == orderId);
+        if (index != -1) {
+          orders[index] = orders[index].copyWith(status: OrderStatus.completed);
+          applyFilters();
+        }
       },
     );
   }

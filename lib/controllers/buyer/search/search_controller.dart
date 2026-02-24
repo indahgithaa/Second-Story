@@ -4,6 +4,7 @@ import 'package:second_story/di/application_module.dart';
 import 'package:second_story/routes/app_routes.dart';
 import 'package:second_story/services/shared/book/model/book_model.dart';
 import 'package:second_story/services/buyer/home/home_repository.dart';
+import 'package:second_story/controllers/buyer/home/home_controller.dart';
 
 class SearchController extends GetxController {
   final HomeRepository homeRepository = locator();
@@ -131,34 +132,51 @@ class SearchController extends GetxController {
       return;
     }
 
-    print('🔍 SearchController: Searching for "$query"');
     isLoadingResults.value = true;
 
     try {
-      final result = await homeRepository.getBooks();
-      result.fold(
-        (failure) {
-          print('SearchController: Error loading search results: ${failure.message}');
-          searchResults.clear();
-          _unfilteredResults.clear();
-          isLoadingResults.value = false;
-        },
-        (books) {
-          print('SearchController: Got ${books.length} books, filtering...');
-          final filteredBooks = books.where((book) {
-            final titleMatch = book.title.toLowerCase().contains(query.toLowerCase());
-            final authorMatch = book.author.toLowerCase().contains(query.toLowerCase());
-            return titleMatch || authorMatch;
-          }).toList();
+      // Try to use cached books from HomeController first
+      List<BookModel>? cachedBooks;
+      try {
+        final homeController = Get.find<HomeController>();
+        if (homeController.bookList.isNotEmpty) {
+          cachedBooks = homeController.bookList.toList();
+        }
+      } catch (_) {}
 
-          print('SearchController: Found ${filteredBooks.length} matching books');
-          _unfilteredResults.assignAll(filteredBooks);
-          _applyFilters();
-          isLoadingResults.value = false;
-        },
-      );
+      if (cachedBooks != null && cachedBooks.isNotEmpty) {
+        final filteredBooks = cachedBooks.where((book) {
+          final titleMatch = book.title.toLowerCase().contains(query.toLowerCase());
+          final authorMatch = book.author.toLowerCase().contains(query.toLowerCase());
+          return titleMatch || authorMatch;
+        }).toList();
+
+        _unfilteredResults.assignAll(filteredBooks);
+        _applyFilters();
+        isLoadingResults.value = false;
+      } else {
+        // Fallback: fetch from repository
+        final result = await homeRepository.getBooks();
+        result.fold(
+          (failure) {
+            searchResults.clear();
+            _unfilteredResults.clear();
+            isLoadingResults.value = false;
+          },
+          (books) {
+            final filteredBooks = books.where((book) {
+              final titleMatch = book.title.toLowerCase().contains(query.toLowerCase());
+              final authorMatch = book.author.toLowerCase().contains(query.toLowerCase());
+              return titleMatch || authorMatch;
+            }).toList();
+
+            _unfilteredResults.assignAll(filteredBooks);
+            _applyFilters();
+            isLoadingResults.value = false;
+          },
+        );
+      }
     } catch (e) {
-      print('SearchController: Exception: $e');
       searchResults.clear();
       _unfilteredResults.clear();
       isLoadingResults.value = false;
@@ -238,7 +256,6 @@ class SearchController extends GetxController {
   }
 
   void onBookTapped(BookModel book) {
-    print('Book tapped: ${book.title}');
   }
 
   void onHistoryItemTapped(String query) {

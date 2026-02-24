@@ -10,8 +10,6 @@ class CheckoutDataSource {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   Future<Either<ErrorResponse, ShippingAddressModel>> getDefaultAddress() async {
     try {
-      await Future.delayed(const Duration(milliseconds: 500));
-
       final now = DateTime.now();
 
       final address = ShippingAddressModel(
@@ -36,8 +34,6 @@ class CheckoutDataSource {
 
   Future<Either<ErrorResponse, List<ShippingAddressModel>>> getUserAddresses() async {
     try {
-      await Future.delayed(const Duration(milliseconds: 500));
-
       final now = DateTime.now();
 
       final addresses = [
@@ -77,8 +73,6 @@ class CheckoutDataSource {
 
   Future<Either<ErrorResponse, List<ShippingOptionModel>>> getShippingOptions(String sellerId) async {
     try {
-      await Future.delayed(const Duration(milliseconds: 600));
-
       final shippingOptions = [
         ShippingOptionModel(
           id: 'anteraja_reg',
@@ -186,8 +180,6 @@ class CheckoutDataSource {
 
   Future<Either<ErrorResponse, List<PaymentMethodModel>>> getPaymentMethods() async {
     try {
-      await Future.delayed(const Duration(milliseconds: 500));
-
       final paymentMethods = [
         PaymentMethodModel(
           id: 'payment_cod',
@@ -208,8 +200,6 @@ class CheckoutDataSource {
 
   Future<Either<ErrorResponse, List<VoucherModel>>> getAvailableVouchers() async {
     try {
-      await Future.delayed(const Duration(milliseconds: 500));
-
       final now = DateTime.now();
 
       final vouchers = [
@@ -283,8 +273,6 @@ class CheckoutDataSource {
 
   Future<Either<ErrorResponse, VoucherModel>> validateVoucherCode(String code) async {
     try {
-      await Future.delayed(const Duration(milliseconds: 800));
-
       final vouchersResult = await getAvailableVouchers();
 
       return vouchersResult.fold(
