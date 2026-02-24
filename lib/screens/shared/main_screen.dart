@@ -7,6 +7,9 @@ import 'package:second_story/styles/text_styles.dart';
 
 import 'package:second_story/components/navbar/custom_bottom_navbar.dart';
 import 'package:second_story/controllers/shared/auth/auth_controller.dart';
+import 'package:second_story/controllers/buyer/home/home_controller.dart';
+import 'package:second_story/controllers/buyer/order/order_controller.dart';
+import 'package:second_story/controllers/buyer/profile/profile_controller.dart';
 import 'package:second_story/screens/buyer/home/home_screen.dart';
 
 class MainScreen extends StatefulWidget {
@@ -53,9 +56,32 @@ class _MainScreenState extends State<MainScreen> {
           setState(() {
             currentIndex = value;
           });
+
+          // Refresh data when tab is selected so pages always show latest data
+          _refreshTabData(value);
         },
       ),
     );
+  }
+
+  void _refreshTabData(int tabIndex) {
+    switch (tabIndex) {
+      case 0:
+        if (Get.isRegistered<HomeController>()) {
+          Get.find<HomeController>().loadData();
+        }
+        break;
+      case 1:
+        if (Get.isRegistered<OrderController>()) {
+          Get.find<OrderController>().loadOrders();
+        }
+        break;
+      case 3:
+        if (Get.isRegistered<ProfileController>()) {
+          Get.find<ProfileController>().loadProfileData();
+        }
+        break;
+    }
   }
 
   Widget _buildPlaceholderScreen(String title, IconData icon) {

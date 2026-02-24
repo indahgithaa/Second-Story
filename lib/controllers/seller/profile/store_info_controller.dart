@@ -18,6 +18,8 @@ class StoreInfoController extends GetxController {
   String? createdStoreId;
   RxBool hasExistingStore = false.obs;
   String? userId;
+  String? sellerPhoneNumber;
+  String? sellerEmail;
 
 
   RxBool isLoading = false.obs;
@@ -122,8 +124,8 @@ class StoreInfoController extends GetxController {
       final result = await sellerRepository.createStore(
         userId: userId,
         storeName: storeName.value,
-        email: null,
-        phoneNumber: null,
+        email: sellerEmail,
+        phoneNumber: sellerPhoneNumber,
         storeAddressId: selectedAddress.value!.id,
       );
 

@@ -14,14 +14,11 @@ class OrderController extends GetxController {
   final RxString errorMessage = ''.obs;
   final Rx<OrderStatus?> selectedStatus = Rx<OrderStatus?>(null);
   final RxString searchQuery = ''.obs;
-  bool _hasLoaded = false;
 
   @override
   void onInit() {
     super.onInit();
-    if (!_hasLoaded) {
-      loadOrders();
-    }
+    loadOrders();
   }
 
   Future<void> loadOrders() async {
@@ -39,7 +36,6 @@ class OrderController extends GetxController {
       },
       (ordersList) {
         orders.value = ordersList;
-        _hasLoaded = true;
         applyFilters();
         isLoading.value = false;
       },

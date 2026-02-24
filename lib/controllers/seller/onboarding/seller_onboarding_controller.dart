@@ -42,6 +42,10 @@ class SellerOnboardingController extends GetxController {
         if (success) {
           currentStep.value = 1;
 
+          // Pass verification data to store info controller
+          storeInfoController.sellerPhoneNumber = verificationController.phoneNumber.value;
+          storeInfoController.sellerEmail = verificationController.email.value;
+
           await storeInfoController.checkExistingStore(userId!);
           return true;
         }

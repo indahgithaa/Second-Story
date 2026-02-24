@@ -124,9 +124,23 @@ class AdminBookDetailSellerInfo extends StatelessWidget {
     final seller = book.sellerInfo;
     if (seller == null) return const SizedBox();
 
-    return SellerInfoCard(
-      seller: seller,
-      showVisitButton: false,
+    return Column(
+      children: [
+        Container(
+          color: AppColors.colorWhite,
+          width: double.infinity,
+          padding: const EdgeInsets.only(
+            top: AppSpacing.m,
+            left: AppSpacing.m,
+            right: AppSpacing.m,
+          ),
+          child: Text('Informasi Penjual', style: TextStyles.dark14Medium),
+        ),
+        SellerInfoCard(
+          seller: seller,
+          showVisitButton: false,
+        ),
+      ],
     );
   }
 }
@@ -150,8 +164,10 @@ class AdminBookDetailSpecifications extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.s),
           _buildSpecRow('Penulis', book.author),
-          if (book.genre != null) _buildSpecRow('Genre', book.genre!),
-          if (book.bookType != null) _buildSpecRow('Kategori', book.bookType!),
+          if (book.genre != null && book.genre!.isNotEmpty && book.genre != 'Buku')
+            _buildSpecRow('Genre', book.genre!),
+          if (book.bookType != null && book.bookType!.isNotEmpty && book.bookType != 'Buku')
+            _buildSpecRow('Kategori', book.bookType!),
           if (book.pages != null && book.pages! > 0)
             _buildSpecRow('Jumlah Halaman', '${book.pages!} hal'),
           _buildSpecRow('Status', book.status),

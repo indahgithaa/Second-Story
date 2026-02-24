@@ -17,17 +17,14 @@ class HomeController extends GetxController {
   final Rx<String?> selectedGenre = Rx<String?>(null);
   RxBool isLoadingCarousels = false.obs;
   RxBool isLoadingBooks = false.obs;
-  bool _hasLoaded = false;
 
   final RxInt currentCarouselPage = 0.obs;
   final PageController pageController = PageController();
 
   @override
   void onInit() {
-    if (!_hasLoaded) {
-      loadData();
-    }
     super.onInit();
+    loadData();
   }
 
   @override
@@ -72,7 +69,6 @@ class HomeController extends GetxController {
           return bLevel.compareTo(aLevel);
         });
         _allBooks.assignAll(success);
-        _hasLoaded = true;
         _applyGenreFilter();
         isLoadingBooks.value = false;
       },

@@ -24,8 +24,6 @@ class AdminBookDetailController extends GetxController {
     }
     errorMessage.value = '';
 
-    await Future.delayed(const Duration(milliseconds: 500));
-
     try {
       final bookController = Get.find<BookManagementController>();
       final foundBook = bookController.books.firstWhere(
@@ -50,8 +48,6 @@ class AdminBookDetailController extends GetxController {
 
     isLoading.value = true;
     
-    await Future.delayed(const Duration(milliseconds: 500));
-
     try {
       final bookController = Get.find<BookManagementController>();
       await bookController.approveBook(bookId);
@@ -69,8 +65,6 @@ class AdminBookDetailController extends GetxController {
 
     isLoading.value = true;
     
-    await Future.delayed(const Duration(milliseconds: 500));
-
     try {
       final bookController = Get.find<BookManagementController>();
       await bookController.rejectBook(bookId, reason);
@@ -88,8 +82,6 @@ class AdminBookDetailController extends GetxController {
 
     isLoading.value = true;
     
-    await Future.delayed(const Duration(milliseconds: 500));
-
     try {
       final bookController = Get.find<BookManagementController>();
       await bookController.cancelApproval(bookId);
@@ -107,8 +99,6 @@ class AdminBookDetailController extends GetxController {
 
     isLoading.value = true;
     
-    await Future.delayed(const Duration(milliseconds: 500));
-
     try {
       final bookController = Get.find<BookManagementController>();
       await bookController.cancelRejection(bookId);

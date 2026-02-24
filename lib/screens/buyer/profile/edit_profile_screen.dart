@@ -35,7 +35,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.initState();
     final user = authController.currentUser.value;
     _fullNameController =
-        TextEditingController(text: user?.fullName ?? user?.username ?? '');
+        TextEditingController(text: user?.fullName ?? '');
     _phoneController =
         TextEditingController(text: user?.phoneNumber ?? '');
     _birthDateController =

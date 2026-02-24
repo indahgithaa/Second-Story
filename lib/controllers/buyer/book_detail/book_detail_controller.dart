@@ -1,10 +1,13 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:second_story/di/application_module.dart';
 import 'package:second_story/routes/app_routes.dart';
 import 'package:second_story/services/shared/book/book_repository.dart';
 import 'package:second_story/services/shared/book/model/book_model.dart';
 import 'package:second_story/services/buyer/favorite/favorite_repository.dart';
+import 'package:second_story/services/seller/profile/seller_repository.dart';
 import 'package:second_story/controllers/shared/auth/auth_controller.dart';
+import 'package:second_story/styles/app_colors.dart';
 
 class BookDetailController extends GetxController {
   final BookRepository _bookRepository = locator<BookRepository>();
@@ -17,6 +20,7 @@ class BookDetailController extends GetxController {
   final RxString errorMessage = ''.obs;
   final Rx<BookModel?> book = Rx<BookModel?>(null);
   final RxInt currentImageIndex = 0.obs;
+  final RxBool isOwnProduct = false.obs;
   bool isViewOnly = false;
 
   @override
@@ -49,6 +53,7 @@ class BookDetailController extends GetxController {
         book.value = bookData;
         isLoading.value = false;
         checkWishlistStatus(bookId);
+        _checkOwnProduct();
       },
     );
   }
@@ -114,7 +119,47 @@ class BookDetailController extends GetxController {
       return;
     }
 
+    if (isOwnProduct.value) {
+      Get.dialog(
+        AlertDialog(
+          title: const Text('Tidak Dapat Membeli'),
+          content: const Text(
+            'Anda tidak dapat membeli produk dari toko Anda sendiri.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Get.back(),
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.colorPrimary,
+              ),
+              child: const Text('Tutup'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
     Get.toNamed(AppRoutes.checkout, arguments: book.value);
+  }
+
+  Future<void> _checkOwnProduct() async {
+    final userId = _authController.currentUser.value?.uid;
+    if (userId == null || book.value == null) return;
+
+    final sellerId = book.value!.sellerId;
+    if (sellerId.isEmpty) return;
+
+    try {
+      final sellerRepo = locator<SellerRepository>();
+      final result = await sellerRepo.getStore(sellerId);
+      result.fold(
+        (_) {},
+        (store) {
+          isOwnProduct.value = store.userId == userId;
+        },
+      );
+    } catch (_) {}
   }
 
   void shareBook() {

@@ -111,8 +111,10 @@ class BookDetailSpecifications extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.m),
           _buildSpecRow('Penulis', book.author),
-          if (book.bookType != null) _buildSpecRow('Kategori', book.bookType!),
-          if (book.genre != null) _buildSpecRow('Genre', book.genre!),
+          if (book.bookType != null && book.bookType!.isNotEmpty && book.bookType != 'Buku')
+            _buildSpecRow('Kategori', book.bookType!),
+          if (book.genre != null && book.genre!.isNotEmpty && book.genre != 'Buku')
+            _buildSpecRow('Genre', book.genre!),
           if (book.pages != null && book.pages! > 0)
             _buildSpecRow('Jumlah Halaman', '${book.pages!} halaman'),
         ],

@@ -244,13 +244,43 @@ class SellerDashboardController extends GetxController {
   Future<void> _evaluateTrustedSeller(List<OrderModel> orders) async {
     final storeData = store.value;
     if (storeData == null || storeData.id == null) return;
-    if (storeData.badgeLevel == 'trusted') return;
 
     try {
       final completedOrders = orders.where((o) => o.status == OrderStatus.completed).length;
       final cancelledOrders = orders.where((o) => o.status == OrderStatus.cancelled).length;
       final totalOrders = completedOrders + cancelledOrders;
 
+      // Check if current trusted seller should be revoked
+      if (storeData.badgeLevel == 'trusted') {
+        bool shouldRevoke = false;
+
+        if (totalOrders > 0) {
+          final cancelRatio = cancelledOrders / totalOrders;
+          if (cancelRatio >= 0.10) shouldRevoke = true;
+        }
+
+        if (storeData.rating < 4.5) shouldRevoke = true;
+
+        if (shouldRevoke) {
+          final firestore = locator<FirebaseFirestore>();
+          await firestore.collection('stores').doc(storeData.id).update({
+            'badge_level': 'verified',
+            'updated_at': DateTime.now().toIso8601String(),
+          });
+
+          if (userId != null) {
+            await firestore.collection('users').doc(userId).update({
+              'sellerLevel': 'verified',
+              'isTrustedSeller': false,
+            });
+          }
+
+          await loadStore();
+        }
+        return;
+      }
+
+      // --- Upgrade to trusted logic ---
       if (completedOrders < 10) return;
 
       if (totalOrders > 0) {

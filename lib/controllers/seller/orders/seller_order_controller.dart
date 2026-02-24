@@ -18,7 +18,6 @@ class SellerOrderController extends GetxController {
   final RxString errorMessage = ''.obs;
   final RxString searchQuery = ''.obs;
   final RxBool isSearchVisible = false.obs;
-  bool _hasLoaded = false;
 
   String? storeId;
 
@@ -40,9 +39,7 @@ class SellerOrderController extends GetxController {
       storeId = args;
     }
 
-    if (!_hasLoaded) {
-      loadOrders();
-    }
+    loadOrders();
   }
 
   OrderStatus? _getStatusFromParam(String param) {
@@ -78,7 +75,6 @@ class SellerOrderController extends GetxController {
         },
         (data) {
           orders.value = data;
-          _hasLoaded = true;
           filterOrders();
         },
       );
