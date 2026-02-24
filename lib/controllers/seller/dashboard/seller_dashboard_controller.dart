@@ -8,11 +8,13 @@ import 'package:second_story/services/seller/profile/model/store_model.dart';
 import 'package:second_story/services/seller/products/model/add_product_model.dart';
 import 'package:second_story/services/buyer/order/model/order_model.dart';
 import 'package:second_story/services/seller/orders/seller_order_repository.dart';
+import 'package:second_story/services/buyer/review/review_repository.dart';
 import 'package:second_story/controllers/shared/auth/auth_controller.dart';
 
 class SellerDashboardController extends GetxController {
   final SellerRepository sellerRepository = locator();
   final SellerOrderRepository sellerOrderRepository = locator();
+  final ReviewRepository reviewRepository = locator();
 
 
   Rx<StoreModel?> store = Rx<StoreModel?>(null);
@@ -148,6 +150,9 @@ class SellerDashboardController extends GetxController {
               .where((order) => order.status == OrderStatus.cancelled)
               .length;
           needsReviewReplyCount.value = 0;
+          
+          // Load unreplied review count
+          _loadUnrepliedReviewCount();
         },
       );
     } catch (e) {
@@ -187,6 +192,15 @@ class SellerDashboardController extends GetxController {
 
   void navigateToNotifications() {
     Get.toNamed(AppRoutes.sellerNotifications);
+  }
+
+  Future<void> _loadUnrepliedReviewCount() async {
+    if (store.value?.id == null) return;
+    final result = await reviewRepository.getUnrepliedReviewCount(store.value!.id!);
+    result.fold(
+      (_) {},
+      (count) => needsReviewReplyCount.value = count,
+    );
   }
 
   void navigateToChat() {
@@ -317,7 +331,7 @@ class SellerDashboardController extends GetxController {
 
   void navigateToNeedsReviewReply() {
     if (store.value?.id != null) {
-      Get.toNamed(AppRoutes.sellerReviews, arguments: {'storeId': store.value!.id, 'needsReply': true});
+      Get.toNamed(AppRoutes.sellerPerformance, arguments: store.value!.id);
     }
   }
 }

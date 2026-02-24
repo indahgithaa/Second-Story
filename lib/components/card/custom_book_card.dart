@@ -128,30 +128,32 @@ class CustomBookCard extends StatelessWidget {
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
-                                  if (book.sellerInfo!.location != null)
-                                    const Padding(
-                                      padding: EdgeInsets.symmetric(horizontal: 4),
-                                      child: Text(
-                                        '•',
-                                        style: TextStyle(
-                                          fontSize: 10,
-                                          color: AppColors.colorGrey,
+                                  if (book.sellerInfo!.trustScore > 0) ...[
+                                    if (book.sellerInfo!.location != null)
+                                      const Padding(
+                                        padding: EdgeInsets.symmetric(horizontal: 4),
+                                        child: Text(
+                                          '•',
+                                          style: TextStyle(
+                                            fontSize: 10,
+                                            color: AppColors.colorGrey,
+                                          ),
                                         ),
                                       ),
+                                    const Icon(
+                                      Icons.star,
+                                      size: 12,
+                                      color: AppColors.colorStar,
                                     ),
-                                  const Icon(
-                                    Icons.star,
-                                    size: 12,
-                                    color: AppColors.colorStar,
-                                  ),
-                                  const SizedBox(width: 2),
-                                  Text(
-                                    book.sellerInfo!.trustScore.toStringAsFixed(1),
-                                    style: TextStyles.dark16Regular.copyWith(
-                                      fontSize: FontSize.s10,
-                                      fontWeight: FontWeight.w500,
+                                    const SizedBox(width: 2),
+                                    Text(
+                                      book.sellerInfo!.trustScore.toStringAsFixed(1),
+                                      style: TextStyles.dark16Regular.copyWith(
+                                        fontSize: FontSize.s10,
+                                        fontWeight: FontWeight.w500,
+                                      ),
                                     ),
-                                  ),
+                                  ],
                                 ],
                               ),
                             ],

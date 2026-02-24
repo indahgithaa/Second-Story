@@ -1,17 +1,57 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:second_story/controllers/buyer/order/order_controller.dart';
+import 'package:second_story/di/application_module.dart';
+import 'package:second_story/routes/app_routes.dart';
 import 'package:second_story/services/buyer/order/model/order_model.dart';
+import 'package:second_story/services/buyer/review/model/review_model.dart';
+import 'package:second_story/services/buyer/review/review_repository.dart';
 import 'package:second_story/styles/app_colors.dart';
 import 'package:second_story/styles/app_sizes.dart';
 import 'package:second_story/styles/text_styles.dart';
 import 'package:second_story/utils/formatter_util.dart';
 import 'order_dialogs.dart';
 
-class OrderCard extends StatelessWidget {
+class OrderCard extends StatefulWidget {
   final OrderModel order;
   final OrderController controller;
 
   const OrderCard({super.key, required this.order, required this.controller});
+
+  @override
+  State<OrderCard> createState() => _OrderCardState();
+}
+
+class _OrderCardState extends State<OrderCard> {
+  bool _hasReview = false;
+
+  OrderModel get order => widget.order;
+  OrderController get controller => widget.controller;
+
+  @override
+  void initState() {
+    super.initState();
+    if (order.status == OrderStatus.completed) {
+      _checkReviewStatus();
+    }
+  }
+
+  Future<void> _checkReviewStatus() async {
+    try {
+      final reviewRepo = locator<ReviewRepository>();
+      final result = await reviewRepo.getReviewByOrderId(order.id);
+      result.fold(
+        (_) {},
+        (review) {
+          if (mounted) {
+            setState(() {
+              _hasReview = review != null;
+            });
+          }
+        },
+      );
+    } catch (_) {}
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -291,25 +331,70 @@ class OrderCard extends StatelessWidget {
         break;
 
       case OrderStatus.completed:
-        buttons.add(
-          OutlinedButton(
-            onPressed: () {
-
-            },
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.colorPrimary,
-              side: const BorderSide(color: AppColors.colorPrimary),
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.l,
-                vertical: AppSpacing.s,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.medium),
-              ),
-            ),
-            child: Text('Beri Penilaian', style: TextStyles.primary14Semibold),
-          ),
+        final bookInfo = ReviewBookInfo(
+          bookId: order.item.book.id,
+          title: order.item.book.title,
+          price: order.item.price,
+          coverImageUrl: order.item.book.coverImageUrl,
+          sellerName: order.sellerName ?? 'Toko',
+          sellerId: order.sellerId,
+          storeId: order.item.book.sellerId,
         );
+
+        if (_hasReview) {
+          buttons.add(
+            OutlinedButton(
+              onPressed: () {
+                Get.toNamed(AppRoutes.viewReview, arguments: {
+                  'orderId': order.id,
+                  'bookInfo': bookInfo,
+                  'viewOnly': true,
+                });
+              },
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.colorPrimary,
+                side: const BorderSide(color: AppColors.colorPrimary),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.l,
+                  vertical: AppSpacing.s,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.medium),
+                ),
+              ),
+              child: Text('Lihat Penilaian', style: TextStyles.primary14Semibold),
+            ),
+          );
+        } else {
+          buttons.add(
+            OutlinedButton(
+              onPressed: () async {
+                final result = await Get.toNamed(AppRoutes.createReview, arguments: {
+                  'orderId': order.id,
+                  'bookInfo': bookInfo,
+                });
+                if (result == true) {
+                  setState(() {
+                    _hasReview = true;
+                  });
+                  controller.refreshOrders();
+                }
+              },
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.colorPrimary,
+                side: const BorderSide(color: AppColors.colorPrimary),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.l,
+                  vertical: AppSpacing.s,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.medium),
+                ),
+              ),
+              child: Text('Beri Penilaian', style: TextStyles.primary14Semibold),
+            ),
+          );
+        }
         break;
 
       case OrderStatus.cancelled:

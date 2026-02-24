@@ -63,6 +63,12 @@ class SellerInfoCard extends StatelessWidget {
                         seller.trustScore.toStringAsFixed(1),
                         style: TextStyles.dark12Medium,
                       ),
+                    ] else ...[
+                      const SizedBox(width: AppSpacing.s),
+                      Text(
+                        'Belum ada rating',
+                        style: TextStyles.grey12Regular,
+                      ),
                     ],
                   ],
                 ),

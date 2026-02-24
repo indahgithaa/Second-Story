@@ -35,6 +35,9 @@ import 'package:second_story/screens/shared/auth/email_verification_screen.dart'
 import 'package:second_story/screens/buyer/profile/edit_profile_screen.dart';
 import 'package:second_story/screens/seller/profile/seller_edit_profile_screen.dart';
 import 'package:second_story/screens/buyer/favorite/favorite_screen.dart';
+import 'package:second_story/screens/buyer/review/create_review_screen.dart';
+import 'package:second_story/screens/buyer/review/view_review_screen.dart';
+import 'package:second_story/screens/seller/performance/seller_performance_screen.dart';
 
 class AppRoutes {
   static const String splash = "/";
@@ -88,6 +91,8 @@ class AppRoutes {
   static const String editProfile = "/profile/edit";
   static const String sellerEditProfile = "/seller/edit-profile";
   static const String favorites = "/favorites";
+  static const String createReview = "/review/create";
+  static const String viewReview = "/review/view";
 
   static final routes = [
     GetPage(name: AppRoutes.splash, page: () => const SplashScreen()),
@@ -126,5 +131,8 @@ class AppRoutes {
     GetPage(name: AppRoutes.editProfile, page: () => const EditProfileScreen()),
     GetPage(name: AppRoutes.sellerEditProfile, page: () => const SellerEditProfileScreen()),
     GetPage(name: AppRoutes.favorites, page: () => const FavoriteScreen()),
+    GetPage(name: AppRoutes.createReview, page: () => const CreateReviewScreen()),
+    GetPage(name: AppRoutes.viewReview, page: () => const ViewReviewScreen()),
+    GetPage(name: AppRoutes.sellerPerformance, page: () => const SellerPerformanceScreen()),
   ];
 }
