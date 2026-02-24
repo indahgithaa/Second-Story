@@ -250,7 +250,6 @@ class SellerDashboardController extends GetxController {
       final cancelledOrders = orders.where((o) => o.status == OrderStatus.cancelled).length;
       final totalOrders = completedOrders + cancelledOrders;
 
-      // Check if current trusted seller should be revoked
       if (storeData.badgeLevel == 'trusted') {
         bool shouldRevoke = false;
 
@@ -280,7 +279,6 @@ class SellerDashboardController extends GetxController {
         return;
       }
 
-      // --- Upgrade to trusted logic ---
       if (completedOrders < 10) return;
 
       if (totalOrders > 0) {

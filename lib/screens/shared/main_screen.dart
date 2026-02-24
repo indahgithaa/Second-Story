@@ -57,7 +57,6 @@ class _MainScreenState extends State<MainScreen> {
             currentIndex = value;
           });
 
-          // Refresh data when tab is selected so pages always show latest data
           _refreshTabData(value);
         },
       ),
