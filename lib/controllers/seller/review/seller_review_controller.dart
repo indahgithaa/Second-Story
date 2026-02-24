@@ -2,7 +2,6 @@ import 'package:get/get.dart';
 import 'package:second_story/di/application_module.dart';
 import 'package:second_story/services/buyer/review/model/review_model.dart';
 import 'package:second_story/services/buyer/review/review_repository.dart';
-import 'package:second_story/styles/app_colors.dart';
 
 class SellerReviewController extends GetxController {
   final ReviewRepository reviewRepository = locator();
@@ -51,7 +50,6 @@ class SellerReviewController extends GetxController {
 
   Future<void> replyToReview(String reviewId, String reply) async {
     if (reply.trim().isEmpty) {
-      Get.snackbar('Peringatan', 'Silakan tulis balasan terlebih dahulu');
       return;
     }
 
@@ -64,20 +62,14 @@ class SellerReviewController extends GetxController {
 
     result.fold(
       (error) {
-        Get.snackbar('Gagal', error.message);
+
       },
       (updatedReview) {
         final index = reviews.indexWhere((r) => r.id == reviewId);
         if (index != -1) {
           reviews[index] = updatedReview;
         }
-        Get.snackbar(
-          'Berhasil',
-          'Balasan berhasil dikirim',
-          backgroundColor: AppColors.colorGreen,
-          colorText: AppColors.colorWhite,
-          snackPosition: SnackPosition.BOTTOM,
-        );
+    
       },
     );
 

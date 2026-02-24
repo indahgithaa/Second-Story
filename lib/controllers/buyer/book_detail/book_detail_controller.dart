@@ -110,12 +110,22 @@ class BookDetailController extends GetxController {
     }
 
     if (isOwnProduct.value) {
-      Get.snackbar(
-        'Tidak Dapat Chat',
-        'Anda tidak dapat mengirim pesan ke toko Anda sendiri.',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: AppColors.colorRed,
-        colorText: AppColors.colorWhite,
+      Get.dialog(
+        AlertDialog(
+          title: const Text('Tidak Dapat Chat'),
+          content: const Text(
+            'Anda tidak dapat mengirim pesan ke toko Anda sendiri.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Get.back(),
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.colorPrimary,
+              ),
+              child: const Text('Tutup'),
+            ),
+          ],
+        ),
       );
       return;
     }

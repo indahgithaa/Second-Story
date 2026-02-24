@@ -59,17 +59,14 @@ class ReviewController extends GetxController {
 
   Future<bool> submitReview() async {
     if (selectedRating.value == 0) {
-      Get.snackbar('Peringatan', 'Silakan pilih rating terlebih dahulu');
       return false;
     }
 
     if (reviewText.value.trim().isEmpty) {
-      Get.snackbar('Peringatan', 'Silakan tulis ulasan terlebih dahulu');
       return false;
     }
 
     if (orderId == null || bookInfo == null) {
-      Get.snackbar('Error', 'Data pesanan tidak lengkap');
       return false;
     }
 
@@ -91,7 +88,6 @@ class ReviewController extends GetxController {
       bool success = false;
       result.fold(
         (error) {
-          Get.snackbar('Gagal', error.message);
           success = false;
         },
         (review) {

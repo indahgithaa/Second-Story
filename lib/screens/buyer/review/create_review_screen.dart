@@ -270,13 +270,6 @@ class CreateReviewScreen extends StatelessWidget {
                           final success = await controller.submitReview();
                           if (success) {
                             Get.back(result: true);
-                            Get.snackbar(
-                              'Berhasil',
-                              'Penilaian berhasil dikirim',
-                              backgroundColor: AppColors.colorGreen,
-                              colorText: AppColors.colorWhite,
-                              snackPosition: SnackPosition.BOTTOM,
-                            );
                           }
                         },
                       );
