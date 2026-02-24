@@ -14,10 +14,10 @@ class ChatListScreen extends StatefulWidget {
   const ChatListScreen({super.key});
 
   @override
-  State<ChatListScreen> createState() => _ChatListScreenState();
+  State<ChatListScreen> createState() => ChatListScreenState();
 }
 
-class _ChatListScreenState extends State<ChatListScreen> {
+class ChatListScreenState extends State<ChatListScreen> {
   List<ChatRoomModel> chatRooms = [];
   bool isLoading = true;
   String? errorMessage;
@@ -25,10 +25,10 @@ class _ChatListScreenState extends State<ChatListScreen> {
   @override
   void initState() {
     super.initState();
-    _loadChatRooms();
+    loadChatRooms();
   }
 
-  Future<void> _loadChatRooms() async {
+  Future<void> loadChatRooms() async {
     setState(() => isLoading = true);
 
     try {
@@ -89,7 +89,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
             Text(errorMessage!, style: TextStyles.grey14Regular),
             const SizedBox(height: AppSpacing.m),
             TextButton(
-              onPressed: _loadChatRooms,
+              onPressed: loadChatRooms,
               child: Text('Coba Lagi', style: TextStyles.primary14Semibold),
             ),
           ],
@@ -113,7 +113,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
     }
 
     return RefreshIndicator(
-      onRefresh: _loadChatRooms,
+      onRefresh: loadChatRooms,
       child: ListView.builder(
         itemCount: chatRooms.length,
         itemBuilder: (context, index) => _buildChatRoomItem(chatRooms[index]),
@@ -133,7 +133,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
           'roomId': room.id,
           'otherUserName': otherName,
         });
-        _loadChatRooms();
+        loadChatRooms();
       },
       child: Container(
         padding: const EdgeInsets.symmetric(

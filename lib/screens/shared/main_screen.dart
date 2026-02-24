@@ -27,6 +27,7 @@ class _MainScreenState extends State<MainScreen> with RouteAware, WidgetsBinding
   final authController = Get.find<AuthController>();
 
   final Set<int> _visitedTabs = {0};
+  final GlobalKey<ChatListScreenState> _chatListKey = GlobalKey<ChatListScreenState>();
 
   @override
   void initState() {
@@ -34,6 +35,10 @@ class _MainScreenState extends State<MainScreen> with RouteAware, WidgetsBinding
     currentIndex = widget.initialIndex;
     _visitedTabs.add(currentIndex);
     WidgetsBinding.instance.addObserver(this);
+    // Refresh data on first build (app launch / after login)
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _refreshTabData(currentIndex);
+    });
   }
 
   @override
@@ -74,7 +79,7 @@ class _MainScreenState extends State<MainScreen> with RouteAware, WidgetsBinding
       case 1:
         return const OrdersScreen();
       case 2:
-        return const ChatListScreen();
+        return ChatListScreen(key: _chatListKey);
       case 3:
         return const ProfileScreen();
       default:
@@ -119,6 +124,9 @@ class _MainScreenState extends State<MainScreen> with RouteAware, WidgetsBinding
         if (Get.isRegistered<OrderController>()) {
           Get.find<OrderController>().loadOrders();
         }
+        break;
+      case 2:
+        _chatListKey.currentState?.loadChatRooms();
         break;
       case 3:
         if (Get.isRegistered<ProfileController>()) {

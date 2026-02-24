@@ -302,10 +302,11 @@ class CheckoutDataSource {
     required Map<String, dynamic> orderData,
   }) async {
     try {
+      final now = Timestamp.now();
       final docRef = await _firestore.collection('orders').add({
         ...orderData,
-        'created_at': FieldValue.serverTimestamp(),
-        'updated_at': FieldValue.serverTimestamp(),
+        'created_at': now,
+        'updated_at': now,
       });
 
       final item = orderData['item'] as Map<String, dynamic>?;
