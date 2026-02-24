@@ -109,6 +109,17 @@ class BookDetailController extends GetxController {
       return;
     }
 
+    if (isOwnProduct.value) {
+      Get.snackbar(
+        'Tidak Dapat Chat',
+        'Anda tidak dapat mengirim pesan ke toko Anda sendiri.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: AppColors.colorRed,
+        colorText: AppColors.colorWhite,
+      );
+      return;
+    }
+
     Get.toNamed(AppRoutes.chatRoom, arguments: {
       'otherUserId': book.value!.sellerId,
       'otherUserName': book.value!.sellerInfo?.fullname ?? 'Penjual',
