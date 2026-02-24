@@ -140,7 +140,16 @@ class AppRoutes {
     GetPage(name: AppRoutes.viewReview, page: () => const ViewReviewScreen()),
     GetPage(name: AppRoutes.sellerPerformance, page: () => const SellerPerformanceScreen()),
     GetPage(name: AppRoutes.sellerOrderDetail, page: () => const OrderDetailScreen()),
-    GetPage(name: AppRoutes.chatList, page: () => const ChatListScreen()),
+    GetPage(name: AppRoutes.chatList, page: () {
+      final args = Get.arguments;
+      if (args is Map) {
+        return ChatListScreen(
+          contextId: args['contextId'] as String?,
+          contextName: args['contextName'] as String?,
+        );
+      }
+      return const ChatListScreen();
+    }),
     GetPage(name: AppRoutes.chatRoom, page: () => const ChatRoomScreen()),
   ];
 }

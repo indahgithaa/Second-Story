@@ -3,7 +3,9 @@ import 'package:get/get.dart';
 import 'package:second_story/components/badge/seller_badge.dart';
 import 'package:second_story/controllers/seller/dashboard/seller_dashboard_controller.dart';
 import 'package:second_story/controllers/shared/auth/auth_controller.dart';
+import 'package:second_story/di/application_module.dart';
 import 'package:second_story/screens/shared/main_screen.dart';
+import 'package:second_story/services/shared/chat/chat_repository.dart';
 import 'package:second_story/styles/app_colors.dart';
 import 'package:second_story/styles/app_sizes.dart';
 import 'package:second_story/styles/text_styles.dart';
@@ -58,10 +60,7 @@ class SellerDashboardHeader extends StatelessWidget {
                       icon: const Icon(Icons.notifications, color: AppColors.colorWhite),
                       onPressed: controller.navigateToNotifications,
                     ),
-                    IconButton(
-                      icon: const Icon(Icons.chat, color: AppColors.colorWhite),
-                      onPressed: controller.navigateToChat,
-                    ),
+                    _buildChatIconWithBadge(),
                   ],
                 ),
               ],
@@ -197,6 +196,61 @@ class SellerDashboardHeader extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildChatIconWithBadge() {
+    final storeId = controller.store.value?.id;
+    if (storeId == null) {
+      return IconButton(
+        icon: const Icon(Icons.chat, color: AppColors.colorWhite),
+        onPressed: controller.navigateToChat,
+      );
+    }
+
+    final chatRepo = locator<ChatRepository>();
+    return StreamBuilder<int>(
+      stream: chatRepo.getUnreadCountStream(contextId: storeId),
+      builder: (context, snapshot) {
+        final unreadCount = snapshot.data ?? 0;
+        return IconButton(
+          icon: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              const Icon(Icons.chat, color: AppColors.colorWhite),
+              if (unreadCount > 0)
+                Positioned(
+                  right: -6,
+                  top: -4,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                    decoration: BoxDecoration(
+                      color: AppColors.colorRed,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    constraints: const BoxConstraints(
+                      minWidth: 16,
+                      minHeight: 16,
+                    ),
+                    child: Center(
+                      child: Text(
+                        unreadCount > 99 ? '99+' : unreadCount.toString(),
+                        style: const TextStyle(
+                          color: AppColors.colorWhite,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          fontFamily: 'Plus Jakarta Sans',
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          onPressed: controller.navigateToChat,
+        );
+      },
     );
   }
 }

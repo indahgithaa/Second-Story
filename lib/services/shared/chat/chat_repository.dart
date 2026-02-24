@@ -12,20 +12,24 @@ class ChatRepository {
     required String otherUserId,
     required String otherUserName,
     String? otherUserAvatar,
-    String? currentUserName,
-    String? currentUserAvatar,
+    String? contextId,
+    String? contextName,
+    String? contextAvatar,
   }) async {
     return await _dataSource.getOrCreateChatRoom(
       otherUserId: otherUserId,
       otherUserName: otherUserName,
       otherUserAvatar: otherUserAvatar,
-      currentUserName: currentUserName,
-      currentUserAvatar: currentUserAvatar,
+      contextId: contextId,
+      contextName: contextName,
+      contextAvatar: contextAvatar,
     );
   }
 
-  Future<Either<ErrorResponse, List<ChatRoomModel>>> getChatRooms() async {
-    return await _dataSource.getChatRooms();
+  Future<Either<ErrorResponse, List<ChatRoomModel>>> getChatRooms({
+    String? contextId,
+  }) async {
+    return await _dataSource.getChatRooms(contextId: contextId);
   }
 
   Stream<List<ChatMessageModel>> getMessagesStream(String roomId) {
@@ -35,11 +39,22 @@ class ChatRepository {
   Future<Either<ErrorResponse, ChatMessageModel>> sendMessage({
     required String roomId,
     required String message,
+    String? contextId,
+    String? contextName,
   }) async {
-    return await _dataSource.sendMessage(roomId: roomId, message: message);
+    return await _dataSource.sendMessage(
+      roomId: roomId,
+      message: message,
+      contextId: contextId,
+      contextName: contextName,
+    );
   }
 
-  Future<void> markAsRead(String roomId) async {
-    return await _dataSource.markAsRead(roomId);
+  Future<void> markAsRead(String roomId, {String? contextId}) async {
+    return await _dataSource.markAsRead(roomId, contextId: contextId);
+  }
+
+  Stream<int> getUnreadCountStream({String? contextId}) {
+    return _dataSource.getUnreadCountStream(contextId: contextId);
   }
 }

@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -522,15 +523,46 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     );
   }
 
-  void _contactPerson() {
+  void _contactPerson() async {
     if (order == null) return;
 
     if (isSeller) {
+      // Seller contacts buyer — use storeId as identity
+      String buyerName = 'Pembeli';
+      try {
+        final userDoc = await FirebaseFirestore.instance
+            .collection('users')
+            .doc(order!.userId)
+            .get();
+        if (userDoc.exists) {
+          buyerName = userDoc.data()?['username'] as String? ??
+              userDoc.data()?['fullname'] as String? ??
+              'Pembeli';
+        }
+      } catch (_) {}
+
+      // Fetch the store name for seller identity
+      String storeName = order!.sellerName ?? 'Toko';
+      try {
+        if (storeId != null) {
+          final storeDoc = await FirebaseFirestore.instance
+              .collection('stores')
+              .doc(storeId)
+              .get();
+          if (storeDoc.exists) {
+            storeName = storeDoc.data()?['store_name'] as String? ?? storeName;
+          }
+        }
+      } catch (_) {}
+
       Get.toNamed(AppRoutes.chatRoom, arguments: {
         'otherUserId': order!.userId,
-        'otherUserName': order!.shippingAddress?.recipientName ?? 'Pembeli',
+        'otherUserName': buyerName,
+        'contextId': storeId,
+        'contextName': storeName,
       });
     } else {
+      // Buyer contacts seller/store — default buyer identity (Auth UID)
       Get.toNamed(AppRoutes.chatRoom, arguments: {
         'otherUserId': order!.sellerId,
         'otherUserName': order!.sellerName ?? 'Penjual',

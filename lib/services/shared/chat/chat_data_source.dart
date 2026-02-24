@@ -9,49 +9,55 @@ class ChatDataSource {
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
   String? get _currentUserId => _auth.currentUser?.uid;
+  String? get _currentUserName => _auth.currentUser?.displayName;
+  String? get _currentUserPhoto => _auth.currentUser?.photoURL;
 
   Future<Either<ErrorResponse, ChatRoomModel>> getOrCreateChatRoom({
     required String otherUserId,
     required String otherUserName,
     String? otherUserAvatar,
-    String? currentUserName,
-    String? currentUserAvatar,
+    String? contextId,
+    String? contextName,
+    String? contextAvatar,
   }) async {
     try {
-      final userId = _currentUserId;
-      if (userId == null) {
+      final selfId = contextId ?? _currentUserId;
+      if (selfId == null) {
         return Left(ErrorResponse(code: 401, message: 'User belum login'));
       }
 
       final query = await _firestore
           .collection('chat_rooms')
-          .where('participants', arrayContains: userId)
+          .where('participants', arrayContains: selfId)
           .get();
 
       for (final doc in query.docs) {
         final data = doc.data();
         final participants = List<String>.from(data['participants'] ?? []);
-        if (participants.contains(otherUserId)) {
+        if (participants.length == 2 &&
+            participants.contains(otherUserId) &&
+            participants.contains(selfId)) {
           return Right(ChatRoomModel.fromJson({...data, 'id': doc.id}));
         }
       }
 
       final now = DateTime.now();
-      final userName = currentUserName ?? _auth.currentUser?.displayName ?? 'Pengguna';
+      final selfName = contextName ?? _currentUserName ?? 'Pengguna';
+      final selfAvatar = contextAvatar ?? (contextId == null ? _currentUserPhoto : null);
       final roomData = {
-        'participants': [userId, otherUserId],
+        'participants': [selfId, otherUserId],
         'participant_names': {
-          userId: userName,
+          selfId: selfName,
           otherUserId: otherUserName,
         },
         'participant_avatars': {
-          userId: currentUserAvatar ?? _auth.currentUser?.photoURL,
+          selfId: selfAvatar,
           otherUserId: otherUserAvatar,
         },
         'last_message': null,
         'last_message_at': null,
         'last_message_sender_id': null,
-        'unread_count': {userId: 0, otherUserId: 0},
+        'unread_count': {selfId: 0, otherUserId: 0},
         'created_at': Timestamp.fromDate(now),
         'updated_at': Timestamp.fromDate(now),
       };
@@ -63,41 +69,29 @@ class ChatDataSource {
     }
   }
 
-  Future<Either<ErrorResponse, List<ChatRoomModel>>> getChatRooms() async {
+  Future<Either<ErrorResponse, List<ChatRoomModel>>> getChatRooms({
+    String? contextId,
+  }) async {
     try {
-      final userId = _currentUserId;
-      if (userId == null) {
+      final selfId = contextId ?? _currentUserId;
+      if (selfId == null) {
         return Left(ErrorResponse(code: 401, message: 'User belum login'));
       }
 
       final query = await _firestore
           .collection('chat_rooms')
-          .where('participants', arrayContains: userId)
-          .orderBy('updated_at', descending: true)
+          .where('participants', arrayContains: selfId)
           .get();
 
       final rooms = query.docs
           .map((doc) => ChatRoomModel.fromJson({...doc.data(), 'id': doc.id}))
+          .where((room) => room.lastMessage != null && room.lastMessage!.isNotEmpty)
           .toList();
+      rooms.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
 
       return Right(rooms);
     } catch (e) {
-      try {
-        final userId = _currentUserId!;
-        final query = await _firestore
-            .collection('chat_rooms')
-            .where('participants', arrayContains: userId)
-            .get();
-
-        final rooms = query.docs
-            .map((doc) => ChatRoomModel.fromJson({...doc.data(), 'id': doc.id}))
-            .toList();
-        rooms.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
-
-        return Right(rooms);
-      } catch (e2) {
-        return Left(ErrorResponse(code: 500, message: 'Gagal memuat daftar chat: $e2'));
-      }
+      return Left(ErrorResponse(code: 500, message: 'Gagal memuat daftar chat: $e'));
     }
   }
 
@@ -116,19 +110,21 @@ class ChatDataSource {
   Future<Either<ErrorResponse, ChatMessageModel>> sendMessage({
     required String roomId,
     required String message,
+    String? contextId,
+    String? contextName,
   }) async {
     try {
-      final userId = _currentUserId;
-      if (userId == null) {
+      final selfId = contextId ?? _currentUserId;
+      if (selfId == null) {
         return Left(ErrorResponse(code: 401, message: 'User belum login'));
       }
 
       final now = DateTime.now();
-      final userName = _auth.currentUser?.displayName ?? 'Pengguna';
+      final selfName = contextName ?? _currentUserName ?? 'Pengguna';
 
       final messageData = {
-        'sender_id': userId,
-        'sender_name': userName,
+        'sender_id': selfId,
+        'sender_name': selfName,
         'message': message,
         'created_at': Timestamp.fromDate(now),
         'is_read': false,
@@ -147,7 +143,7 @@ class ChatDataSource {
         final unreadCount = Map<String, dynamic>.from(roomData['unread_count'] ?? {});
 
         for (final participant in participants) {
-          if (participant != userId) {
+          if (participant != selfId) {
             unreadCount[participant] = (unreadCount[participant] as int? ?? 0) + 1;
           }
         }
@@ -155,7 +151,7 @@ class ChatDataSource {
         await _firestore.collection('chat_rooms').doc(roomId).update({
           'last_message': message,
           'last_message_at': Timestamp.fromDate(now),
-          'last_message_sender_id': userId,
+          'last_message_sender_id': selfId,
           'unread_count': unreadCount,
           'updated_at': Timestamp.fromDate(now),
         });
@@ -167,14 +163,33 @@ class ChatDataSource {
     }
   }
 
-  Future<void> markAsRead(String roomId) async {
+  Future<void> markAsRead(String roomId, {String? contextId}) async {
     try {
-      final userId = _currentUserId;
-      if (userId == null) return;
+      final selfId = contextId ?? _currentUserId;
+      if (selfId == null) return;
 
       await _firestore.collection('chat_rooms').doc(roomId).update({
-        'unread_count.$userId': 0,
+        'unread_count.$selfId': 0,
       });
     } catch (_) {}
+  }
+
+  Stream<int> getUnreadCountStream({String? contextId}) {
+    final selfId = contextId ?? _currentUserId;
+    if (selfId == null) return Stream.value(0);
+
+    return _firestore
+        .collection('chat_rooms')
+        .where('participants', arrayContains: selfId)
+        .snapshots()
+        .map((snapshot) {
+      int total = 0;
+      for (final doc in snapshot.docs) {
+        final data = doc.data();
+        final unreadCount = Map<String, dynamic>.from(data['unread_count'] ?? {});
+        total += (unreadCount[selfId] as int? ?? 0);
+      }
+      return total;
+    });
   }
 }

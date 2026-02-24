@@ -29,8 +29,11 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
   StreamSubscription<List<ChatMessageModel>>? _messagesSub;
   bool isLoading = true;
   String? errorMessage;
+  String? _contextId;
+  String? _contextName;
 
-  String get currentUserId => FirebaseAuth.instance.currentUser?.uid ?? '';
+  String get currentUserId =>
+      _contextId ?? FirebaseAuth.instance.currentUser?.uid ?? '';
 
   @override
   void initState() {
@@ -45,15 +48,19 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
       roomId = args['roomId'] as String?;
       otherUserName = args['otherUserName'] as String? ?? 'Chat';
       otherUserId = args['otherUserId'] as String?;
+      _contextId = args['contextId'] as String?;
+      _contextName = args['contextName'] as String?;
     }
 
     if (roomId != null) {
       _listenToMessages(roomId!);
-      _chatRepo.markAsRead(roomId!);
+      _chatRepo.markAsRead(roomId!, contextId: _contextId);
     } else if (otherUserId != null) {
       final result = await _chatRepo.getOrCreateChatRoom(
         otherUserId: otherUserId!,
         otherUserName: otherUserName,
+        contextId: _contextId,
+        contextName: _contextName,
       );
       result.fold(
         (error) => setState(() {
@@ -63,7 +70,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         (room) {
           roomId = room.id;
           _listenToMessages(room.id);
-          _chatRepo.markAsRead(room.id);
+          _chatRepo.markAsRead(room.id, contextId: _contextId);
         },
       );
     } else {
@@ -82,7 +89,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
           isLoading = false;
         });
         _scrollToBottom();
-        _chatRepo.markAsRead(roomId);
+        _chatRepo.markAsRead(roomId, contextId: _contextId);
       },
       onError: (error) {
         setState(() {
@@ -110,7 +117,12 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     if (text.isEmpty || roomId == null) return;
 
     _messageController.clear();
-    await _chatRepo.sendMessage(roomId: roomId!, message: text);
+    await _chatRepo.sendMessage(
+      roomId: roomId!,
+      message: text,
+      contextId: _contextId,
+      contextName: _contextName,
+    );
   }
 
   @override

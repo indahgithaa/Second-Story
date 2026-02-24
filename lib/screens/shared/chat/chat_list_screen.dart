@@ -11,7 +11,15 @@ import 'package:second_story/styles/app_sizes.dart';
 import 'package:second_story/styles/text_styles.dart';
 
 class ChatListScreen extends StatefulWidget {
-  const ChatListScreen({super.key});
+  final String? contextId;
+
+  final String? contextName;
+
+  const ChatListScreen({
+    super.key,
+    this.contextId,
+    this.contextName,
+  });
 
   @override
   State<ChatListScreen> createState() => ChatListScreenState();
@@ -21,6 +29,9 @@ class ChatListScreenState extends State<ChatListScreen> {
   List<ChatRoomModel> chatRooms = [];
   bool isLoading = true;
   String? errorMessage;
+
+  String get _effectiveContextId =>
+      widget.contextId ?? FirebaseAuth.instance.currentUser?.uid ?? '';
 
   @override
   void initState() {
@@ -33,7 +44,9 @@ class ChatListScreenState extends State<ChatListScreen> {
 
     try {
       final chatRepo = locator<ChatRepository>();
-      final result = await chatRepo.getChatRooms();
+      final result = await chatRepo.getChatRooms(
+        contextId: widget.contextId,
+      );
       result.fold(
         (error) => setState(() {
           errorMessage = error.message;
@@ -122,16 +135,18 @@ class ChatListScreenState extends State<ChatListScreen> {
   }
 
   Widget _buildChatRoomItem(ChatRoomModel room) {
-    final currentUserId = FirebaseAuth.instance.currentUser?.uid ?? '';
-    final otherName = room.otherUserName(currentUserId);
-    final otherAvatar = room.otherUserAvatar(currentUserId);
-    final unread = room.unreadCountFor(currentUserId);
+    final contextId = _effectiveContextId;
+    final otherName = room.otherUserName(contextId);
+    final otherAvatar = room.otherUserAvatar(contextId);
+    final unread = room.unreadCountFor(contextId);
 
     return InkWell(
       onTap: () async {
         await Get.toNamed(AppRoutes.chatRoom, arguments: {
           'roomId': room.id,
           'otherUserName': otherName,
+          'contextId': widget.contextId,
+          'contextName': widget.contextName,
         });
         loadChatRooms();
       },

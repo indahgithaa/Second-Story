@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:second_story/screens/buyer/profile/profile_screen.dart';
@@ -10,6 +11,8 @@ import 'package:second_story/controllers/buyer/order/order_controller.dart';
 import 'package:second_story/controllers/buyer/profile/profile_controller.dart';
 import 'package:second_story/screens/buyer/home/home_screen.dart';
 import 'package:second_story/screens/shared/chat/chat_list_screen.dart';
+import 'package:second_story/di/application_module.dart';
+import 'package:second_story/services/shared/chat/chat_repository.dart';
 
 final RouteObserver<ModalRoute<void>> mainRouteObserver = RouteObserver<ModalRoute<void>>();
 
@@ -29,16 +32,19 @@ class _MainScreenState extends State<MainScreen> with RouteAware, WidgetsBinding
   final Set<int> _visitedTabs = {0};
   final GlobalKey<ChatListScreenState> _chatListKey = GlobalKey<ChatListScreenState>();
 
+  int _chatUnreadCount = 0;
+  StreamSubscription<int>? _unreadSub;
+
   @override
   void initState() {
     super.initState();
     currentIndex = widget.initialIndex;
     _visitedTabs.add(currentIndex);
     WidgetsBinding.instance.addObserver(this);
-    // Refresh data on first build (app launch / after login)
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _refreshTabData(currentIndex);
     });
+    _listenToUnreadCount();
   }
 
   @override
@@ -52,9 +58,25 @@ class _MainScreenState extends State<MainScreen> with RouteAware, WidgetsBinding
 
   @override
   void dispose() {
+    _unreadSub?.cancel();
     mainRouteObserver.unsubscribe(this);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  void _listenToUnreadCount() {
+    try {
+      final chatRepo = locator<ChatRepository>();
+      // Buyer mode: no contextId → uses Auth UID
+      _unreadSub = chatRepo.getUnreadCountStream().listen(
+        (count) {
+          if (mounted) {
+            setState(() => _chatUnreadCount = count);
+          }
+        },
+        onError: (_) {},
+      );
+    } catch (_) {}
   }
 
   @override
@@ -96,6 +118,7 @@ class _MainScreenState extends State<MainScreen> with RouteAware, WidgetsBinding
       ),
       bottomNavigationBar: CustomBottomNavBar(
         currentIndex: currentIndex,
+        chatUnreadCount: _chatUnreadCount,
         onTap: (value) {
           if ((value == 1 || value == 2) && !authController.isAuthenticated.value) {
             authController.requireAuth();

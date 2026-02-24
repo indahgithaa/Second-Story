@@ -196,7 +196,10 @@ class SellerDashboardController extends GetxController {
   }
 
   void navigateToChat() {
-    Get.toNamed(AppRoutes.chatList);
+    Get.toNamed(AppRoutes.chatList, arguments: {
+      'contextId': store.value?.id,
+      'contextName': store.value?.storeName,
+    });
   }
 
   void visitStore() {
