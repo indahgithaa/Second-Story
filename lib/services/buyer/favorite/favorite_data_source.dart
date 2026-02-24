@@ -128,7 +128,6 @@ class FavoriteDataSource {
             .where(FieldPath.documentId, whereIn: chunk)
             .get();
 
-        // Batch-fetch all unique stores in parallel (eliminates N+1)
         final storeIds = <String>{};
         for (final doc in booksSnapshot.docs) {
           final storeId = doc.data()['store_id'] as String?;

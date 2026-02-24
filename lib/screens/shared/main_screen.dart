@@ -22,7 +22,6 @@ class _MainScreenState extends State<MainScreen> {
   late int currentIndex;
   final authController = Get.find<AuthController>();
 
-  // Cache screen widgets to avoid rebuilding on every tab switch
   late final List<Widget> _screens = [
     const HomeScreen(),
     const OrdersScreen(),

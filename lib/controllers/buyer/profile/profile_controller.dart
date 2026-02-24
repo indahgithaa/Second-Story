@@ -43,13 +43,11 @@ class ProfileController extends GetxController {
       return;
     }
 
-    // Run all independent loads in parallel
     await Future.wait([
       loadCurrentUser(),
       loadUserBalance(),
       loadCounts(),
     ]);
-    // After user is loaded, check store (depends on currentUser)
     await checkIfUserHasStore();
   }
 
@@ -84,7 +82,6 @@ class ProfileController extends GetxController {
   Future<void> loadCounts() async {
     isLoadingCounts.value = true;
 
-    // Parallelize both count fetches
     final results = await Future.wait([
       profileRepository.getFavoriteCount(),
       profileRepository.getReviewsCount(),

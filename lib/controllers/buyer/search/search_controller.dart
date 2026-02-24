@@ -135,7 +135,6 @@ class SearchController extends GetxController {
     isLoadingResults.value = true;
 
     try {
-      // Try to use cached books from HomeController first
       List<BookModel>? cachedBooks;
       try {
         final homeController = Get.find<HomeController>();
@@ -155,7 +154,6 @@ class SearchController extends GetxController {
         _applyFilters();
         isLoadingResults.value = false;
       } else {
-        // Fallback: fetch from repository
         final result = await homeRepository.getBooks();
         result.fold(
           (failure) {

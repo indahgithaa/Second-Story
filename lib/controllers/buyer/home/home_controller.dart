@@ -11,7 +11,7 @@ class HomeController extends GetxController {
 
   RxList<CarouselModel> carouselList = <CarouselModel>[].obs;
   RxList<BookModel> bookList = <BookModel>[].obs;
-  RxList<BookModel> _allBooks = <BookModel>[].obs; // cache for client-side genre filter
+  RxList<BookModel> _allBooks = <BookModel>[].obs;
   RxList<String> genreList = <String>[].obs;
 
   final Rx<String?> selectedGenre = Rx<String?>(null);
@@ -37,7 +37,6 @@ class HomeController extends GetxController {
   }
 
   Future<void> loadData() async {
-    // Load carousels and books in parallel
     await Future.wait([
       loadCarousels(),
       loadBooks(),
@@ -101,7 +100,6 @@ class HomeController extends GetxController {
     } else {
       selectedGenre.value = genre;
     }
-    // Filter locally from cached books — no Firestore roundtrip
     _applyGenreFilter();
   }
 

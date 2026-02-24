@@ -21,7 +21,6 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _initialize() async {
-    // Brief splash for branding (reduced from 2.5s)
     await Future.delayed(const Duration(milliseconds: 800));
     
     final authController = Get.find<AuthController>();

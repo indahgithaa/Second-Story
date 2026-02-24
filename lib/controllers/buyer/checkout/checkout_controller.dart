@@ -67,7 +67,6 @@ class CheckoutController extends GetxController {
     try {
       final sellerId = checkoutItem.value?.book.sellerId ?? '';
 
-      // Run all independent fetches in parallel
       final results = await Future.wait([
         _checkoutRepository.getDefaultAddress(),
         _checkoutRepository.getShippingOptions(sellerId),
@@ -75,7 +74,6 @@ class CheckoutController extends GetxController {
         _checkoutRepository.getAvailableVouchers(),
       ]);
 
-      // Process results
       (results[0] as dynamic).fold(
         (error) => errorMessage.value = error.message,
         (address) => shippingAddress.value = address,
