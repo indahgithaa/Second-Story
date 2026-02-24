@@ -38,6 +38,9 @@ import 'package:second_story/screens/buyer/favorite/favorite_screen.dart';
 import 'package:second_story/screens/buyer/review/create_review_screen.dart';
 import 'package:second_story/screens/buyer/review/view_review_screen.dart';
 import 'package:second_story/screens/seller/performance/seller_performance_screen.dart';
+import 'package:second_story/screens/shared/order_detail/order_detail_screen.dart';
+import 'package:second_story/screens/shared/chat/chat_list_screen.dart';
+import 'package:second_story/screens/shared/chat/chat_room_screen.dart';
 
 class AppRoutes {
   static const String splash = "/";
@@ -93,6 +96,8 @@ class AppRoutes {
   static const String favorites = "/favorites";
   static const String createReview = "/review/create";
   static const String viewReview = "/review/view";
+  static const String chatList = "/chat";
+  static const String chatRoom = "/chat/room";
 
   static final routes = [
     GetPage(name: AppRoutes.splash, page: () => const SplashScreen()),
@@ -134,5 +139,8 @@ class AppRoutes {
     GetPage(name: AppRoutes.createReview, page: () => const CreateReviewScreen()),
     GetPage(name: AppRoutes.viewReview, page: () => const ViewReviewScreen()),
     GetPage(name: AppRoutes.sellerPerformance, page: () => const SellerPerformanceScreen()),
+    GetPage(name: AppRoutes.sellerOrderDetail, page: () => const OrderDetailScreen()),
+    GetPage(name: AppRoutes.chatList, page: () => const ChatListScreen()),
+    GetPage(name: AppRoutes.chatRoom, page: () => const ChatRoomScreen()),
   ];
 }

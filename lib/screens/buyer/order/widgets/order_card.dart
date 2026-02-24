@@ -123,7 +123,10 @@ class _OrderCardState extends State<OrderCard> {
 
           InkWell(
             onTap: () {
-
+              Get.toNamed(AppRoutes.sellerOrderDetail, arguments: {
+                'orderId': order.id,
+                'isSeller': false,
+              });
             },
             child: Padding(
               padding: const EdgeInsets.symmetric(

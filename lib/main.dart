@@ -9,6 +9,7 @@ import 'package:second_story/routes/app_routes.dart';
 import 'package:second_story/styles/app_colors.dart';
 import 'package:second_story/controllers/shared/auth/auth_controller.dart';
 import 'package:second_story/services/admin/dashboard/admin_service.dart';
+import 'package:second_story/screens/shared/main_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -44,6 +45,7 @@ class MyApp extends StatelessWidget {
       ),
       initialRoute: AppRoutes.splash,
       getPages: AppRoutes.routes,
+      navigatorObservers: [mainRouteObserver],
     );
   }
 }

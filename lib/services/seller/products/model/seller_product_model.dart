@@ -6,7 +6,9 @@ enum ProductStatus {
   active('Aktif'),
   underReview('Sedang Diperiksa'),
   archived('Diarsipkan'),
-  rejected('Ditolak');
+  rejected('Ditolak'),
+  ordered('Dipesan'),
+  sold('Terjual');
 
   final String label;
   const ProductStatus(this.label);

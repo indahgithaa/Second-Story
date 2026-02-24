@@ -196,7 +196,7 @@ class SellerDashboardController extends GetxController {
   }
 
   void navigateToChat() {
-    Get.toNamed(AppRoutes.sellerChat);
+    Get.toNamed(AppRoutes.chatList);
   }
 
   void visitStore() {
@@ -246,19 +246,27 @@ class SellerDashboardController extends GetxController {
     if (storeData == null || storeData.id == null) return;
 
     try {
-      final completedOrders = orders.where((o) => o.status == OrderStatus.completed).length;
-      final cancelledOrders = orders.where((o) => o.status == OrderStatus.cancelled).length;
-      final totalOrders = completedOrders + cancelledOrders;
+      final reviewResult = await reviewRepository.getReviewsByStoreId(storeData.id!);
+      
+      int reviewCount = 0;
+      double avgRating = 0;
+      
+      reviewResult.fold(
+        (_) {},
+        (reviews) {
+          reviewCount = reviews.length;
+          if (reviewCount > 0) {
+            final totalRating = reviews.fold<int>(0, (sum, r) => sum + r.rating);
+            avgRating = totalRating / reviewCount;
+          }
+        },
+      );
 
       if (storeData.badgeLevel == 'trusted') {
         bool shouldRevoke = false;
 
-        if (totalOrders > 0) {
-          final cancelRatio = cancelledOrders / totalOrders;
-          if (cancelRatio >= 0.10) shouldRevoke = true;
-        }
-
-        if (storeData.rating < 4.5) shouldRevoke = true;
+        if (reviewCount < 5) shouldRevoke = true;
+        if (avgRating < 5.0) shouldRevoke = true;
 
         if (shouldRevoke) {
           final firestore = locator<FirebaseFirestore>();
@@ -279,14 +287,8 @@ class SellerDashboardController extends GetxController {
         return;
       }
 
-      if (completedOrders < 10) return;
-
-      if (totalOrders > 0) {
-        final cancelRatio = cancelledOrders / totalOrders;
-        if (cancelRatio >= 0.10) return;
-      }
-
-      if (storeData.rating < 4.5) return;
+      if (reviewCount < 5) return;
+      if (avgRating < 5.0) return;
 
       final firestore = locator<FirebaseFirestore>();
       await firestore.collection('stores').doc(storeData.id).update({

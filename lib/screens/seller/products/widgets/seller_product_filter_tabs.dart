@@ -42,6 +42,16 @@ class SellerProductFilterTabs extends StatelessWidget {
               'count': ctrl.getStatusCount(ProductStatus.active),
             },
             {
+              'status': ProductStatus.ordered,
+              'label': 'Dipesan',
+              'count': ctrl.getStatusCount(ProductStatus.ordered),
+            },
+            {
+              'status': ProductStatus.sold,
+              'label': 'Terjual',
+              'count': ctrl.getStatusCount(ProductStatus.sold),
+            },
+            {
               'status': ProductStatus.rejected,
               'label': 'Ditolak',
               'count': ctrl.getStatusCount(ProductStatus.rejected),

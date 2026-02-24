@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:second_story/screens/buyer/profile/profile_screen.dart';
 import 'package:second_story/screens/buyer/order/orders_screen.dart';
-import 'package:second_story/styles/app_colors.dart';
-import 'package:second_story/styles/text_styles.dart';
 
 import 'package:second_story/components/navbar/custom_bottom_navbar.dart';
 import 'package:second_story/controllers/shared/auth/auth_controller.dart';
@@ -11,6 +9,9 @@ import 'package:second_story/controllers/buyer/home/home_controller.dart';
 import 'package:second_story/controllers/buyer/order/order_controller.dart';
 import 'package:second_story/controllers/buyer/profile/profile_controller.dart';
 import 'package:second_story/screens/buyer/home/home_screen.dart';
+import 'package:second_story/screens/shared/chat/chat_list_screen.dart';
+
+final RouteObserver<ModalRoute<void>> mainRouteObserver = RouteObserver<ModalRoute<void>>();
 
 class MainScreen extends StatefulWidget {
   final int initialIndex;
@@ -21,21 +22,64 @@ class MainScreen extends StatefulWidget {
   State<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> {
+class _MainScreenState extends State<MainScreen> with RouteAware, WidgetsBindingObserver {
   late int currentIndex;
   final authController = Get.find<AuthController>();
 
-  late final List<Widget> _screens = [
-    const HomeScreen(),
-    const OrdersScreen(),
-    _buildPlaceholderScreen('Chat', Icons.chat_bubble_outline),
-    const ProfileScreen(),
-  ];
+  final Set<int> _visitedTabs = {0};
 
   @override
   void initState() {
     super.initState();
     currentIndex = widget.initialIndex;
+    _visitedTabs.add(currentIndex);
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route != null) {
+      mainRouteObserver.subscribe(this, route);
+    }
+  }
+
+  @override
+  void dispose() {
+    mainRouteObserver.unsubscribe(this);
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didPopNext() {
+    _refreshTabData(currentIndex);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _refreshTabData(currentIndex);
+    }
+  }
+
+  Widget _buildTab(int index) {
+    if (!_visitedTabs.contains(index)) {
+      return const SizedBox.shrink();
+    }
+    switch (index) {
+      case 0:
+        return const HomeScreen();
+      case 1:
+        return const OrdersScreen();
+      case 2:
+        return const ChatListScreen();
+      case 3:
+        return const ProfileScreen();
+      default:
+        return const SizedBox.shrink();
+    }
   }
 
   @override
@@ -43,7 +87,7 @@ class _MainScreenState extends State<MainScreen> {
     return Scaffold(
       body: IndexedStack(
         index: currentIndex,
-        children: _screens,
+        children: List.generate(4, (index) => _buildTab(index)),
       ),
       bottomNavigationBar: CustomBottomNavBar(
         currentIndex: currentIndex,
@@ -52,8 +96,9 @@ class _MainScreenState extends State<MainScreen> {
             authController.requireAuth();
             return;
           }
-          
+
           setState(() {
+            _visitedTabs.add(value);
             currentIndex = value;
           });
 
@@ -81,26 +126,5 @@ class _MainScreenState extends State<MainScreen> {
         }
         break;
     }
-  }
-
-  Widget _buildPlaceholderScreen(String title, IconData icon) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            icon,
-            size: 80,
-            color: AppColors.colorGrey300,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            title,
-            style: TextStyles.dark14Semibold,
-          ),
-          const SizedBox(height: 8),
-        ],
-      ),
-    );
   }
 }

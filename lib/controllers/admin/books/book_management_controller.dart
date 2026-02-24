@@ -36,12 +36,9 @@ class BookManagementController extends GetxController {
           if (books.isEmpty) {
             errorMessage.value = error;
           }
-          print('Error loading books: $error');
         },
         (loadedBooks) {
           books.value = loadedBooks;
-          print('Loaded ${books.length} books from Firestore');
-          print('Stats - Pending: $pendingCount, Approved: $approvedCount, Rejected: $rejectedCount');
           
           errorMessage.value = '';
         },
@@ -50,7 +47,6 @@ class BookManagementController extends GetxController {
       if (books.isEmpty) {
         errorMessage.value = 'Terjadi kesalahan: ${e.toString()}';
       }
-      print('Exception loading books: $e');
     } finally {
       isLoading.value = false;
       isInitialLoad.value = false;
@@ -116,8 +112,8 @@ class BookManagementController extends GetxController {
       result.fold(
         (error) {
         },
-        (_) {
-          loadBooks();
+        (_) async {
+          await loadBooks();
         },
       );
     } catch (e) {
@@ -131,8 +127,8 @@ class BookManagementController extends GetxController {
       result.fold(
         (error) {
         },
-        (_) {
-          loadBooks();
+        (_) async {
+          await loadBooks();
         },
       );
     } catch (e) {
@@ -146,8 +142,8 @@ class BookManagementController extends GetxController {
       result.fold(
         (error) {
         },
-        (_) {
-          loadBooks();
+        (_) async {
+          await loadBooks();
         },
       );
     } catch (e) {
@@ -161,8 +157,8 @@ class BookManagementController extends GetxController {
       result.fold(
         (error) {
         },
-        (_) {
-          loadBooks();
+        (_) async {
+          await loadBooks();
         },
       );
     } catch (e) {

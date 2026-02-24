@@ -10,6 +10,7 @@ import 'package:second_story/services/seller/products/seller_product_data_source
 import 'package:second_story/services/buyer/report/report_data_source.dart';
 import 'package:second_story/services/buyer/favorite/favorite_data_source.dart';
 import 'package:second_story/services/buyer/review/review_data_source.dart';
+import 'package:second_story/services/shared/chat/chat_data_source.dart';
 
 void initDataSourcesModule(GetIt locator) {
   locator.registerLazySingleton<BookDataSource>(() => BookDataSource());
@@ -32,6 +33,7 @@ void initDataSourcesModule(GetIt locator) {
     ),
   );
   locator.registerLazySingleton<ReviewDataSource>(() => ReviewDataSource());
+  locator.registerLazySingleton<ChatDataSource>(() => ChatDataSource());
 }
 
 void initHomeDataSource(GetIt locator) {

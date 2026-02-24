@@ -18,13 +18,7 @@ class SellerOrderDataSource {
         query = query.where('status', isEqualTo: status.name);
       }
 
-      QuerySnapshot querySnapshot;
-      try {
-        querySnapshot = await query.orderBy('created_at', descending: true).get();
-      } catch (e) {
-        print('OrderBy failed (missing index?), fetching without order: $e');
-        querySnapshot = await query.get();
-      }
+      final querySnapshot = await query.get();
 
       final List<OrderModel> orders = [];
       for (var doc in querySnapshot.docs) {
@@ -38,6 +32,7 @@ class SellerOrderDataSource {
         }
       }
 
+      orders.sort((a, b) => b.createdAt.compareTo(a.createdAt));
       return Right(orders);
     } catch (e) {
       print('Error loading seller orders: $e');

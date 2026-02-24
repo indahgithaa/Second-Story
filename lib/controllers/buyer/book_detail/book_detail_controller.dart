@@ -109,7 +109,10 @@ class BookDetailController extends GetxController {
       return;
     }
 
-    print('Open chat with seller: ${book.value!.sellerId}');
+    Get.toNamed(AppRoutes.chatRoom, arguments: {
+      'otherUserId': book.value!.sellerId,
+      'otherUserName': book.value!.sellerInfo?.fullname ?? 'Penjual',
+    });
   }
 
   void buyNow() {

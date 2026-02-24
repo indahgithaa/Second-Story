@@ -261,6 +261,10 @@ class SellerOrderController extends GetxController {
   }
 
   void checkDetails(String orderId) {
-    Get.toNamed(AppRoutes.sellerOrderDetail, arguments: orderId);
+    Get.toNamed(AppRoutes.sellerOrderDetail, arguments: {
+      'orderId': orderId,
+      'isSeller': true,
+      'storeId': storeId,
+    });
   }
 }

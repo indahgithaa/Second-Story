@@ -23,6 +23,8 @@ class SellerProductCard extends StatelessWidget {
     final bool isActive = product.productStatus == ProductStatus.active;
     final bool isArchived = product.productStatus == ProductStatus.archived;
     final bool isRejected = product.productStatus == ProductStatus.rejected;
+    final bool isOrdered = product.productStatus == ProductStatus.ordered;
+    final bool isSold = product.productStatus == ProductStatus.sold;
 
     return Container(
       margin: const EdgeInsets.symmetric(
@@ -109,7 +111,9 @@ class SellerProductCard extends StatelessWidget {
           if (isActive)
             const SizedBox(height: AppSpacing.m),
 
-          if (isRejected)
+          if (isOrdered || isSold)
+            _buildOrderedSoldButtons()
+          else if (isRejected)
             _buildRejectedButtons()
           else if (isArchived)
             _buildArchivedButtons()
@@ -117,6 +121,27 @@ class SellerProductCard extends StatelessWidget {
             _buildDefaultButtons(isPending: isPending, isActive: isActive, isArchived: isArchived),
         ],
       ),
+    );
+  }
+
+  Widget _buildOrderedSoldButtons() {
+    return Row(
+      children: [
+        Expanded(
+          child: OutlinedButton(
+            onPressed: () => controller.viewBookDetail(product.id),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.colorPrimary,
+              side: const BorderSide(color: AppColors.colorPrimary),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.medium),
+              ),
+            ),
+            child: Text('Lihat Detail', style: TextStyles.grey14Regular.copyWith(color: AppColors.colorPrimary)),
+          ),
+        ),
+      ],
     );
   }
 
@@ -340,6 +365,16 @@ class SellerProductCard extends StatelessWidget {
         bgColor = AppColors.colorRed.withOpacity(0.15);
         textColor = AppColors.colorRed;
         label = 'Ditolak';
+        break;
+      case ProductStatus.ordered:
+        bgColor = AppColors.colorOrange.withOpacity(0.15);
+        textColor = AppColors.colorOrange;
+        label = 'Dipesan';
+        break;
+      case ProductStatus.sold:
+        bgColor = AppColors.colorPurple.withOpacity(0.15);
+        textColor = AppColors.colorPurple;
+        label = 'Terjual';
         break;
     }
 

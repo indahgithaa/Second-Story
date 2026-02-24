@@ -90,14 +90,20 @@ class SellerProductDataSource {
           );
 
           ProductStatus productStatus;
+          final isOrdered = data['is_ordered'] as bool? ?? false;
+          final orderStatus = data['order_status'] as String?;
           if (isArchived) {
             productStatus = ProductStatus.archived;
           } else if (approvalStatus == 'pending') {
             productStatus = ProductStatus.underReview;
-          } else if (approvalStatus == 'approved') {
-            productStatus = ProductStatus.active;
           } else if (approvalStatus == 'rejected') {
             productStatus = ProductStatus.rejected;
+          } else if (isOrdered && (orderStatus == 'shipped' || orderStatus == 'completed')) {
+            productStatus = ProductStatus.sold;
+          } else if (isOrdered) {
+            productStatus = ProductStatus.ordered;
+          } else if (approvalStatus == 'approved') {
+            productStatus = ProductStatus.active;
           } else {
             productStatus = ProductStatus.archived;
           }
@@ -193,14 +199,20 @@ class SellerProductDataSource {
       );
 
       ProductStatus productStatus;
+      final isOrderedById = data['is_ordered'] as bool? ?? false;
+      final orderStatusById = data['order_status'] as String?;
       if (isArchived) {
         productStatus = ProductStatus.archived;
       } else if (approvalStatus == 'pending') {
         productStatus = ProductStatus.underReview;
-      } else if (approvalStatus == 'approved') {
-        productStatus = ProductStatus.active;
       } else if (approvalStatus == 'rejected') {
         productStatus = ProductStatus.rejected;
+      } else if (isOrderedById && (orderStatusById == 'shipped' || orderStatusById == 'completed')) {
+        productStatus = ProductStatus.sold;
+      } else if (isOrderedById) {
+        productStatus = ProductStatus.ordered;
+      } else if (approvalStatus == 'approved') {
+        productStatus = ProductStatus.active;
       } else {
         productStatus = ProductStatus.archived;
       }
