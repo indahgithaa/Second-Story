@@ -25,7 +25,7 @@ class AdminBookDetailImageCarousel extends StatelessWidget {
         : [
             {
               'url': book.coverImageUrl ??
-                  'https://via.placeholder.com/600x800/E0E0E0/808080?text=No+Image'
+                  'assets/images/placeholder_no_image.png'
             }
           ];
 

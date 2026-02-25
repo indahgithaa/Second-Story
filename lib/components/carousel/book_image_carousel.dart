@@ -26,7 +26,7 @@ class BookImageCarousel extends StatelessWidget {
         : [
             {
               'url': fallbackCoverUrl ??
-                  'https://via.placeholder.com/600x800/E0E0E0/808080?text=No+Image'
+                  'assets/images/placeholder_no_image.png'
             }
           ];
 

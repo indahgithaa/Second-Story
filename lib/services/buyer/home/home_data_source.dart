@@ -2,6 +2,8 @@ import 'package:dartz/dartz.dart';
 import 'package:second_story/services/shared/lib/model/error_response.dart';
 import 'package:second_story/services/shared/book/book_repository.dart';
 import 'package:second_story/services/shared/book/model/book_model.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'model/carousel_model.dart';
 
 class HomeDataSource {
@@ -9,33 +11,59 @@ class HomeDataSource {
 
   HomeDataSource(this._bookRepository);
 
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  DateTime _parseDate(dynamic value) {
+    if (value == null) return DateTime.now();
+    if (value is Timestamp) {
+      return value.toDate();
+    } else if (value is String) {
+      try {
+        return DateTime.parse(value);
+      } catch (e) {
+        return DateTime.now();
+      }
+    }
+    return DateTime.now();
+  }
+
   Future<Either<ErrorResponse, List<CarouselModel>>> getCarousels() async {
     try {
-      final carousels = [
-        CarouselModel(
-          id: '1',
-          imageUrl: 'https://via.placeholder.com/600x300/5F7BFF/FFFFFF?text=Pengguna+Baru',
-          redirectLink: '/promo',
-          displayOrder: 1,
-          isActive: true,
-        ),
-        CarouselModel(
-          id: '2',
-          imageUrl: 'https://via.placeholder.com/600x300/FF6B6B/FFFFFF?text=Promo+50%25',
-          redirectLink: '/books',
-          displayOrder: 2,
-          isActive: true,
-        ),
-        CarouselModel(
-          id: '3',
-          imageUrl: 'https://via.placeholder.com/600x300/4ECDC4/FFFFFF?text=Koleksi+Terbaru',
-          redirectLink: '/books/new',
-          displayOrder: 3,
-          isActive: true,
-        ),
-      ];
+      final now = DateTime.now();
+      final query = _firestore
+          .collection('home_carousels')
+          .where('is_active', isEqualTo: true)
+          .orderBy('display_order');
+
+      final snapshot = await query.get();
+      final carousels = snapshot.docs.map((doc) {
+        final data = doc.data();
+        return CarouselModel(
+          id: doc.id,
+          imageUrl: data['image_url'] as String? ?? '',
+          redirectLink: data['redirect_link'] as String? ?? '',
+          displayOrder: (data['display_order'] as num?)?.toInt() ?? 0,
+          isActive: data['is_active'] as bool? ?? true,
+          startDate: data['start_date'] != null
+              ? _parseDate(data['start_date'])
+              : null,
+          endDate: data['end_date'] != null
+              ? _parseDate(data['end_date'])
+              : null,
+        );
+      }).where((c) {
+        if (!c.isActive) return false;
+        if (c.startDate != null && c.startDate!.isAfter(now)) return false;
+        if (c.endDate != null && c.endDate!.isBefore(now)) return false;
+        return true;
+      }).toList();
 
       return Right(carousels);
+    } on FirebaseException catch (e) {
+      // Firestore-specific issues (indexes, permissions, etc.)
+      debugPrint('Firestore exception in getCarousels: ${e.code} ${e.message}');
+      // Return empty list instead of bubbling unknown precondition errors
+      return const Right([]);
     } catch (e) {
       return Left(ErrorResponse(code: 500, message: e.toString()));
     }

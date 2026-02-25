@@ -23,6 +23,16 @@ class ImageUtil {
     double? width,
     double? height,
   }) {
+    // if an asset path is provided, just render it as an asset image
+    if (imageUrl != null && imageUrl.startsWith('assets/')) {
+      return Image.asset(
+        imageUrl,
+        width: width,
+        height: height,
+        fit: fit,
+      );
+    }
+
     if (imageUrl == null || imageUrl.isEmpty) {
       return errorWidget ?? _buildDefaultPlaceholder();
     }

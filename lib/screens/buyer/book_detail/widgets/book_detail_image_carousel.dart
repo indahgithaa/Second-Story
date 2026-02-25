@@ -21,8 +21,7 @@ class BookDetailImageCarousel extends StatelessWidget {
     final images = book.images ?? [];
     final displayImages = images.isNotEmpty
       ? images
-      : [{'url': book.coverImageUrl ?? 'https://via.placeholder.com/600x800/E0E0E0/808080?text=No+Image'}];
-
+      : [{'url': book.coverImageUrl ?? 'assets/images/placeholder_no_image.png'}];
     return Container(
       height: 400,
       color: AppColors.colorWhite,
