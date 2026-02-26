@@ -22,6 +22,8 @@ class OrderDataSource {
         query = query.where('status', isEqualTo: status.name);
       }
 
+      query = query.orderBy('created_at', descending: true).limit(50);
+
       final querySnapshot = await query.get();
 
       final List<OrderModel> orders = [];
@@ -36,7 +38,6 @@ class OrderDataSource {
         }
       }
 
-      orders.sort((a, b) => b.createdAt.compareTo(a.createdAt));
       return Right(orders);
     } catch (e) {
       print('Error loading orders: $e');
