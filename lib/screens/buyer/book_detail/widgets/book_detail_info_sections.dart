@@ -116,7 +116,7 @@ class BookDetailSpecifications extends StatelessWidget {
           if (book.genre != null && book.genre!.isNotEmpty && book.genre != 'Buku')
             _buildSpecRow('Genre', book.genre!),
           if (book.pages != null && book.pages! > 0)
-            _buildSpecRow('Jumlah Halaman', '${book.pages!} halaman'),
+            _buildSpecRow('Jumlah Hal.', '${book.pages!} halaman'),
         ],
       ),
     );

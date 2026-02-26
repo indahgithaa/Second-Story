@@ -169,7 +169,7 @@ class AdminBookDetailSpecifications extends StatelessWidget {
           if (book.bookType != null && book.bookType!.isNotEmpty && book.bookType != 'Buku')
             _buildSpecRow('Kategori', book.bookType!),
           if (book.pages != null && book.pages! > 0)
-            _buildSpecRow('Jumlah Halaman', '${book.pages!} hal'),
+            _buildSpecRow('Jumlah Hal.', '${book.pages!} hal'),
           _buildSpecRow('Status', book.status),
         ],
       ),

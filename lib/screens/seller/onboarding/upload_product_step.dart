@@ -146,7 +146,7 @@ class UploadProductStep extends StatelessWidget {
 
           const SizedBox(height: 10),
 
-          buildUploadProductLabel('Jumlah Halaman', required: true),
+          buildUploadProductLabel('Jumlah Hal.', required: true),
           const SizedBox(height: 10),
           TextField(
             onChanged: controller.updatePages,
